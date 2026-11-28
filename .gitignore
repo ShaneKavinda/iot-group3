@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Thonny portable files
+thonny-5.0.1-windows-portable-x64/
