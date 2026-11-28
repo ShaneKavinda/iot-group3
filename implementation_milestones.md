@@ -1,0 +1,347 @@
+# Implementation progress tracker
+
+Source: [IoT inference defense implementation plan](iot_inference_defense_implementation_plan.md), especially sections 10 and 14. This tracker breaks its six phases into smaller deliverables; the source plan remains the reference for technical details.
+
+All milestones start unchecked. Check a milestone only after its tasks and acceptance criteria pass, then record an evidence link or run/session ID. Assign an owner when starting work. If blocked, record the blocker and next action beside the milestone. The suggested two-week schedule in the source plan is illustrative; this tracker does not assign deadlines.
+
+## Progress overview
+
+Update the counts as milestones are completed. Optional work does not count toward the core total.
+
+| Phase | Milestones | Completed | Exit gate |
+|---|---|---:|---|
+| 0. Setup and TLS feasibility | M01-M05 | 0/5 | Real sensor readings and verified device-to-broker TLS |
+| 1. IoT application | M06-M09 | 0/4 | Stable 10-minute telemetry and alarm demonstration |
+| 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
+| 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
+| 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
+| 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
+| **Core total** | **M01-M27** | **0/27** | All six gates passed |
+
+M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
+
+## Phase 0: Setup and TLS feasibility
+
+### M01 - Establish the repository and PC toolchain
+
+- [ ] **Milestone complete**
+- [ ] Create the planned `pico/`, `pc/`, `broker/`, `experiments/`, `docs/`, and `results/` structure as components are added.
+- [ ] Record PC tools, firmware/build, and Python dependency versions.
+- [ ] Add example configuration and ignore local credentials, private keys, raw captures, and private logs.
+
+**Depends on:** None.  
+**Done when:** Another team member can follow setup instructions without committed secrets.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M02 - Identify hardware and read the real sensor
+
+- [ ] **Milestone complete**
+- [ ] Confirm Pico W, sensor model, voltage, I2C address, wiring, and matching driver.
+- [ ] Install the selected firmware and verify sensor ID/calibration access.
+- [ ] Read and log plausible temperature and pressure values with units.
+
+**Depends on:** None.  
+**Done when:** A saved hardware/wiring record and real sensor log demonstrate both measurements.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M03 - Bring up the authenticated TLS broker
+
+- [ ] **Milestone complete**
+- [ ] Record the PC LAN address and confirm Pico-to-PC reachability.
+- [ ] Configure the lab CA, broker certificate SAN, authenticated listener on port 8883, and lab-subnet firewall access.
+- [ ] Verify a PC TLS client can authenticate, publish, and subscribe.
+
+**Depends on:** M01.  
+**Done when:** Broker configuration and a successful PC client exchange are recorded without exposing secrets.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M04 - Connect the Pico with verified MQTT/TLS
+
+- [ ] **Milestone complete**
+- [ ] Configure Wi-Fi, trusted CA, device time, required certificate validation, and hostname verification.
+- [ ] Publish a Pico test message and receive it on the PC.
+- [ ] Record free heap before and during the live TLS connection.
+
+**Depends on:** M02, M03.  
+**Done when:** The Pico verifies the intended broker identity and delivers a message without exhausting memory. If the build cannot verify identity, select a compatible build/client or use the Pico SDK before proceeding.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M05 - Pass the TLS security gate
+
+- [ ] **Milestone complete**
+- [ ] Confirm rejection of an untrusted/wrong certificate and a hostname mismatch.
+- [ ] Capture the Pico-to-broker connection and confirm MQTT topics/payloads are not visible as plaintext.
+- [ ] Save positive/negative connection evidence and the chosen firmware/client configuration.
+
+**Depends on:** M04.  
+**Done when:** Real sensor readings and validated Pico-to-broker TLS are both demonstrated. **Gate 0 passed.**  
+**Owner / evidence:** _Unassigned / pending._
+
+## Phase 1: IoT application
+
+### M06 - Implement sensor processing and LED alarms
+
+- [ ] **Milestone complete**
+- [ ] Add configurable sampling, range checks, and optional filtering.
+- [ ] Implement threshold detection and the chosen hysteresis behavior.
+- [ ] Drive the LED from alarm state and log raw/processed readings.
+
+**Depends on:** M02.  
+**Done when:** Real readings exercise alarm activation and clearing, with matching LED state.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M07 - Implement baseline publication
+
+- [ ] **Milestone complete**
+- [ ] Define the shared message schema, sequence/event IDs, topic, QoS, and serialization.
+- [ ] Send periodic telemetry and an additional immediate event-triggered alarm in B0.
+- [ ] Record sent IDs and document any intentionally longer baseline alarm payload.
+
+**Depends on:** M05, M06.  
+**Done when:** PC receiver logs distinguish periodic telemetry from an extra alarm publication using the shared schema.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M08 - Persist subscriber and device diagnostics
+
+- [ ] **Milestone complete**
+- [ ] Validate subscriber messages, reject malformed input, and save receipt timestamps and IDs.
+- [ ] Save device heap, queue, reconnect, and LED diagnostics separately from attacker features.
+- [ ] Add reconnect handling and watchdog/error-state behavior; verify recovery after a controlled disconnect.
+
+**Depends on:** M07.  
+**Done when:** Logs can reconcile sent and received messages and explain a connection interruption.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M09 - Complete a stable application run
+
+- [ ] **Milestone complete**
+- [ ] Run at least 10 minutes of real sensor telemetry over verified TLS.
+- [ ] Trigger and clear a real-demo alarm; verify LED output and subscriber receipt.
+- [ ] Review message delivery, heap, resets, and reconnects; resolve unexplained failures.
+
+**Depends on:** M08.  
+**Done when:** A saved run demonstrates stable telemetry, visible LED behavior, and receiver logs. **Gate 1 passed.**  
+**Owner / evidence:** _Unassigned / pending._
+
+## Phase 2: Capture and baseline attack
+
+### M10 - Generate repeatable events and private ground truth
+
+- [ ] **Milestone complete**
+- [ ] Implement seeded experimental events through the same threshold, LED, and communication paths while continuing real sensor sampling.
+- [ ] Save session/event IDs, event origins, seeds, and trigger references privately; distinguish simulated events from real-demo events.
+- [ ] Align ground truth and capture clocks and measure timing uncertainty.
+
+**Depends on:** M09.  
+**Done when:** A schedule can be replayed and its event onsets aligned without treating Pico ticks as PC timestamps.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M11 - Extract only allowed packet metadata
+
+- [ ] **Milestone complete**
+- [ ] Capture only the Pico/broker flow and exclude PC-local subscriber and unrelated traffic.
+- [ ] Export timestamps, flow IDs, direction, lengths, and allowed TCP metadata with explicit headers/units.
+- [ ] Enforce a feature whitelist and separate `pcaps/`, `events_private/`, and `metadata_only/` data.
+
+**Depends on:** M05, M09.  
+**Done when:** The extractor provides no plaintext, MQTT fields, TLS secrets, subscriber data, or ground-truth fields as attacker features.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M12 - Build labeled windows and independent splits
+
+- [ ] **Milestone complete**
+- [ ] Define the fixed window size, onset labeling rule/tolerance, and behavior for empty windows.
+- [ ] Generate timing/size features from metadata; attach labels separately for training/scoring.
+- [ ] Split whole sessions and event schedules, prevent overlap across splits, and report class prevalence.
+
+**Depends on:** M10, M11.  
+**Done when:** A split manifest demonstrates no shared sessions or held-out schedules across training and testing.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M13 - Measure the baseline attacker
+
+- [ ] **Milestone complete**
+- [ ] Implement a transparent count/size/burst detector and one simple learned classifier.
+- [ ] Evaluate on held-out B0 sessions against majority-class/random reference performance.
+- [ ] Save precision, recall, F1, false-positive rate, balanced accuracy, and confusion matrices.
+
+**Depends on:** M12.  
+**Done when:** Baseline performance is measured without tuning on held-out test labels.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M14 - Validate that the baseline leaks event information
+
+- [ ] **Milestone complete**
+- [ ] Plot packet sizes and traffic rate around independently logged events.
+- [ ] Check that any observed inference signal is consistent with allowed traffic metadata rather than label leakage or a split error.
+- [ ] If no measurable signal exists, document and revise the workload transparently, then repeat baseline collection/evaluation.
+
+**Depends on:** M13.  
+**Done when:** Held-out inference results and timelines support a measurable baseline signal. **Gate 2 passed.**  
+**Owner / evidence:** _Unassigned / pending._
+
+## Phase 3: Privacy defenses
+
+### M15 - Implement D1 payload padding
+
+- [ ] **Milestone complete**
+- [ ] Select a target that fits the longest valid serialized message and define overflow handling.
+- [ ] Pad the final encoded MQTT payload to the exact target while retaining B0 publication timing.
+- [ ] Check normal/alarm payload sizes, subscriber parsing, heap usage, and actual wire-length distributions.
+
+**Depends on:** M14.  
+**Done when:** Valid payloads meet the target and remain deliverable; evidence distinguishes application size from observed wire size.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M16 - Implement D2 constant-rate publication
+
+- [ ] **Milestone complete**
+- [ ] Publish at fixed slots with exactly one application publish per slot during a healthy connection and no extra alarm publishes.
+- [ ] Implement and document bounded queue, coalescing, or aggregation behavior for accumulated events.
+- [ ] Handle clock drift, timeout, reconnect, and overload; log delayed, lost, or merged events.
+
+**Depends on:** M14.  
+**Done when:** Logs and capture confirm slot behavior and explain event delivery under bursts and recovery.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M17 - Implement D3 combined mode
+
+- [ ] **Milestone complete**
+- [ ] Apply padding to the constant-rate publisher through the shared defense interface.
+- [ ] Keep topic, QoS, logical schema, TLS configuration, and sensor processing consistent across B0-D3.
+- [ ] Confirm fixed payload size, slot timing, and legitimate alert receipt together.
+
+**Depends on:** M15, M16.  
+**Done when:** D3 satisfies both defense contracts without introducing additional event-triggered publishes.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M18 - Pass defense integration checks
+
+- [ ] **Milestone complete**
+- [ ] Exercise normal readings, alarms, bursts, and reconnects in B0, D1, D2, and D3.
+- [ ] Confirm LED state and reconcile expected event/message delivery under each mode's documented policy.
+- [ ] Review captures, memory, queue bounds, and failures before full data collection.
+
+**Depends on:** M17.  
+**Done when:** Core modes preserve application correctness and their documented delivery semantics. **Gate 3 passed.**  
+**Owner / evidence:** _Unassigned / pending._
+
+## Phase 4: Controlled evaluation
+
+### M19 - Pilot and freeze the experiment protocol
+
+- [ ] **Milestone complete**
+- [ ] Run initial pilots (proposed starting point: two sessions per mode) and inspect event prevalence, capture quality, and runtime stability.
+- [ ] Fix run duration, sampling/publish intervals, padding target, event density, window rules, controls, and timing method.
+- [ ] Set the independent-session target and randomized/balanced mode order; reserve held-out sessions/schedules before final evaluation.
+
+**Depends on:** M18.  
+**Done when:** A written protocol and manifest template define a feasible comparison, required logs, exclusion rules, and any planned sensitivity runs.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M20 - Collect and audit the final dataset
+
+- [ ] **Milestone complete**
+- [ ] Collect repeated B0-D3 sessions in the planned order, using comparable schedules across modes and distinct schedules across splits.
+- [ ] Save captures, private events, subscriber/device logs, manifests, versions, configuration checksums, and faults.
+- [ ] Check completeness, time alignment, reconnects, and exclusions; document reruns and deviations.
+
+**Depends on:** M19.  
+**Done when:** Every included session has traceable artifacts and sufficient independent data for the declared splits.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M21 - Evaluate a knowledgeable attacker per defense
+
+- [ ] **Milestone complete**
+- [ ] Train and evaluate separate attackers for B0, D1, D2, and D3 using the fixed session-separated protocol.
+- [ ] Compare timing-only, size-only, and combined features using matched metrics and reference baselines.
+- [ ] Save held-out reports, confusion matrices, class prevalence, and session-level uncertainty where feasible.
+
+**Depends on:** M20.  
+**Done when:** Each defense is assessed against an attacker trained for that mode, with test labels used only for final scoring.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M22 - Measure bandwidth, latency, memory, and reliability
+
+- [ ] **Milestone complete**
+- [ ] Calculate Pico-to-broker wire bytes at one declared network layer and overhead relative to matched B0 conditions.
+- [ ] Calculate common-clock/calibrated event latency, median/p95, and timing uncertainty.
+- [ ] Summarize minimum free heap, useful readings, genuine sent/delivered messages, event losses/merges, resets, and reconnects.
+
+**Depends on:** M20.  
+**Done when:** Every reported cost traces to actual run artifacts and explicit counting rules; no energy claim is made without instrumentation.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M23 - Produce reproducible comparison results
+
+- [ ] **Milestone complete**
+- [ ] Generate summary tables and plots for inference performance, bytes/overhead, latency distributions, heap, and reliability.
+- [ ] Quantify privacy gain and tradeoffs; interpret negative overhead or ineffective defenses as observed.
+- [ ] Re-run analysis from saved manifests and record the analysis revision; flag missing measurements rather than inventing values.
+
+**Depends on:** M21, M22.  
+**Done when:** Reproducible artifacts support the comparisons and any stated limitations. **Gate 4 passed.**  
+**Owner / evidence:** _Unassigned / pending._
+
+## Phase 5: Report and demonstration
+
+### M24 - Document architecture and threat boundaries
+
+- [ ] **Milestone complete**
+- [ ] Create the hardware/network/data-flow diagram and component descriptions.
+- [ ] Explain the metadata-only attacker, forbidden inputs, private labels, and PC-capture proxy limitations.
+- [ ] Document real versus simulated workloads, TLS validation, and each defense's delivery policy.
+
+**Depends on:** M18.  
+**Done when:** Documentation matches the implemented system and makes the observer/evaluator boundary explicit.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M25 - Write the results and limitations
+
+- [ ] **Milestone complete**
+- [ ] Add actual settings, held-out metrics, overhead tables, and figures to the report.
+- [ ] Discuss residual leakage, failed defenses, latency/reliability tradeoffs, memory limits, and measurement uncertainty.
+- [ ] Attribute team responsibilities and distinguish measured findings from hypotheses or broader privacy claims.
+
+**Depends on:** M23, M24.  
+**Done when:** Every result is supported by evidence, with no claim of universal privacy or unmeasured battery savings.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M26 - Prepare the live/recorded demonstration
+
+- [ ] **Milestone complete**
+- [ ] Demonstrate the real sensor, threshold processing, LED alarm, and TLS subscriber receipt.
+- [ ] Show baseline inference and compare the required padding/rate defenses using recorded measurements.
+- [ ] Save a demonstration script/video and recovery steps for connection or device failures.
+
+**Depends on:** M23, M24.  
+**Done when:** The demonstration covers the course requirements and the privacy/performance comparison.  
+**Owner / evidence:** _Unassigned / pending._
+
+### M27 - Verify reproduction and final deliverables
+
+- [ ] **Milestone complete**
+- [ ] Finish README setup, provisioning, run, capture, analysis, and figure-generation instructions with pinned dependencies/examples.
+- [ ] Have another team member reproduce one run and its analysis using a manifest and locally provisioned secrets.
+- [ ] Review source-plan section 14 against delivered evidence and resolve remaining required gaps.
+
+**Depends on:** M25, M26.  
+**Done when:** A peer can reproduce the workflow without committed secrets and all required deliverables are accounted for. **Gate 5 passed.**  
+**Owner / evidence:** _Unassigned / pending._
+
+## Optional extensions
+
+These do not block core completion. The core tracker includes D3 because it is part of the source plan's main four-mode experiment; the source's minimum requirement remains at least two defenses.
+
+- [ ] **O01 - D4 dummy traffic:** After M18, implement dummies with matching topic/QoS/schema, an encrypted dummy marker, and subscriber filtering. Verify no exposed dummy label; include D4 in the protocol, separate attacker training, and overhead evaluation if selected.
+- [ ] **O02 - Sensitivity runs:** After M19, select a manageable subset of alternate publication intervals, event densities, and 2/10-second windows. Preserve independent evaluation and report these settings separately.
+- [ ] **O03 - QoS 1 comparison:** After the primary experiment, evaluate acknowledgement-related changes with all other controls held consistent.
+- [ ] **O04 - Energy measurement:** Only if a power monitor is available, define and run an instrumented energy experiment before making energy/battery claims.
+
+## Blockers and decisions
+
+Add entries as work progresses; do not mark blocked milestones complete.
+
+| Milestone | Blocker or decision | Owner | Next action / evidence |
+|---|---|---|---|
+| - | None recorded yet | - | - |
