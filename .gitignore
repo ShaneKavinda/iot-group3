@@ -224,3 +224,33 @@ __marimo__/
 
 # Thonny portable files
 thonny-5.0.1-windows-portable-x64/
+
+# Project-local configuration and secrets (tracked examples stay visible)
+/pico/config.py
+/pc/config.local.json
+/broker/mosquitto.local.conf
+/broker/local/
+/pico/certs/
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.uf2
+
+# Raw experiment data, private labels/logs, and TLS key logs
+/data/
+/experiments/runs/
+/results/private/
+pcaps/
+events_private/
+metadata_only/
+*.pcap
+*.pcapng
+*.cap
+*.keylog
+sslkeylog*

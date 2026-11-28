@@ -1,0 +1,19 @@
+{
+  "mqtt": {
+    "host": "broker.example.invalid",
+    "port": 8883,
+    "username": "REPLACE_WITH_MQTT_USERNAME",
+    "password": "REPLACE_WITH_MQTT_PASSWORD",
+    "topic": "iot/group3/sensor",
+    "qos": 0,
+    "ca_file": "broker/local/ca.crt",
+    "verify_server_identity": true
+  },
+  "data_root": "data",
+  "capture": {
+    "interface": null,
+    "pico_ip": null,
+    "broker_port": 8883
+  },
+  "serial_port": null
+}

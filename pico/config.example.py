@@ -1,0 +1,31 @@
+"""Copy to ignored config.py; later firmware imports that local module.
+
+These are placeholders and initial experiment defaults, not verified hardware
+settings. Never copy real credentials back into this tracked example.
+"""
+
+WIFI_SSID = "REPLACE_WITH_LAB_SSID"
+WIFI_PASSWORD = "REPLACE_WITH_WIFI_PASSWORD"
+
+MQTT_HOST = "broker.example.invalid"  # Must match the broker certificate SAN.
+MQTT_PORT = 8883
+MQTT_CLIENT_ID = "pico-w-sensor-01"
+MQTT_USERNAME = "REPLACE_WITH_MQTT_USERNAME"
+MQTT_PASSWORD = "REPLACE_WITH_MQTT_PASSWORD"
+MQTT_TOPIC = "iot/group3/sensor"
+MQTT_QOS = 0
+TLS_CA_FILE = "certs/ca.der"  # Path on the Pico; confirm encoding in M04.
+TLS_SERVER_HOSTNAME = MQTT_HOST
+TLS_VERIFY_REQUIRED = True  # Client must enforce this and reject invalid peers.
+
+# Confirm sensor model, address, and GPIO wiring in M02 before setting these.
+SENSOR_MODEL = None
+I2C_ID = None
+I2C_SDA_PIN = None
+I2C_SCL_PIN = None
+I2C_ADDRESS = None
+
+SAMPLING_MS = 1000
+PUBLISH_MS = 5000
+DEFENSE_MODE = "B0"
+PADDING_TARGET_BYTES = 160  # Recheck against longest encoded payload in M15.

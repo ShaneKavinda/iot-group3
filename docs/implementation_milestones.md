@@ -2,7 +2,7 @@
 
 Source: [IoT inference defense implementation plan](iot_inference_defense_implementation_plan.md), especially sections 10 and 14. This tracker breaks its six phases into smaller deliverables; the source plan remains the reference for technical details.
 
-All milestones start unchecked. Check a milestone only after its tasks and acceptance criteria pass, then record an evidence link or run/session ID. Assign an owner when starting work. If blocked, record the blocker and next action beside the milestone. The suggested two-week schedule in the source plan is illustrative; this tracker does not assign deadlines.
+Check a milestone only after its tasks and acceptance criteria pass, then record an evidence link or run/session ID. Assign an owner when starting work. If blocked, record the blocker and next action beside the milestone. The suggested two-week schedule in the source plan is illustrative; this tracker does not assign deadlines.
 
 ## Progress overview
 
@@ -10,13 +10,13 @@ Update the counts as milestones are completed. Optional work does not count towa
 
 | Phase | Milestones | Completed | Exit gate |
 |---|---|---:|---|
-| 0. Setup and TLS feasibility | M01-M05 | 0/5 | Real sensor readings and verified device-to-broker TLS |
+| 0. Setup and TLS feasibility | M01-M05 | 1/5 | Real sensor readings and verified device-to-broker TLS |
 | 1. IoT application | M06-M09 | 0/4 | Stable 10-minute telemetry and alarm demonstration |
 | 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **0/27** | All six gates passed |
+| **Core total** | **M01-M27** | **1/27** | All six gates passed |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -24,14 +24,14 @@ M01 and M02 can start independently. Broker setup in M03 can proceed alongside h
 
 ### M01 - Establish the repository and PC toolchain
 
-- [ ] **Milestone complete**
-- [ ] Create the planned `pico/`, `pc/`, `broker/`, `experiments/`, `docs/`, and `results/` structure as components are added.
-- [ ] Record PC tools, firmware/build, and Python dependency versions.
-- [ ] Add example configuration and ignore local credentials, private keys, raw captures, and private logs.
+- [x] **Milestone complete**
+- [x] Create the planned `pico/`, `pc/`, `broker/`, `experiments/`, `docs/`, and `results/` structure as components are added.
+- [x] Record PC tools, firmware/build, and Python dependency versions.
+- [x] Add example configuration and ignore local credentials, private keys, raw captures, and private logs.
 
 **Depends on:** None.  
 **Done when:** Another team member can follow setup instructions without committed secrets.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex, 2026-11-28: [README setup instructions](../README.md), [observed versions and validation](toolchain.md), [direct dependency pins](../requirements.txt), [resolved dependency lock](../requirements-lock.txt), and [environment checker](../pc/check_environment.py). Hardware-dependent firmware/driver versions are explicitly recorded as pending M02/M04; Mosquitto provisioning remains M03. Gate 0 is not yet passed.
 
 ### M02 - Identify hardware and read the real sensor
 

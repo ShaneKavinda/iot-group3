@@ -1,2 +1,131 @@
-# Defending against Inference attacks in IoT communication
+# Defending against inference attacks in IoT communication
+
+This course project evaluates how MQTT payload padding and constant-rate publication affect event inference from encrypted Pico W traffic. A PC hosts the broker, subscriber, capture tools, and analysis. Implementation is tracked in [the milestones](docs/implementation_milestones.md); the [implementation plan](docs/iot_inference_defense_implementation_plan.md) defines the experiment and acceptance gates.
+
+## Repository layout
+
+| Folder | Responsibility |
+|---|---|
+| `pico/` | MicroPython sensor, LED, MQTT/TLS, and defense firmware |
+| `pc/` | Host setup checks; future subscriber, capture extraction, and analysis |
+| `broker/` | Mosquitto example configuration; ignored local TLS/authentication files |
+| `experiments/` | Experiment definitions; ignored local run artifacts |
+| `docs/` | Plan, milestones, and toolchain/version record |
+| `results/` | Reviewed summary tables and figures suitable for version control |
+| `data/` | Local captures, private labels, and raw logs; created when needed and ignored |
+
+## Python environment (Windows PowerShell)
+
+Use **64-bit CPython 3.14** for the PC tools. The setup was checked with Python 3.14.3. Install it from [python.org](https://www.python.org/downloads/windows/) with the Python launcher, and install [Git for Windows](https://git-scm.com/download/win). Open a fresh PowerShell window afterward.
+
+From a new checkout:
+
+```powershell
+git clone https://github.com/ShaneKavinda/iot-group3.git
+Set-Location iot-group3
+```
+
+If you already have the repository, open PowerShell in its root instead. Create the environment there:
+
+```powershell
+py -3.14 --version
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe pc/check_environment.py
+```
+
+The requirements pin the PC MQTT client, serial/Pico tooling, and analysis libraries. They are **PC packages**; do not install them onto the Pico. `requirements-lock.txt` records the complete verified Windows/Python 3.14 environment, including transitive dependencies. To reproduce that environment, use `-r requirements-lock.txt` instead of `-r requirements.txt` when installing. Other platforms should start with `requirements.txt`, then record their resolved versions.
+
+Activation is optional:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python --version
+# When finished:
+deactivate
+```
+
+If PowerShell blocks activation, continue using `.\.venv\Scripts\python.exe`; no execution-policy change is needed. If `py` is unavailable but `python --version` reports the intended 3.14 interpreter, use `python -m venv .venv` to create the environment. Keep using the environment's interpreter afterward.
+
+After changing dependencies, reinstall, run `pip check` and the environment check, then regenerate the lock file from a clean environment:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip freeze | Set-Content -Encoding ascii requirements-lock.txt
+```
+
+Keep the direct pins in `requirements.txt` consistent with the lock. Record the reason and validated interpreter/tool versions in [toolchain.md](docs/toolchain.md).
+
+## Other dependencies
+
+These programs are installed separately from Python. Use the official installers/downloads and record the versions actually used; a Python package installation does not install the broker or packet-capture driver.
+
+| Tool | Setup | Verification |
+|---|---|---|
+| Git | Install [Git for Windows](https://git-scm.com/download/win). | `git --version` |
+| OpenSSL | Use an existing trusted OpenSSL CLI or install it using the [OpenSSL project guidance](https://www.openssl.org/source/). Add its executable directory to PATH. Used to prepare lab certificates in M03. | `openssl version` |
+| Mosquitto | Install the Windows build from [Eclipse Mosquitto](https://mosquitto.org/download/). Make `mosquitto`, `mosquitto_pub`, `mosquitto_sub`, and `mosquitto_passwd` available on PATH, or use their full paths. Broker provisioning/validation is M03. | `mosquitto -h` |
+| Wireshark/TShark + Npcap | Install [Wireshark for Windows](https://www.wireshark.org/download.html), including TShark and the offered Npcap driver. Capture-driver installation may require Windows administrator access. Capture interface validation is M11. | `tshark --version`, then `tshark -D` to list capture interfaces |
+| Pico editor/serial tool | `mpremote` is included in the Python requirements. [Thonny](https://thonny.org/) is an optional alternative editor. Select the Pico W MicroPython interpreter in Thonny. | `.\.venv\Scripts\mpremote.exe --version` |
+
+Common executable locations are `C:\Program Files\mosquitto` and `C:\Program Files\Wireshark`. If an installer did not update PATH, use the actual installation directory. For example, in the current PowerShell session:
+
+```powershell
+$env:Path += ';C:\Program Files\mosquitto;C:\Program Files\Wireshark'
+mosquitto -h
+tshark --version
+```
+
+Reopen PowerShell after changing PATH permanently. `pc/check_environment.py` reports missing lab tools without failing the Python setup check. Run it with `--require-lab-tools` when preparing the broker/capture milestones to require them as well. Tool detection alone does not prove that a broker is configured or packet capture is permitted.
+
+## Local configuration and secrets
+
+Create local copies of the tracked examples **only if the destination does not already exist**:
+
+```powershell
+if (-not (Test-Path pico/config.py)) {
+    Copy-Item pico/config.example.py pico/config.py
+}
+if (-not (Test-Path pc/config.local.json)) {
+    Copy-Item pc/config.example.json pc/config.local.json
+}
+if (-not (Test-Path broker/mosquitto.local.conf)) {
+    Copy-Item broker/mosquitto.example.conf broker/mosquitto.local.conf
+}
+New-Item -ItemType Directory -Force broker/local, pico/certs, data | Out-Null
+```
+
+Edit only the local copies to set Wi-Fi credentials, broker identity, MQTT credentials, and local paths. These are configuration scaffolds for later components; M01 does not implement the publisher/subscriber or start a broker. Sensor pin assignments and the actual sensor/driver are confirmed in M02.
+
+In M03, create a private lab CA and a broker certificate whose SAN matches the hostname/IP used by both clients. Provision broker keys, certificates, and the password file under `broker/local/`. Update the local Mosquitto configuration with actual paths (absolute paths are preferable when running as a Windows service). Restrict the listener/firewall to the lab network before starting it. The [Mosquitto configuration reference](https://mosquitto.org/man/mosquitto-conf-5.html) describes the TLS and authentication directives in the example.
+
+Copy only the public CA trust certificate to `pico/certs/ca.der` in the encoding required by the selected MicroPython client. Keep CA/server private keys on the PC. The Pico must validate the certificate chain and server identity with correct device time; M04/M05 select and test a compatible firmware/client. A successful TCP/TLS connection alone is not proof of certificate validation.
+
+Keep raw data in `data/`, for example `data/pcaps/`, `data/events_private/`, and `data/metadata_only/`. `.gitignore` excludes local configuration, private keys, certificates, packet captures, private logs, virtual environments, and local run folders. Store only reviewed summary artifacts in `results/`. Before committing, inspect `git status --short` and the staged diff; ignore rules do not remove files already tracked by Git.
+
+## Firmware/build record
+
+The Pico firmware version and sensor driver are intentionally pending hardware identification in M02 and verified TLS feasibility in M04/M05. Download firmware for **RPI_PICO_W** from the [official MicroPython page](https://micropython.org/download/RPI_PICO_W/). Record the selected release, build string, UF2 checksum, and driver/client revisions in [toolchain.md](docs/toolchain.md) when confirmed.
+
+To identify a connected board during M02, close Thonny's serial connection, list ports, replace `COM5` below with the Pico port, and query its build:
+
+```powershell
+.\.venv\Scripts\mpremote.exe connect list
+.\.venv\Scripts\mpremote.exe connect COM5 exec "import sys, os; print(sys.implementation); print(os.uname())"
+Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\path\to\RPI_PICO_W-firmware.uf2'
+```
+
+An `mpremote exec` action can interrupt the running Pico program; use it during setup, outside experimental recordings. No firmware has been flashed or hardware verification claimed by M01.
+
+## Setup evidence
+
+Run the environment check and save a local record when preparing an experiment:
+
+```powershell
+.\.venv\Scripts\python.exe pc/check_environment.py > data/environment.json
+.\.venv\Scripts\python.exe -m pip check
+git rev-parse HEAD
+```
+
+Save the Git revision with each later run manifest. Current observed versions, remaining hardware/tool checks, and M01 validation are recorded in [toolchain.md](docs/toolchain.md).
 
