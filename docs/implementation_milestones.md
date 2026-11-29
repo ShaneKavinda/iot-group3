@@ -36,7 +36,7 @@ M01 and M02 can start independently. Broker setup in M03 can proceed alongside h
 ### M02 - Identify hardware and read the real sensor
 
 - [ ] **Milestone complete**
-- [ ] Confirm Pico W, sensor model, voltage, I2C address, wiring, and matching driver.
+- [x] Confirm Pico W, sensor model, voltage, I2C address, wiring, and matching driver.
 - [ ] Install the selected firmware and verify sensor ID/calibration access.
 - [ ] Read and log plausible temperature and pressure values with units.
 

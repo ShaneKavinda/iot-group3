@@ -20,10 +20,9 @@ TLS_VERIFY_REQUIRED = True  # Client must enforce this and reject invalid peers.
 
 # Confirm sensor model, address, and GPIO wiring in M02 before setting these.
 SENSOR_MODEL = None
-I2C_ID = None
+I2C_ID = None  # I2C address actually observed (e.g. 0x76)
 I2C_SDA_PIN = None
 I2C_SCL_PIN = None
-I2C_ADDRESS = None
 
 SAMPLING_MS = 1000
 PUBLISH_MS = 5000
