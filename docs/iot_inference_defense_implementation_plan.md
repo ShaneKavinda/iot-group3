@@ -182,7 +182,7 @@ iot-inference-defense/
 ### 5.1 Sensor functionality
 
 - At startup: detect I²C sensor, verify ID/driver, report calibration/measurement status.
-- Sample (example) every **1 s**; store temperature in °C and pressure in hPa, reject obviously invalid readings.
+- Sample (example) every **1 s**; store temperature in °C and pressure in Pa, reject obviously invalid readings.
 - Apply optional 3–5 sample moving average, with sensor value and processed value both available for debugging.
 - Set `alarm = true` when processed temperature exceeds an adjustable threshold (optional hysteresis avoids rapid toggling).
 - **Output control:** LED ON when alarm active, OFF otherwise.
@@ -195,7 +195,7 @@ iot-inference-defense/
 {
   "seq": 104,
   "temp_c": 24.7,
-  "pressure_hpa": 1008.9,
+  "pressure_pa": 100890.0,
   "alarm": false,
   "kind": "telemetry"
 }

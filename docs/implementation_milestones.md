@@ -38,11 +38,11 @@ M01 and M02 can start independently. Broker setup in M03 can proceed alongside h
 - [ ] **Milestone complete**
 - [x] Confirm Pico W, sensor model, voltage, I2C address, wiring, and matching driver.
 - [ ] Install the selected firmware and verify sensor ID/calibration access.
-- [ ] Read and log plausible temperature and pressure values with units.
+- [x] Read and log plausible temperature and pressure values with units.
 
 **Depends on:** None.  
 **Done when:** A saved hardware/wiring record and real sensor log demonstrate both measurements.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** _Unassigned (work in progress):_ [hardware/wiring record](m02_hardware_record.md), [sensor log](../data/m02_sensor_log.txt) (gitignored), [driver](../pico/bmp280.py), [read script](../pico/read_sensor.py). Firmware version record in `toolchain.md` pending — see Blockers and decisions. Remaining open items: operating voltage, SADR pull value, wiring photo, and firmware version verification.
 
 ### M03 - Bring up the authenticated TLS broker
 
@@ -344,4 +344,5 @@ Add entries as work progresses; do not mark blocked milestones complete.
 
 | Milestone | Blocker or decision | Owner | Next action / evidence |
 |---|---|---|---|
-| - | None recorded yet | - | - |
+| M02 | Firmware version discrepancy: repo contains `RPI_PICO_W-20260824-v1.29.0.uf2`, but `docs/m02_hardware_record.md` records the board reporting MicroPython v1.26.1; firmware URL/SHA256 not yet recorded in `docs/toolchain.md` | TBD | Run `mpremote connect port:COM8 eval "import sys; print(sys.version)"`, then record the actual version, UF2 URL, and SHA256 in `docs/toolchain.md` |
+| M02 | Hardware record open items: operating voltage, SADR pull level/resistor, VCC/GND wiring verification, and physical wiring photo are marked "To confirm" in `docs/m02_hardware_record.md` | TBD | Verify against the module datasheet and physical wiring; update `docs/m02_hardware_record.md`
