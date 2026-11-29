@@ -71,9 +71,9 @@ Successfully implemented `read_sensor.py`.
 
 ## 2. Firmware and driver verification
 
-- [ ] Select a MicroPython firmware for the Pico W and record the UF2 source URL and SHA256 in `docs/toolchain.md` (the toolchain records the firmware release as pending; do not infer it from the PC `mpremote` version).
-- [ ] Install the selected firmware on the Pico W.
-- [ ] Verify the firmware version from the Pico (e.g. `import sys; print(sys.version)`) and record the actual version (plus `sys.implementation` / `os.uname()` output) in `docs/toolchain.md`.
+- [x] Select a MicroPython firmware for the Pico W and record the UF2 source URL and SHA256 in `docs/toolchain.md` (the toolchain records the firmware release as pending; do not infer it from the PC `mpremote` version). (Done: MicroPython v1.26.1, `micropython-1.26.1-pico-w.uf2`, SHA256 `0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5`.)
+- [x] Install the selected firmware on the Pico W. (Done: board is running the selected firmware, verified below.)
+- [x] Verify the firmware version from the Pico (e.g. `import sys; print(sys.version)`) and record the actual version (plus `sys.implementation` / `os.uname()` output) in `docs/toolchain.md`. (Done: `3.4.0; MicroPython v1.26.1 on 2025-09-11`; full `sys.implementation`/`os.uname()` output recorded in `docs/toolchain.md`.)
 - [x] Run an I2C bus scan on the Pico and confirm the sensor appears at the expected address for the SADR wiring (e.g. BMP280: `0x76` or `0x77`). (Done: `I2C devices found: ['0x76']`.)
 
   Example bus scan (illustrative only — use the pins actually recorded in the hardware record):

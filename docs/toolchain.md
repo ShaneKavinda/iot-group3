@@ -39,10 +39,10 @@ These pins establish a reproducible starting point. Refresh deliberately with a 
 
 | Item | Recorded state | Completion milestone |
 |---|---|---|
-| Board/model | Planned Pico W/RP2040; physical identity unverified | M02 |
-| MicroPython release/build | Pending connected-device inspection; do not infer from the PC `mpremote` version | M02, then confirm TLS compatibility in M04/M05 |
-| UF2 source/checksum | Pending selected firmware download; record URL and SHA256 | M02/M04 |
-| Sensor model/driver revision | Pending physical sensor identification | M02 |
+| Board/model | Raspberry Pi Pico W with RP2040 (verified via `sys.implementation`, M02) | M02 |
+| MicroPython release/build | v1.26.1 on 2025-09-11 (verified from the Pico via `sys.version` / `sys.implementation` / `os.uname()`, M02) | M02, then confirm TLS compatibility in M04/M05 |
+| UF2 source/checksum | `micropython-1.26.1-pico-w.uf2` from [MicroPython v1.26.1 release](https://github.com/micropython/micropython/releases/download/v1.26.1/micropython-1.26.1-pico-w.uf2); SHA256 `0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5` (197609 bytes) | M02/M04 |
+| Sensor model/driver revision | BMP280; driver from [dafvid/micropython-bmp280](https://github.com/dafvid/micropython-bmp280) rev `83dfdd6` with chip-ID check (M02) | M02 |
 | Device MQTT/TLS client revision | Pending actual certificate-chain/hostname validation and memory feasibility | M04/M05 |
 
 Record actual `sys.implementation` and `os.uname()` output using the README commands during hardware setup. Keep any device identifier private if sharing a log. Do not mark the security gate complete until invalid-certificate and hostname-mismatch connections are rejected.
