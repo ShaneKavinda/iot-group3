@@ -1,34 +1,18 @@
 # pico/read_sensor.py — stream temperature and pressure from the BMP280
-# I2C sensor on the Pico W, one sample per second.
-#
-# Hardware/driver usage follows the verified working example in
-# docs/M02-pi.md (section 1): SDA -> GPIO0, SCL -> GPIO1, sensor at the
-# default I2C address, driver exposing .temperature and .pressure
-# properties. The dafvid driver returns temperature in degC and pressure
-# in Pa; readings are logged in Pa to avoid losing precision in conversion.
-#
-# Output format follows docs/iot_inference_defense_implementation_plan.md
-# (section 5.1): sample every 1 s, temperature in degC, pressure in Pa,
-# and reject obviously invalid readings. Each sample triggers its own
-# conversion, so samples are independent.
+# Each sample uses a fresh conversion and one burst for both measurements.
+import os
+import sys
 import time
 from machine import I2C, Pin
-from time import sleep
-from bmp280 import BMP280
-
-# I2C pins, as verified in the hardware record (docs/M02-pi.md section 1).
-I2C_SDA_PIN = 0
-I2C_SCL_PIN = 1
-
-# Sampling interval in seconds (plan: sample every 1 s).
-SAMPLE_INTERVAL_S = 1.0
+import config
+from bmp280 import BMP280, BMP280_CASE_WEATHER, DRIVER_REVISION
 
 # Plausibility windows for rejecting obviously invalid readings
-# (BMP280 range is -40..125 degC; indoor lab pressure is ~950-1100 hPa,
+# (BMP280 operating range is -40..85 degC; indoor lab pressure is ~950-1100 hPa,
 # i.e. ~95000-110000 Pa, so accept a wider band and reject anything
 # outside it).
 TEMP_MIN_C = -40.0
-TEMP_MAX_C = 125.0
+TEMP_MAX_C = 85.0
 PRESS_MIN_PA = 30000.0
 PRESS_MAX_PA = 110000.0
 
@@ -53,22 +37,44 @@ def print_sample(elapsed, temp_c, pressure_pa, valid):
             elapsed, temp_c, pressure_pa))
 
 
-def main():
-    # I2C bus and sensor; driver validates the chip ID on construction.
-    bus = I2C(0, scl=Pin(I2C_SCL_PIN), sda=Pin(I2C_SDA_PIN))
+def main(sample_count=10):
+    """Log ten samples by default; pass None for continuous sampling."""
+    if sample_count is not None and sample_count <= 0:
+        raise ValueError("sample_count must be positive or None")
+    if config.SENSOR_MODEL != "BMP280":
+        raise ValueError("This driver requires SENSOR_MODEL='BMP280'")
+    if config.SAMPLING_MS <= 0:
+        raise ValueError("SAMPLING_MS must be positive")
+    bus = I2C(config.I2C_ID, scl=Pin(config.I2C_SCL_PIN),
+              sda=Pin(config.I2C_SDA_PIN))
+    print("Firmware:", sys.version)
+    print("Implementation:", sys.implementation)
+    print("Board:", os.uname())
+    print("Driver:", DRIVER_REVISION)
     print("I2C devices found: ", [hex(addr) for addr in bus.scan()])
-    bmp = BMP280(bus)
+    bmp = BMP280(bus, addr=config.I2C_ADDRESS, use_case=BMP280_CASE_WEATHER)
+    print("Sensor: BMP280 chip_id=0x{:02X} address=0x{:02X}".format(
+        bmp.chip_id[0], config.I2C_ADDRESS))
 
-    start = time.time()
+    last_tick = time.ticks_ms()
+    elapsed_ms = 0
+    count = 0
     try:
-        while True:
-            temp_c = bmp.temperature        # degC
-            pressure_pa = bmp.pressure      # driver returns Pa
-            print_sample(time.time() - start, temp_c, pressure_pa,
+        while sample_count is None or count < sample_count:
+            sample_start = time.ticks_ms()
+            temp_c, pressure_pa = bmp.read()
+            now = time.ticks_ms()
+            elapsed_ms += time.ticks_diff(now, last_tick)
+            last_tick = now
+            print_sample(elapsed_ms / 1000.0, temp_c, pressure_pa,
                          is_valid(temp_c, pressure_pa))
-            sleep(SAMPLE_INTERVAL_S)
+            count += 1
+            if sample_count is None or count < sample_count:
+                next_sample = time.ticks_add(sample_start, config.SAMPLING_MS)
+                time.sleep_ms(max(0, time.ticks_diff(next_sample, time.ticks_ms())))
     except KeyboardInterrupt:
         print("Exiting...")
+    print("Samples:", count)
 
 
 if __name__ == "__main__":

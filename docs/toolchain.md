@@ -39,13 +39,46 @@ These pins establish a reproducible starting point. Refresh deliberately with a 
 
 | Item | Recorded state | Completion milestone |
 |---|---|---|
-| Board/model | Raspberry Pi Pico W with RP2040 (verified via `sys.implementation`, M02) | M02 |
-| MicroPython release/build | v1.26.1 on 2025-09-11 (verified from the Pico via `sys.version` / `sys.implementation` / `os.uname()`, M02) | M02, then confirm TLS compatibility in M04/M05 |
-| UF2 source/checksum | `micropython-1.26.1-pico-w.uf2` from [MicroPython v1.26.1 release](https://github.com/micropython/micropython/releases/download/v1.26.1/micropython-1.26.1-pico-w.uf2); SHA256 `0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5` (197609 bytes) | M02/M04 |
-| Sensor model/driver revision | BMP280; driver from [dafvid/micropython-bmp280](https://github.com/dafvid/micropython-bmp280) rev `83dfdd6` with chip-ID check (M02) | M02 |
+| Board/model | Raspberry Pi Pico W with RP2040, verified live on COM8 on 2026-11-29; raw build output below | M02 |
+| MicroPython release/build | v1.26.1 on 2025-09-11, `_build='RPI_PICO_W'`; full implementation/uname outputs captured | M02, then confirm TLS compatibility in M04/M05 |
+| UF2 source/checksum | [RPI_PICO_W-20250911-v1.26.1.uf2](https://micropython.org/resources/firmware/RPI_PICO_W-20250911-v1.26.1.uf2), 1750016 bytes; SHA256 `710eac1ba5dc10e2cbdf9e070d5b7c662962a57b0ebc4bb0202c87b40413ed85`; validated UF2 blocks and device program-byte match | M02/M04 |
+| Sensor model/driver revision | BMP280 ID 0x58; local driver adapted from [dafvid/micropython-bmp280](https://github.com/dafvid/micropython-bmp280), historical base recorded as `83dfdd6`; `DRIVER_REVISION=m02-fresh-read-v1`. Corrected host/device files match; live readings and MicroPython compensation checks passed | M02 |
 | Device MQTT/TLS client revision | Pending actual certificate-chain/hostname validation and memory feasibility | M04/M05 |
 
 Record actual `sys.implementation` and `os.uname()` output using the README commands during hardware setup. Keep any device identifier private if sharing a log. Do not mark the security gate complete until invalid-certificate and hostname-mismatch connections are rejected.
+
+The former 197609-byte firmware record and its checksum were withdrawn: UF2
+consists of 512-byte blocks, so that size cannot describe a complete UF2 image
+([format specification](https://github.com/microsoft/uf2#overview)). A version
+string alone does not identify the exact flashed bytes. On 2026-11-29 the
+official artifact was downloaded and all 3418 UF2 blocks were checked for magic
+numbers, payload size, block numbering, contiguous addresses and RP2040 family
+ID `0xE48BFF56`. The 875008 program bytes cover `0x10000000`–`0x100D5A00`
+(exclusive). Their SHA256 is
+`db44447b4b6229a6e48496f30e78617ab6f32a0d6ed4f4952eb7324db5c62470`.
+Reading and hashing that same flash range on the Pico produced the identical
+hash. This verifies current program content against the official artifact;
+it does not reconstruct the historical flashing operation or inspect the
+separate user filesystem. No firmware reflash was performed.
+
+Raw connected-device output captured on 2026-11-29:
+
+```text
+VERSION: 3.4.0; MicroPython v1.26.1 on 2025-09-11
+IMPLEMENTATION: (name='micropython', version=(1, 26, 1, ''), _machine='Raspberry Pi Pico W with RP2040', _mpy=4870, _build='RPI_PICO_W', _thread='unsafe')
+UNAME: (sysname='rp2', nodename='rp2', release='1.26.1', version='v1.26.1 on 2025-09-11 (GNU 14.2.0 MinSizeRel)', machine='Raspberry Pi Pico W with RP2040')
+```
+
+Evidence: `data/m02_validation_ecf5787c/` (gitignored), including raw device
+output, round-trip file hashes, live log, on-device reference/freshness tests,
+UF2 metadata and the read-only flash-check script/output. See the
+[hardware validation record](m02_hardware_record.md#7-corrected-source-live-validation--2026-11-29).
+
+M02 software regression checks use a simulated I2C bus and monotonic clock:
+`.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v`.
+Live sensor/firmware compatibility was additionally checked on COM8 with the
+corrected source on 2026-11-29. MQTT/TLS feasibility remains M04/M05. See
+[the deployment and evidence procedure](M02-pi.md).
 
 ## M01 validation
 

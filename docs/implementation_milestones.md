@@ -10,13 +10,13 @@ Update the counts as milestones are completed. Optional work does not count towa
 
 | Phase | Milestones | Completed | Exit gate |
 |---|---|---:|---|
-| 0. Setup and TLS feasibility | M01-M05 | 1/5 | Real sensor readings and verified device-to-broker TLS |
+| 0. Setup and TLS feasibility | M01-M05 | 2/5 | Real sensor readings and verified device-to-broker TLS |
 | 1. IoT application | M06-M09 | 0/4 | Stable 10-minute telemetry and alarm demonstration |
 | 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **1/27** | All six gates passed |
+| **Core total** | **M01-M27** | **2/27** | All six gates passed |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -35,14 +35,14 @@ M01 and M02 can start independently. Broker setup in M03 can proceed alongside h
 
 ### M02 - Identify hardware and read the real sensor
 
-- [x] **Milestone complete**
-- [x] Confirm Pico W, sensor model, voltage, I2C address, wiring, and matching driver.
-- [x] Install the selected firmware and verify sensor ID/calibration access.
-- [x] Read and log plausible temperature and pressure values with units.
+- [x] **Milestone complete** — defined functional acceptance passed live on COM8 on 2026-11-29.
+- [x] Confirm Pico W, BMP280 ID 0x58, recorded 3V3 wiring, I2C0 SDA GPIO0/SCL GPIO1, address 0x76 and matching corrected driver. SDO resistor topology remains a documented hardware follow-up.
+- [x] Verify installed MicroPython v1.26.1, full board/build output, sensor ID/calibration access, valid official UF2 and matching device program-byte hash.
+- [x] Log ten fresh temperature/pressure pairs with units; deployed host/device file hashes match and on-device conversion/reference checks pass.
 
 **Depends on:** None.  
 **Done when:** A saved hardware/wiring record and real sensor log demonstrate both measurements.  
-**Owner / evidence:** Shane Kavinda, 2026-11-29: [hardware/wiring record](m02_hardware_record.md), [wiring photo](m02_wiring.jpeg), [sensor log](../data/m02_sensor_log.txt) (gitignored), [driver](../pico/bmp280.py), [read script](../pico/read_sensor.py), [firmware record](toolchain.md).
+**Owner / evidence:** Shane Kavinda, validated live by Codex on 2026-11-29: [hardware/wiring and live-validation record](m02_hardware_record.md), [wiring photo](m02_wiring.jpeg), [corrected log](../data/m02_sensor_log_corrected.txt), [validation summary](../data/m02_validation_ecf5787c/summary.json) (raw evidence gitignored), [firmware record](toolchain.md), corrected [driver](../pico/bmp280.py), [logger](../pico/read_sensor.py) and [10 passing host tests](../tests/test_bmp280.py). Raw evidence includes source/device hashes, uncommitted source diff, full device outputs, conversion/reference checks and read-only flash verification. Historical log remains separate. M02 completion does not pass the M04/M05 TLS gate.
 
 ### M03 - Bring up the authenticated TLS broker
 
@@ -344,5 +344,6 @@ Add entries as work progresses; do not mark blocked milestones complete.
 
 | Milestone | Blocker or decision | Owner | Next action / evidence |
 |---|---|---|---|
-| M02 | Resolved: firmware version discrepancy. Board verified running MicroPython v1.26.1 (2025-09-11) via `mpremote exec "import sys; print(sys.version)"`; the `RPI_PICO_W-20260824-v1.29.0.uf2` in the repo root was downloaded but never flashed. Version, UF2 URL, and SHA256 now recorded in `docs/toolchain.md`. | Resolved 2026-11-29 | No further action; keep the unflashed v1.29.0 UF2 out of the tree or note it as unverified |
-| M02 | Resolved: hardware record open items (operating voltage, SADR, VCC/GND wiring, wiring photo) closed on 2026-11-29 against the physical wiring: VCC→3V3, GND→GND, SADR unconnected with `0x76` observed consistently, photo at `docs/m02_wiring.jpeg`. | Resolved 2026-11-29 | None; M02 marked complete in this file
+| M02 | Resolved 2026-11-29: corrected driver/logger deployed on COM8; round-trip hashes, ten live samples, three instrumented conversions and MicroPython reference compensation passed. Historical log attribution remains unverified and is not used for sign-off. | Shane Kavinda / Codex validation | Evidence: data/m02_validation_ecf5787c/ and hardware record; share private bundle separately and commit reviewed source/doc changes |
+| M02 | Resolved 2026-11-29: actual build output captured; official 1750016-byte v1.26.1 UF2 validated; its 875008 program bytes match the Pico's read-only flash hash. Invalid former artifact record withdrawn. | Shane Kavinda / Codex validation | Full checksums and source URL in toolchain.md; no reflash performed |
+| M02 | Non-blocking hardware documentation follow-up: SDO/SADR terminal is unconnected in the photo; address 0x76 is observed and functional, but breakout bias circuitry is not electrically verified. | Shane Kavinda | Confirm module schematic/pull resistor or establish a defined level with power disconnected; do not infer resistor topology from successful serial tests |

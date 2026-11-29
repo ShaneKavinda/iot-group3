@@ -105,7 +105,7 @@ Keep raw data in `data/`, for example `data/pcaps/`, `data/events_private/`, and
 
 ## Firmware/build record
 
-The Pico firmware version and sensor driver are intentionally pending hardware identification in M02 and verified TLS feasibility in M04/M05. Download firmware for **RPI_PICO_W** from the [official MicroPython page](https://micropython.org/download/RPI_PICO_W/). Record the selected release, build string, UF2 checksum, and driver/client revisions in [toolchain.md](docs/toolchain.md) when confirmed.
+The corrected M02 driver and ten-sample logger are in `pico/`; follow the [deployment and evidence procedure](docs/M02-pi.md). Live validation on 2026-11-29 verified a BMP280 (ID `0x58`) at `0x76`, SDA GPIO0 and SCL GPIO1 on I2C0, with host/device file hashes matching. The installed v1.26.1 firmware program hash matches the verified official UF2. See the [hardware record](docs/m02_hardware_record.md) and [firmware record](docs/toolchain.md). TLS feasibility remains M04/M05. Obtain firmware for **RPI_PICO_W** from the [official MicroPython page](https://micropython.org/download/RPI_PICO_W/).
 
 To identify a connected board during M02, close Thonny's serial connection, list ports, replace `COM5` below with the Pico port, and query its build:
 

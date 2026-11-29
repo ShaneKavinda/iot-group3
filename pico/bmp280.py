@@ -1,10 +1,13 @@
 # pico/bmp280.py — BMP280 I2C driver for the Pico W (temperature in degC,
 # pressure in Pa). Adapted from dafvid/micropython-bmp280, revision
 # 83dfdd6 (the reference repo's full driver is the canonical implementation);
-# upstream algorithm and register constants preserved unchanged, plus a chip-ID
-# check in __init__ (docs/M02-pi.md section 2).
+# Bosch compensation and upstream register constants retained; local changes
+# validate identity and wait for a fresh, coherent measurement in read().
+import time
 from micropython import const
 from ustruct import unpack as unp
+
+DRIVER_REVISION = "m02-fresh-read-v1"
 
 # Author David Stenwall (david at stenwall.io)
 
@@ -93,16 +96,19 @@ _BMP280_REGISTER_DATA = const(0xF7)
 
 
 class BMP280:
-    def __init__(self, i2c_bus, addr=0x76, use_case=BMP280_CASE_WEATHER):
+    def __init__(self, i2c_bus, addr=0x76, use_case=BMP280_CASE_HANDHELD_DYN):
         self._bmp_i2c = i2c_bus
         self._i2c_addr = addr
 
         # Validate the chip ID before any configuration writes
-        chip_id = self.chip_id
+        chip_id = self.chip_id[0]
         if chip_id != BMP280_CHIP_ID:
             raise ValueError(
                 "BMP280 chip ID mismatch: got 0x{:02X}, expected 0x{:02X}"
                 .format(chip_id, BMP280_CHIP_ID))
+
+        self._mode = BMP280_POWER_SLEEP
+        self.reset()
 
         # read calibration data
         # < little-endian
@@ -120,6 +126,8 @@ class BMP280:
         self._P7 = unp('<h', self._read(0x9A, 2))[0]
         self._P8 = unp('<h', self._read(0x9C, 2))[0]
         self._P9 = unp('<h', self._read(0x9E, 2))[0]
+        if self._P1 == 0:
+            raise ValueError("Invalid BMP280 pressure calibration (P1=0)")
 
         # output raw
         self._t_raw = 0
@@ -130,8 +138,6 @@ class BMP280:
         self._p = 0
 
         self.read_wait_ms = 0  # interval between forced measure and readout
-        self._new_read_ms = 200  # interval between
-        self._last_read_ts = 0
 
         if use_case is not None:
             self.use_case(use_case)
@@ -145,7 +151,6 @@ class BMP280:
         return self._bmp_i2c.writeto_mem(self._i2c_addr, addr, b_arr)
 
     def _gauge(self):
-        # TODO limit new reads
         # read all data at once (as by spec)
         d = self._read(_BMP280_REGISTER_DATA, 6)
 
@@ -158,6 +163,47 @@ class BMP280:
 
     def reset(self):
         self._write(_BMP280_REGISTER_RESET, 0xB6)
+        self._mode = BMP280_POWER_SLEEP
+        time.sleep_ms(2)  # Allow reset/NVM transfer to start before polling.
+        self._wait_idle()
+
+    def _wait_idle(self, timeout_ms=100):
+        """Wait for measuring and NVM-copy flags, with wrap-safe timeout."""
+        start = time.ticks_ms()
+        while self._read(_BMP280_REGISTER_STATUS)[0] & 0x09:
+            if time.ticks_diff(time.ticks_ms(), start) >= timeout_ms:
+                raise OSError("BMP280 measurement/NVM timeout")
+            time.sleep_ms(1)
+
+    def read(self):
+        """Return one coherent (temperature_C, pressure_Pa) measurement."""
+        if self._mode == BMP280_POWER_SLEEP:
+            raise OSError("BMP280 is in sleep mode; select a measurement mode")
+        control = self._read(_BMP280_REGISTER_CONTROL)[0]
+        temp_code, press_code = (control >> 5) & 7, (control >> 2) & 7
+        if not temp_code or not press_code:
+            raise OSError("BMP280 temperature and pressure sampling must be enabled")
+        # Datasheet maximum measurement time, rounded up to milliseconds. Read
+        # current fields so individual temp_os/press_os setters are respected.
+        temp_os = 1 << min(temp_code - 1, 4)
+        press_os = 1 << min(press_code - 1, 4)
+        wait_ms = (1250 + 2300 * (temp_os + press_os) + 575 + 999) // 1000
+        if self._mode in (BMP280_POWER_FORCED, 2):
+            self._wait_idle()
+            self.force_measure()
+            # A status read immediately after the trigger can precede conversion
+            # startup. Wait the oversampling budget before checking completion.
+            time.sleep_ms(wait_ms)
+            self._wait_idle()
+        else:
+            # Normal mode may have started immediately before this call. A burst
+            # uses register shadowing even when the next conversion is running.
+            time.sleep_ms(wait_ms)
+        self._gauge()
+        self._calc_t_fine()
+        self._t = ((self._t_fine * 5 + 128) >> 8) / 100.0
+        self._calc_pressure()
+        return self._t, self._p
 
     def load_test_calibration(self):
         self._T1 = 27504
@@ -193,7 +239,6 @@ class BMP280:
 
     def _calc_t_fine(self):
         # From datasheet page 22
-        self._gauge()
         if self._t_fine == 0:
             var1 = (((self._t_raw >> 3) - (self._T1 << 1)) * self._T2) >> 11
             var2 = (((((self._t_raw >> 4) - self._T1)
@@ -204,15 +249,14 @@ class BMP280:
 
     @property
     def temperature(self):
-        self._calc_t_fine()
-        if self._t == 0:
-            self._t = ((self._t_fine * 5 + 128) >> 8) / 100.
-        return self._t
+        return self.read()[0]
 
     @property
     def pressure(self):
+        return self.read()[1]
+
+    def _calc_pressure(self):
         # From datasheet page 22
-        self._calc_t_fine()
         if self._p == 0:
             var1 = self._t_fine - 128000
             var2 = var1 * var1 * self._P6
@@ -222,10 +266,10 @@ class BMP280:
             var1 = (((1 << 47) + var1) * self._P1) >> 33
 
             if var1 == 0:
-                return 0
+                raise ValueError("Invalid BMP280 pressure calibration")
 
             p = 1048576 - self._p_raw
-            p = int((((p << 31) - var2) * 3125) / var1)
+            p = (((p << 31) - var2) * 3125) // var1
             var1 = (self._P9 * (p >> 13) * (p >> 13)) >> 25
             var2 = (self._P8 * p) >> 19
 
@@ -235,14 +279,14 @@ class BMP280:
 
     def _write_bits(self, address, value, length, shift=0):
         d = self._read(address)[0]
-        m = int('1' * length, 2) << shift
+        m = ((1 << length) - 1) << shift
         d &= ~m
         d |= m & value << shift
         self._write(address, d)
 
     def _read_bits(self, address, length, shift=0):
         d = self._read(address)[0]
-        return d >> shift & int('1' * length, 2)
+        return d >> shift & ((1 << length) - 1)
 
     @property
     def standby(self):
@@ -297,6 +341,7 @@ class BMP280:
     def power_mode(self, v):
         assert 0 <= v <= 3
         self._write_bits(_BMP280_REGISTER_CONTROL, v, 2)
+        self._mode = v  # Forced mode returns to sleep in hardware after a read.
 
     @property
     def is_measuring(self):
@@ -327,10 +372,21 @@ class BMP280:
         assert 0 <= uc <= 5
         pm, oss, iir, sb = _BMP280_CASE_MATRIX[uc]
         p_os, t_os, self.read_wait_ms = _BMP280_OS_MATRIX[oss]
+        self.sleep()
+        self._wait_idle()
         self._write(_BMP280_REGISTER_CONFIG, (iir << 2) + (sb << 5))
-        self._write(_BMP280_REGISTER_CONTROL, pm + (p_os << 2) + (t_os << 5))
+        # Defer a forced conversion until read(); normal mode starts immediately.
+        mode_bits = pm if pm == BMP280_POWER_NORMAL else BMP280_POWER_SLEEP
+        self._write(_BMP280_REGISTER_CONTROL, mode_bits + (p_os << 2) + (t_os << 5))
+        self._mode = pm
 
     def oversample(self, oss):
         assert 0 <= oss <= 4
         p_os, t_os, self.read_wait_ms = _BMP280_OS_MATRIX[oss]
-        self._write_bits(_BMP280_REGISTER_CONTROL, p_os + (t_os << 3), 2)
+        mode = self._mode
+        self.sleep()
+        self._wait_idle()
+        self._write_bits(_BMP280_REGISTER_CONTROL, p_os | (t_os << 3), 6, 2)
+        self._mode = mode
+        if mode == BMP280_POWER_NORMAL:
+            self.normal_measure()
