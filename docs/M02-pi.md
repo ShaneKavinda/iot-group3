@@ -38,7 +38,7 @@ mpremote connect port:COM8 run pico/read_sensor.py > data/m02_sensor_log.txt 2>&
 Note: the I2C bus scan that produces the actually observed sensor address lives in section 2; record that address in the hardware record (task 1), not the expected one.
 
 
-#### Note: SDA/SCL wired to GPIO1 and GPIO2 respectively and confirmed working as per the following example flashed to the Pico W
+#### Note: SDA/SCL wired to GPIO0 and GPIO1 respectively and confirmed working as per the following example flashed to the Pico W
 ```python
 from machine import Pin, I2C
 from time import sleep
@@ -306,9 +306,9 @@ Successfully implemented `read_sensor.py`.
 
 ## 4. Milestone acceptance
 
-- [ ] `docs/m02_hardware_record.md` exists with the confirmed model, voltage, wiring, and I2C address.
+- [x] `docs/m02_hardware_record.md` exists with the confirmed model, voltage, wiring, and I2C address.
 - [x] `data/m02_sensor_log.txt` exists with real, plausible temperature and pressure readings, with units (gitignored; covered by the evidence link).
 - [x] Local `pico/config.py` sensor fields are set to the verified values (gitignored; covered by the evidence link).
 - [x] All committable work is committed; the gitignored artifacts (sensor log, local config) are referenced in the evidence link rather than committed.
 - [x] If anything is blocked, record the blocker and next action in the "Blockers and decisions" table in `docs/implementation_milestones.md`.
-- [ ] Mark M02 complete in `docs/implementation_milestones.md` with the owner and evidence links (hardware record + sensor log).
+- [x] Mark M02 complete in `docs/implementation_milestones.md` with the owner and evidence links (hardware record + sensor log).
