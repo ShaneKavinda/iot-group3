@@ -33,13 +33,18 @@ Conventions:
 
 ## 3. Wiring table
 
-| Pico W pin | Sensor pin | Notes |
-|---|---|---|
-| GPIO0 | SDA | Verified — working example uses `I2C(0, scl=Pin(1), sda=Pin(0))` |
-| GPIO1 | SCL | Verified — working example uses `I2C(0, scl=Pin(1), sda=Pin(0))` |
-| 3V3 | VCC | Verified — wiring photo |
-| GND | GND | Verified — wiring photo |
-| — | SADR | Verified — not connected on the bench (no external pull); `0x76` observed consistently |
+| Pico W signal | Physical header pin number | Sensor pin | Notes |
+|---|---|---|---|
+| GPIO0 (GP0) | 1 | SDA | Verified — working example uses `I2C(0, scl=Pin(1), sda=Pin(0))` |
+| GPIO1 (GP1) | 2 | SCL | Verified — working example uses `I2C(0, scl=Pin(1), sda=Pin(0))` |
+| 3V3(OUT) | 36 | VCC | Verified — wiring photo |
+| GND | Exact bench pin to confirm; GND pins are 3, 8, 13, 18, 23, 28, 38 | GND | Ground connection verified in wiring photo; exact header position not established by this record |
+| — | — | SADR | Verified — not connected on the bench (no external pull); `0x76` observed consistently |
+
+Header numbering follows the [official Raspberry Pi Pico W pinout](https://datasheets.raspberrypi.com/picow/PicoW-A4-Pinout.pdf).
+Viewed from the component side with the USB connector at the top, pin 1 is
+at the top left and pin 40 at the top right. MicroPython `Pin(0)` and `Pin(1)`
+refer to GPIO numbers, not physical header pin numbers.
 
 GPIO0/GPIO1 correspond to physical header pins 1/2. Both the code and checklist
 now use SDA→GPIO0, SCL→GPIO1, with hardware bus `I2C_ID=0` and sensor address

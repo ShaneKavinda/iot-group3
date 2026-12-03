@@ -37,10 +37,13 @@ def print_sample(elapsed, temp_c, pressure_pa, valid):
             elapsed, temp_c, pressure_pa))
 
 
-def main(sample_count=10):
-    """Log ten samples by default; pass None for continuous sampling."""
-    if sample_count is not None and sample_count <= 0:
-        raise ValueError("sample_count must be positive or None")
+def main(sample_count=10, continuous=False):
+    """Log ten samples by default; set continuous=True to sample forever.
+
+    When continuous is True the sample_count limit is disregarded.
+    """
+    if not continuous and (sample_count is None or sample_count <= 0):
+        raise ValueError("sample_count must be positive unless continuous=True")
     if config.SENSOR_MODEL != "BMP280":
         raise ValueError("This driver requires SENSOR_MODEL='BMP280'")
     if config.SAMPLING_MS <= 0:
@@ -60,7 +63,7 @@ def main(sample_count=10):
     elapsed_ms = 0
     count = 0
     try:
-        while sample_count is None or count < sample_count:
+        while continuous or count < sample_count:
             sample_start = time.ticks_ms()
             temp_c, pressure_pa = bmp.read()
             now = time.ticks_ms()
@@ -69,7 +72,7 @@ def main(sample_count=10):
             print_sample(elapsed_ms / 1000.0, temp_c, pressure_pa,
                          is_valid(temp_c, pressure_pa))
             count += 1
-            if sample_count is None or count < sample_count:
+            if not continuous and count < sample_count:
                 next_sample = time.ticks_add(sample_start, config.SAMPLING_MS)
                 time.sleep_ms(max(0, time.ticks_diff(next_sample, time.ticks_ms())))
     except KeyboardInterrupt:
