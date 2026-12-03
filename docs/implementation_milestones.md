@@ -46,14 +46,14 @@ M01 and M02 can start independently. Broker setup in M03 can proceed alongside h
 
 ### M03 - Bring up the authenticated TLS broker
 
-- [ ] **Milestone complete**
-- [ ] Record the PC LAN address and confirm Pico-to-PC reachability.
-- [ ] Configure the lab CA, broker certificate SAN, authenticated listener on port 8883, and lab-subnet firewall access.
-- [ ] Verify a PC TLS client can authenticate, publish, and subscribe.
+- [x] **Milestone complete**
+- [x] Record the PC LAN address and confirm Pico-to-PC reachability.
+- [x] Configure the lab CA, broker certificate SAN, authenticated listener on port 8883, and lab-subnet firewall access.
+- [x] Verify a PC TLS client can authenticate, publish, and subscribe.
 
 **Depends on:** M01.  
 **Done when:** Broker configuration and a successful PC client exchange are recorded without exposing secrets.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex with user-provisioned lab credentials/hardware, 2026-12-03: [M03 checklist and client results](M03-pi.md), [hardware/network record](m03_network_record.md), [PC client](../pc/check_broker.py), and [reproducible firewall policy](../broker/set_lab_firewall.ps1). Effective firewall rules were inspected and Pico TCP reachability retested after the update. External off-subnet probing was not performed. Credentials, keys and detailed local evidence remain gitignored.
 
 ### M04 - Connect the Pico with verified MQTT/TLS
 
