@@ -25,7 +25,16 @@ I2C_ADDRESS = None  # Sensor address observed by scan (e.g. 0x76).
 I2C_SDA_PIN = None
 I2C_SCL_PIN = None
 
-SAMPLING_MS = 1000
+SAMPLING_MS = 1000  # Sampling interval in milliseconds.
+FILTER_WINDOW = 3  # Samples; choose 1 (off) or 3-5 (moving average).
+TEMP_MIN_C = -40.0  # Inclusive sensor-validity bounds in degrees Celsius.
+TEMP_MAX_C = 85.0
+PRESSURE_MIN_PA = 30000.0  # Inclusive sensor-validity bounds in pascals.
+PRESSURE_MAX_PA = 110000.0
+ALARM_THRESHOLD_C = 30.0  # Alarm activates above this temperature in degrees Celsius.
+ALARM_CLEAR_C = 28.0  # Alarm clears below this temperature in degrees Celsius.
+LED_PIN = "LED"  # Pico W on-board LED board pin name.
+CHECK_BROKER_AT_BOOT = False  # Keep off for M06; optional connectivity check for M07.
 PUBLISH_MS = 5000
 DEFENSE_MODE = "B0"
 PADDING_TARGET_BYTES = 160  # Recheck against longest encoded payload in M15.
