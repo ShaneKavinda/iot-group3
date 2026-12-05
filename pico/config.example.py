@@ -17,6 +17,8 @@ MQTT_QOS = 0
 TLS_CA_FILE = "certs/ca.der"  # Path on the Pico; confirm encoding in M04.
 TLS_SERVER_HOSTNAME = MQTT_HOST
 TLS_VERIFY_REQUIRED = True  # Client must enforce this and reject invalid peers.
+MQTT_SETUP_TOPIC = "iot/group3/setup-test"  # M04 test publish; separate from telemetry.
+TIME_SOURCE = "ntp"  # "ntp" (ntptime, UTC) or "rtc-preset" (e.g. mpremote rtc --set).
 
 # Confirm sensor model, address, and GPIO wiring in M02 before setting these.
 SENSOR_MODEL = None
