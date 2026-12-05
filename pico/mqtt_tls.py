@@ -55,7 +55,10 @@ def sync_time():
         source = getattr(config, "TIME_SOURCE", "ntp")
         if source == "ntp":
             import ntptime
-            ntptime.settime()
+            try:
+                ntptime.settime()
+            except Exception as error:
+                raise ClockError("NTP clock synchronization failed: {}".format(error))
         elif source != "rtc-preset":
             raise ConfigError("TIME_SOURCE must be 'ntp' or 'rtc-preset'")
     else:
@@ -78,6 +81,12 @@ def make_tls_context():
     if config.TLS_SERVER_HOSTNAME != config.MQTT_HOST:
         # umqtt.simple always verifies against the host it connects to.
         raise ConfigError("TLS_SERVER_HOSTNAME must equal MQTT_HOST")
+    try:
+        with open(config.TLS_CA_FILE, "rb"):
+            pass
+    except OSError:
+        raise ConfigError("Cannot read TLS_CA_FILE {!r}; provision the lab CA on the device".format(
+            config.TLS_CA_FILE))
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.verify_mode = ssl.CERT_REQUIRED
     ctx.load_verify_locations(cafile=config.TLS_CA_FILE)
