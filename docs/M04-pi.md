@@ -17,6 +17,11 @@
 
 Sources: [MicroPython `ssl`](https://docs.micropython.org/en/latest/library/ssl.html); installed micropython-lib `ssl.py` 0.2.1 and `umqtt/simple.py` 1.8.1 (read locally).
 
+An unreadable or missing `TLS_CA_FILE` is a `config` failure detected before
+connecting. A readable CA that fails certificate validation remains a `tls`
+failure. NTP synchronization failures (including timeouts) are `time` failures;
+TCP/TLS connection timeouts remain `timeout` failures.
+
 ## 2. Simulation (no hardware)
 
 [`pc/sim_m04.py`](../pc/sim_m04.py) creates a throwaway CA, three broker certificates (valid SAN, wrong SAN, expired) and a loopback Mosquitto broker with one TLS listener each, then runs `pico/mqtt_tls.py` under MicroPython. A PASS also requires a separate `mosquitto_sub` to receive the exact payload.
@@ -44,17 +49,42 @@ Simulation shows the client logic, IP-SAN matching and date checking **in this M
 
 Run from the repository root on the broker PC (PowerShell; replace `COM8` if different). Copy only the **public** `ca.der`, never `ca.key`.
 
+Before copying `pico/config.py`, set
+`MQTT_HOST = TLS_SERVER_HOSTNAME = "192.168.8.248"`, the lab MQTT credentials,
+and `MQTT_SETUP_TOPIC`/`TIME_SOURCE` from the example. Set
+`TLS_CA_FILE = "certs/ca.der"` and keep `TLS_VERIFY_REQUIRED = True`.
+
 ```powershell
+New-Item -ItemType Directory -Force pico/certs | Out-Null
+openssl x509 -in broker/local/ca.crt -outform DER -out pico/certs/ca.der
+if ($LASTEXITCODE -ne 0) { throw "Lab CA conversion to DER failed" }
 .\.venv\Scripts\mpremote.exe connect COM8 mip install umqtt.simple
 .\.venv\Scripts\mpremote.exe connect COM8 mkdir :certs
 .\.venv\Scripts\mpremote.exe connect COM8 cp pico/certs/ca.der :certs/ca.der
 .\.venv\Scripts\mpremote.exe connect COM8 cp pico/config.py :config.py + cp pico/wifi.py :wifi.py + cp pico/mqtt_tls.py :mqtt_tls.py
 ```
 
-In `pico/config.py` set `MQTT_HOST = TLS_SERVER_HOSTNAME = "192.168.8.248"`, the lab MQTT credentials, and `MQTT_SETUP_TOPIC`/`TIME_SOURCE` from the example. Start a subscriber, then run the client:
+For the PC subscriber, edit `%USERPROFILE%\mosquitto_sub` in a text editor
+(create it if absent) and add the lab credentials, one option per line:
+
+```text
+-u <lab MQTT username>
+-P <lab MQTT password>
+```
+
+Replace the placeholders in the editor, keeping this credential file private.
+The [Mosquitto subscriber reference](https://mosquitto.org/man/mosquitto_sub-1.html)
+documents this default Windows config file (the explicit `-o` config option
+requires 2.1). This keeps the password out of
+PowerShell history and command-line arguments. Start the subscriber in one
+PowerShell window and wait for its SUBACK before running the Pico client in
+a second window:
 
 ```powershell
-mosquitto_sub -h 192.168.8.248 -p 8883 --cafile broker/local/ca.crt -u <user> -P <password> -t iot/group3/setup-test -v
+mosquitto_sub -h 192.168.8.248 -p 8883 --cafile broker/local/ca.crt -t iot/group3/setup-test -v -d
+```
+
+```powershell
 .\.venv\Scripts\mpremote.exe connect COM8 run pico/mqtt_tls.py
 ```
 
