@@ -64,7 +64,7 @@ M01 and M02 can start independently. Broker setup in M03 can proceed alongside h
 
 **Depends on:** M02, M03.  
 **Done when:** The Pico verifies the intended broker identity and delivers a message without exhausting memory. If the build cannot verify identity, select a compatible build/client or use the Pico SDK before proceeding.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Pandu, 2026-12-05: client [`pico/mqtt_tls.py`](../pico/mqtt_tls.py) implemented; [simulation](M04-pi.md#2-simulation-no-hardware) on the MicroPython Unix port passed one positive and five negative cases ([runner](../pc/sim_m04.py)). **Simulation only — Pico W hardware run pending** ([steps](M04-pi.md#3-hardware-run-pico-w-lab-broker--pending)).
 
 ### M05 - Pass the TLS security gate
 
