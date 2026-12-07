@@ -10,13 +10,13 @@ Update the counts as milestones are completed. Optional work does not count towa
 
 | Phase | Milestones | Completed | Exit gate |
 |---|---|---:|---|
-| 0. Setup and TLS feasibility | M01-M05 | 2/5 | Real sensor readings and verified device-to-broker TLS |
-| 1. IoT application | M06-M09 | 0/4 | Stable 10-minute telemetry and alarm demonstration |
+| 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
+| 1. IoT application | M06-M09 | 1/4 | Stable 10-minute telemetry and alarm demonstration |
 | 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **2/27** | All six gates passed |
+| **Core total** | **M01-M27** | **6/27** | All six gates passed |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -57,38 +57,67 @@ M01 and M02 can start independently. Broker setup in M03 can proceed alongside h
 
 ### M04 - Connect the Pico with verified MQTT/TLS
 
-- [ ] **Milestone complete**
-- [ ] Configure Wi-Fi, trusted CA, device time, required certificate validation, and hostname verification.
-- [ ] Publish a Pico test message and receive it on the PC.
-- [ ] Record free heap before and during the live TLS connection.
+- [x] **Milestone complete** — live Pico W validation recorded on 2026-12-07.
+- [x] Configure Wi-Fi, trusted CA, device time, required certificate validation, and hostname verification.
+- [x] Publish a Pico test message and receive it on the PC.
+- [x] Record free heap before and during the live TLS connection.
 
 **Depends on:** M02, M03.  
 **Done when:** The Pico verifies the intended broker identity and delivers a message without exhausting memory. If the build cannot verify identity, select a compatible build/client or use the Pico SDK before proceeding.  
-**Owner / evidence:** Pandu, 2026-12-05: client [`pico/mqtt_tls.py`](../pico/mqtt_tls.py) implemented; [simulation](M04-pi.md#2-simulation-no-hardware) on the MicroPython Unix port passed one positive and five negative cases ([runner](../pc/sim_m04.py)). **Simulation only — Pico W hardware run pending** ([steps](M04-pi.md#3-hardware-run-pico-w-lab-broker--pending)).
+**Owner / evidence:** Pandu (client implementation); live validation recorded
+2026-12-07. The [initial hardware exchange](../data/m04/positive-summary.json)
+confirmed exact payload receipt; [device output](../data/m04/pico-positive.txt)
+records NTP and heap measurements. The final
+[TLS 1.3 hardware exchange](../data/m05/tls13/positive-summary.json) passed on
+Pico W (`rp2`), MicroPython v1.29.0-dirty, `umqtt.simple` 1.7.0 and Mbed TLS
+3.6.6, using a preset UTC RTC. Free heap was 176576 bytes before TLS and
+142064 bytes while connected and after publishing. The verified PC subscriber
+received the exact Pico payload. [Source/configuration record](../data/m05/tls13/source-record.json)
+confirms deployed client/CA matches. Raw evidence is gitignored. This live
+evidence supersedes the older simulation-only/pending status in `M04-pi.md`.
 
 ### M05 - Pass the TLS security gate
 
-- [ ] **Milestone complete**
-- [ ] Confirm rejection of an untrusted/wrong certificate and a hostname mismatch.
-- [ ] Capture the Pico-to-broker connection and confirm MQTT topics/payloads are not visible as plaintext.
-- [ ] Save positive/negative connection evidence and the chosen firmware/client configuration.
+- [x] **Milestone complete** — live security gate passed on 2026-12-07.
+- [x] Confirm rejection of an untrusted/wrong certificate and a hostname mismatch.
+- [x] Capture the Pico-to-broker connection and confirm MQTT topics/payloads are not visible as plaintext.
+- [x] Save positive/negative connection evidence and the chosen firmware/client configuration.
 
 **Depends on:** M04.  
 **Done when:** Real sensor readings and validated Pico-to-broker TLS are both demonstrated. **Gate 0 passed.**  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Owner unassigned; live acceptance evidence recorded
+2026-12-07 under ignored `data/m05/tls13/`.
+[Wrong-CA](../data/m05/tls13/wrong-ca-summary.json) and
+[wrong-hostname](../data/m05/tls13/wrong-hostname-summary.json) cases both failed
+on the Pico with `category=tls`, with no subscriber messages; the
+[positive case](../data/m05/tls13/positive-summary.json) delivered successfully.
+The [capture analysis](../data/m05/tls13/plaintext-search.json) passed for the
+[24-frame TLS 1.3 capture](../data/m05/tls13/pico-tls.pcapng): eight application-data
+records, zero decoded MQTT packets, no truncated frames/missing segments, and
+zero topic/payload plaintext matches (with synthetic positive controls).
+[Protocol-policy checks](../data/m05/tls13/protocol-policy.json) recorded TLS 1.3
+and TLS 1.2 rejection; the [source/firmware record](../data/m05/tls13/source-record.json)
+identifies the tested build and client configuration.
+[Real BMP280 readings on that firmware](../data/m05/tls13/sensor-check.txt)
+complete the sensor prerequisite. Gate 0 is passed by these recorded runs.
 
 ## Phase 1: IoT application
 
 ### M06 - Implement sensor processing and LED alarms
 
-- [ ] **Milestone complete**
-- [ ] Add configurable sampling, range checks, and optional filtering.
-- [ ] Implement threshold detection and the chosen hysteresis behavior.
-- [ ] Drive the LED from alarm state and log raw/processed readings.
+- [x] **Milestone complete**
+- [x] Add configurable sampling, range checks, and optional filtering.
+- [x] Implement threshold detection and the chosen hysteresis behavior.
+- [x] Drive the LED from alarm state and log raw/processed readings.
 
 **Depends on:** M02.  
 **Done when:** Real readings exercise alarm activation and clearing, with matching LED state.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex (implementation and automated checks), user (physical
+LED observations). Completed 2026-12-07; see the
+[M06 implementation and physical validation record](M06-pi.md). Private evidence:
+`data/m06_validation_20261207/`. All 50 host tests completed (46 passed, four
+opt-in skips); 240 real samples exercised alarm activation/clearing with user
+confirmation of LED ON/OFF. Five deployed-source SHA-256 hashes matched.
 
 ### M07 - Implement baseline publication
 

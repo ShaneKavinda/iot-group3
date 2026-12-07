@@ -73,3 +73,14 @@ class EventLogicTests(unittest.TestCase):
                     events.validate_config(*config)
         with self.assertRaises(ValueError):
             events.AlarmDetector(float("inf"), 28)
+
+    def test_alarm_thresholds_must_be_reachable_with_valid_readings(self):
+        events = load_events()
+        for threshold, clear in ((85, 28), (30, -40), (86, 28), (30, -41)):
+            with self.subTest(threshold=threshold, clear=clear):
+                with self.assertRaisesRegex(ValueError, "TEMP_MIN_C <"):
+                    events.validate_config(
+                        1000, 3, -40, 85, 30000, 110000, threshold, clear)
+        processor = events.SensorProcessor(-40, 85, 30000, 110000, 30, 28, 1)
+        self.assertTrue(processor.process(85, 100000)["alarm"])
+        self.assertFalse(processor.process(-40, 100000)["alarm"])
