@@ -4,7 +4,7 @@
 **Done when:** Real sensor readings and validated Pico-to-broker TLS are both demonstrated. **Gate 0 passed.**
 **Depends on:** M04 (Pico W hardware run must have passed). **Feeds:** M07, M11.
 **Owner:** _Unassigned._
-**Status:** Prepared, not started. **Nothing below has been run on the Pico W.** Do not start until the M04 hardware run in [M04-pi.md section 3](M04-pi.md#3-hardware-run-pico-w-lab-broker--pending) passes.
+**Status:** Formal M05 run pending. The prerequisite [M04 hardware run](M04-pi.md#observed-hardware-results--2026-12-07) passed on 2026-12-07, including a quick wrong-CA check. The formal M05 evidence and remaining hostname-mismatch/capture checks below have not been completed.
 
 > Check a box only after observing it on the real Pico W and lab broker. Record actual outputs, not the expected values. Keep credentials, keys, the password file and captures out of Git (`broker/local/`, `pico/certs/`, `pico/config.py` and `data/` are gitignored).
 

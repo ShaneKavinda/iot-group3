@@ -10,13 +10,13 @@ Update the counts as milestones are completed. Optional work does not count towa
 
 | Phase | Milestones | Completed | Exit gate |
 |---|---|---:|---|
-| 0. Setup and TLS feasibility | M01-M05 | 2/5 | Real sensor readings and verified device-to-broker TLS |
+| 0. Setup and TLS feasibility | M01-M05 | 4/5 | Real sensor readings and verified device-to-broker TLS |
 | 1. IoT application | M06-M09 | 0/4 | Stable 10-minute telemetry and alarm demonstration |
 | 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **2/27** | All six gates passed |
+| **Core total** | **M01-M27** | **4/27** | All six gates passed |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -57,14 +57,14 @@ M01 and M02 can start independently. Broker setup in M03 can proceed alongside h
 
 ### M04 - Connect the Pico with verified MQTT/TLS
 
-- [ ] **Milestone complete**
-- [ ] Configure Wi-Fi, trusted CA, device time, required certificate validation, and hostname verification.
-- [ ] Publish a Pico test message and receive it on the PC.
-- [ ] Record free heap before and during the live TLS connection.
+- [x] **Milestone complete**
+- [x] Configure Wi-Fi, trusted CA, device time, required certificate validation, and hostname verification.
+- [x] Publish a Pico test message and receive it on the PC.
+- [x] Record free heap before and during the live TLS connection.
 
 **Depends on:** M02, M03.  
 **Done when:** The Pico verifies the intended broker identity and delivers a message without exhausting memory. If the build cannot verify identity, select a compatible build/client or use the Pico SDK before proceeding.  
-**Owner / evidence:** Pandu, 2026-12-05: client [`pico/mqtt_tls.py`](../pico/mqtt_tls.py) implemented; [simulation](M04-pi.md#2-simulation-no-hardware) on the MicroPython Unix port passed one positive and five negative cases ([runner](../pc/sim_m04.py)). **Simulation only — Pico W hardware run pending** ([steps](M04-pi.md#3-hardware-run-pico-w-lab-broker--pending)).
+**Owner / evidence:** Pandu (implementation); Codex (live verification), 2026-12-07: [hardware results](M04-pi.md#observed-hardware-results--2026-12-07) show three verified TLS publishes with exact subscriber receipt, wrong-CA rejection and recovery. MicroPython v1.29.0, Mbed TLS 3.6.6, umqtt.simple 1.7.0; free heap 177984 bytes before TLS and 150944 bytes connected/after publish. Deployed client/CA hashes match host files; seven host regression tests pass. Initial negative timeout/NTP failures are retained and excluded from acceptance. M05 remains pending; Gate 0 is not yet passed.
 
 ### M05 - Pass the TLS security gate
 
