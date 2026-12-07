@@ -40,16 +40,20 @@ These pins establish a reproducible starting point. Refresh deliberately with a 
 | Item | Recorded state | Completion milestone |
 |---|---|---|
 | Board/model | Raspberry Pi Pico W with RP2040, verified live on COM8 on 2026-11-29; raw build output below | M02 |
-| MicroPython release/build | M04 live observation, 2026-12-07: v1.29.0 on 2026-08-24, `_build='RPI_PICO_W'`; M02 historical build was v1.26.1 on 2025-09-11 | M04 passed; M05 pending |
-| UF2 source/checksum | [RPI_PICO_W-20250911-v1.26.1.uf2](https://micropython.org/resources/firmware/RPI_PICO_W-20250911-v1.26.1.uf2), 1750016 bytes; SHA256 `710eac1ba5dc10e2cbdf9e070d5b7c662962a57b0ebc4bb0202c87b40413ed85`; validated UF2 blocks and device program-byte match | M02/M04 |
+| MicroPython release/build | M05 current: custom v1.29.0-dirty on 2026-12-07, `_build='RPI_PICO_W'`, GCC 13.2.1, SDK 2.3.0; [pinned source/build](../firmware/tls13/README.md). M04 initially observed stock v1.29.0; M02 used v1.26.1. | M05 passed |
+| Historical M02 UF2 | [RPI_PICO_W-20250911-v1.26.1.uf2](https://micropython.org/resources/firmware/RPI_PICO_W-20250911-v1.26.1.uf2), 1750016 bytes; SHA256 `710eac1ba5dc10e2cbdf9e070d5b7c662962a57b0ebc4bb0202c87b40413ed85`; validated UF2 blocks and device program-byte match at M02 | M02 |
+| Current M05 UF2 | [Built artifact](../data/m05/tls13-build/firmware.uf2), SHA256 `8a915c77ac0a8a8b98b7feb663b3e41998a57ef2ef588e5147e10d3670f1c194`; all 938604 program bytes match device flash ([record](../data/m05/tls13-build/flash-verification.json)) | M05 |
 | Sensor model/driver revision | BMP280 ID 0x58; local driver adapted from [dafvid/micropython-bmp280](https://github.com/dafvid/micropython-bmp280), historical base recorded as `83dfdd6`; `DRIVER_REVISION=m02-fresh-read-v1`. Corrected host/device files match; live readings and MicroPython compensation checks passed | M02 |
-| Device MQTT/TLS client revision | M04 live: umqtt.simple 1.7.0, ssl wrapper 0.2.1, Mbed TLS 3.6.6; verified delivery and wrong-CA rejection; 150944 bytes free heap connected. [Results and source hashes](M04-pi.md#observed-hardware-results--2026-12-07) | M04 passed; M05 hostname-mismatch/capture checks pending |
+| Device MQTT/TLS client revision | umqtt.simple 1.7.0, ssl wrapper 0.2.1, Mbed TLS 3.6.6 with upstream TLS 1.3/PSA/RSA-PSS enabled; verified TLS 1.3 delivery, wrong-CA and hostname rejection; 142064 bytes free heap connected. [M05 results](M05-pi.md#5-evidence-and-firmwareclient-record) | M05 passed |
 
 Record actual `sys.implementation` and `os.uname()` output using the README commands during hardware setup. Keep any device identifier private if sharing a log. Do not mark the security gate complete until invalid-certificate and hostname-mismatch connections are rejected.
 
 The UF2 checksum and flash verification below describe the historical M02
-v1.26.1 firmware. M04 observed v1.29.0 already installed; its UF2 provenance and
-flash bytes were not independently verified during the TLS test.
+v1.26.1 firmware. M04 observed stock v1.29.0 already installed without verifying
+its provenance. M05 replaced it with the recorded custom TLS 1.3 build, after
+backing up all 2097152 flash bytes and the device files. Host/device hashes
+matched for both the backup and the deployed program; existing filesystem
+boundaries and all backed-up device files were preserved.
 
 The former 197609-byte firmware record and its checksum were withdrawn: UF2
 consists of 512-byte blocks, so that size cannot describe a complete UF2 image

@@ -139,7 +139,7 @@ class ExchangeTests(unittest.TestCase):
         with patch.object(broker.ssl, "SSLContext") as context:
             result = broker.Exchange(self.config, timeout, factory).run()
             self.assertEqual(context.call_args.args, (ssl.PROTOCOL_TLS_CLIENT,))
-            self.assertEqual(context.return_value.minimum_version, ssl.TLSVersion.TLSv1_2)
+            self.assertEqual(context.return_value.minimum_version, ssl.TLSVersion.TLSv1_3)
             self.assertFalse(context.return_value.hostname_checks_common_name)
             return result
 

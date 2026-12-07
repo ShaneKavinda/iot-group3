@@ -3,7 +3,7 @@
 **Source:** [M04 in the milestone tracker](implementation_milestones.md) and [implementation plan](iot_inference_defense_implementation_plan.md) (sections 3 and 10, Phase 0).
 **Done when:** The Pico verifies the intended broker identity and delivers a message without exhausting memory.
 **Depends on:** M02, M03. **Feeds:** M05 (TLS security gate).
-**Status:** Complete — verified live on the Pico W on COM8 on 2026-12-07. Positive delivery, free heap and wrong-CA rejection are recorded below. M05 hostname-mismatch and packet-capture checks remain pending.
+**Status:** Complete — verified live on the Pico W on COM8 on 2026-12-07. The historical M04 results are below. [M05](M05-pi.md#5-evidence-and-firmwareclient-record) subsequently passed the full TLS 1.3 gate using custom firmware, including hostname rejection and packet-capture checks.
 
 ## 1. Implementation
 
@@ -137,5 +137,10 @@ Evidence (gitignored): [final Pico output](../data/m04/pico-positive.txt),
 [source hashes/revision](../data/m04/source-record.json).
 Downloaded device copies of the client, Wi-Fi module and public CA matched
 host SHA-256 hashes. Seven M04 host regression tests also passed.
-The new firmware's UF2 provenance/flash bytes were not independently verified;
-the M02 flash verification applies to its historical v1.26.1 build.
+At this M04 run, the stock v1.29.0 firmware's UF2 provenance/flash bytes were not
+independently verified; the M02 verification applies to historical v1.26.1.
+M05 later deployed a pinned custom v1.29.0 TLS 1.3 build and verified all 938604
+program bytes against the built binary. The unchanged M04 client then passed
+TLS 1.3 delivery, both certificate checks and recovery; final free heap was
+176576 bytes before TLS and 142064 connected/after publish. See the M05 record
+for firmware hashes and the exact TLS 1.3 capture.

@@ -10,13 +10,13 @@ Update the counts as milestones are completed. Optional work does not count towa
 
 | Phase | Milestones | Completed | Exit gate |
 |---|---|---:|---|
-| 0. Setup and TLS feasibility | M01-M05 | 4/5 | Real sensor readings and verified device-to-broker TLS |
+| 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS 1.3 |
 | 1. IoT application | M06-M09 | 0/4 | Stable 10-minute telemetry and alarm demonstration |
 | 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **4/27** | All six gates passed |
+| **Core total** | **M01-M27** | **5/27** | All six gates passed |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -64,18 +64,20 @@ M01 and M02 can start independently. Broker setup in M03 can proceed alongside h
 
 **Depends on:** M02, M03.  
 **Done when:** The Pico verifies the intended broker identity and delivers a message without exhausting memory. If the build cannot verify identity, select a compatible build/client or use the Pico SDK before proceeding.  
-**Owner / evidence:** Pandu (implementation); Codex (live verification), 2026-12-07: [hardware results](M04-pi.md#observed-hardware-results--2026-12-07) show three verified TLS publishes with exact subscriber receipt, wrong-CA rejection and recovery. MicroPython v1.29.0, Mbed TLS 3.6.6, umqtt.simple 1.7.0; free heap 177984 bytes before TLS and 150944 bytes connected/after publish. Deployed client/CA hashes match host files; seven host regression tests pass. Initial negative timeout/NTP failures are retained and excluded from acceptance. M05 remains pending; Gate 0 is not yet passed.
+**Owner / evidence:** Pandu (implementation); Codex (live verification), 2026-12-07: [hardware results](M04-pi.md#observed-hardware-results--2026-12-07) show three verified TLS publishes with exact subscriber receipt, wrong-CA rejection and recovery. MicroPython v1.29.0, Mbed TLS 3.6.6, umqtt.simple 1.7.0; free heap 177984 bytes before TLS and 150944 bytes connected/after publish. Deployed client/CA hashes match host files; seven host regression tests pass. Initial negative timeout/NTP failures are retained and excluded from acceptance. M05 subsequently revalidated this unchanged client with custom TLS 1.3-capable Pico firmware and passed Gate 0.
 
 ### M05 - Pass the TLS security gate
 
-- [ ] **Milestone complete**
-- [ ] Confirm rejection of an untrusted/wrong certificate and a hostname mismatch.
-- [ ] Capture the Pico-to-broker connection and confirm MQTT topics/payloads are not visible as plaintext.
-- [ ] Save positive/negative connection evidence and the chosen firmware/client configuration.
+- [x] **Milestone complete**
+- [x] Require TLS 1.3 on the broker and PC clients; verify it is negotiated by the Pico and TLS 1.2-only clients are rejected.
+- [x] Confirm rejection of an untrusted/wrong certificate and a hostname mismatch.
+- [x] Capture the Pico-to-broker connection and confirm MQTT topics/payloads are not visible as plaintext.
+- [x] Save positive/negative connection evidence and the chosen firmware/client configuration.
 
 **Depends on:** M04.  
-**Done when:** Real sensor readings and validated Pico-to-broker TLS are both demonstrated. **Gate 0 passed.**  
-**Owner / evidence:** _Unassigned / pending._
+**Done when:** Real sensor readings and validated Pico-to-broker TLS 1.3 are both demonstrated. **Gate 0 passed.**
+
+**Owner / evidence:** Codex with user-signed test certificate, 2026-12-07: [completed checklist and observed results](M05-pi.md#5-evidence-and-firmwareclient-record), [hardware runner](../pc/run_m05_case.py), [capture verifier](../pc/verify_tls_capture.py), and [pinned firmware build](../firmware/tls13/README.md). Live Pico TLS 1.3 with `TLS_AES_256_GCM_SHA384`, exact subscriber receipt, wrong-CA and wrong-SAN rejection, and positive recovery passed. The 24-frame capture has zero MQTT markers in frames/reassembled streams; mandatory synthetic controls passed. Free heap was 176576 bytes before TLS and 142064 connected/after publish. All 938604 flashed program bytes match the built binary; original flash/files were backed up, private configuration is unchanged, and three fresh BMP280 readings passed on the new firmware. Temporary 8884 rules/listener were removed; evidence is ignored under `data/m05/tls13/` and `data/m05/tls13-build/`.
 
 ## Phase 1: IoT application
 
