@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import types
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,6 +46,71 @@ class FakeClock:
 
 
 class SensorLoopTests(unittest.TestCase):
+    def test_elapsed_time_across_multiple_wraps(self):
+        loop = load_loop()
+        clock = FakeClock()
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            loop.run_loop(
+                types.SimpleNamespace(read=lambda: (25, 100000)),
+                types.SimpleNamespace(value=lambda state: None), settings,
+                max_samples=40, clock=clock,
+                heap=types.SimpleNamespace(mem_free=lambda: 4096))
+        samples = [line for line in output.getvalue().splitlines()
+                   if line.startswith("elapsed_s=")]
+        elapsed = [float(line.split()[0].split("=")[1]) for line in samples]
+        self.assertEqual(elapsed, [index * 20 / 1000 for index in range(40)])
+        self.assertEqual(output.getvalue().count("measurement_status=ready"), 1)
+
+    def test_alarm_led_clear_and_recovery_with_filter(self):
+        loop = load_loop()
+        clock = FakeClock()
+        readings = iter([(90, 100000), OSError("read failed"),
+                         (33, 100000), (90, 100000), OSError("read failed"),
+                         (29, 100000), (28, 100000), (24, 100000)])
+
+        def read():
+            reading = next(readings)
+            if isinstance(reading, Exception):
+                raise reading
+            return reading
+
+        led = Mock()
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=3,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            loop.run_loop(types.SimpleNamespace(read=read), led, settings,
+                          max_samples=8, clock=clock,
+                          heap=types.SimpleNamespace(mem_free=lambda: 4096))
+        text = output.getvalue()
+        samples = [line for line in text.splitlines()
+                   if line.startswith("elapsed_s=")]
+        self.assertEqual([call.args[0] for call in led.value.call_args_list],
+                         [0, 0, 0, 1, 1, 1, 1, 1, 0])
+        self.assertEqual(text.count("alarm_transition=activated"), 1)
+        self.assertEqual(text.count("alarm_transition=cleared"), 1)
+        self.assertEqual(text.count("measurement_status=ready"), 1)
+        self.assertLess(text.index("sensor_errors=1"),
+                        text.index("measurement_status=ready"))
+        self.assertIn("proc_temp_c=31.00", samples[5])
+        self.assertIn("proc_temp_c=30.00", samples[6])
+        self.assertIn("proc_temp_c=27.00", samples[7])
+        self.assertIn("invalid_count=2 sensor_errors=2", samples[7])
+        self.assertIn("valid=false alarm=true led=on", samples[3])
+        self.assertIn("valid=false alarm=true led=on", samples[4])
+        self.assertEqual([float(line.split()[0].split("=")[1])
+                          for line in samples],
+                         [index * 20 / 1000 for index in range(8)])
+
     def test_wrap_safe_schedule_logs_and_continues_after_read_error(self):
         loop = load_loop()
         clock = FakeClock()
@@ -89,3 +154,75 @@ class SensorLoopTests(unittest.TestCase):
         self.assertIn("sensor_errors=1 error=read failed", text)
         self.assertEqual(led.values, [0, 1, 1])
         self.assertEqual(clock.now, 34)
+
+
+class SensorStartupTests(unittest.TestCase):
+    def setUp(self):
+        self.loop = load_loop()
+        self.config = types.SimpleNamespace(
+            SENSOR_MODEL="BMP280", I2C_ID=0, I2C_SCL_PIN=1,
+            I2C_SDA_PIN=0, I2C_ADDRESS=0x76, LED_PIN="LED",
+            SAMPLING_MS=1000, FILTER_WINDOW=3,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        self.pin = Mock(OUT=1)
+        self.i2c = Mock()
+        self.sensor = Mock(chip_id=bytes([0x58]))
+        self.bmp280 = Mock(return_value=self.sensor)
+        self.modules = patch.dict(sys.modules, {
+            "config": self.config,
+            "machine": types.SimpleNamespace(I2C=self.i2c, Pin=self.pin),
+            "bmp280": types.SimpleNamespace(
+                BMP280=self.bmp280, BMP280_CASE_WEATHER=2)})
+        self.modules.start()
+        self.addCleanup(self.modules.stop)
+
+    def test_invalid_config_does_not_initialize_hardware(self):
+        for field, value in (("ALARM_THRESHOLD_C", 85),
+                             ("ALARM_CLEAR_C", -40), ("SAMPLING_MS", 0),
+                             ("FILTER_WINDOW", 2), ("SENSOR_MODEL", "BME280")):
+            with self.subTest(field=field), patch.object(self.config, field, value):
+                with patch.object(self.loop, "run_loop") as run_loop:
+                    with self.assertRaises(ValueError):
+                        self.loop.main(max_samples=1)
+                    run_loop.assert_not_called()
+            self.pin.assert_not_called()
+            self.i2c.assert_not_called()
+            self.bmp280.assert_not_called()
+
+    def test_startup_initializes_led_off_and_reports_calibration(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            with patch.object(self.loop, "run_loop") as run_loop:
+                self.loop.main(max_samples=2)
+        self.assertEqual(self.pin.call_args_list[0].args, ("LED", self.pin.OUT))
+        self.assertEqual(self.pin.call_args_list[0].kwargs, {"value": 0})
+        self.i2c.assert_called_once_with(
+            0, scl=self.pin.return_value, sda=self.pin.return_value)
+        self.bmp280.assert_called_once_with(
+            self.i2c.return_value, addr=0x76, use_case=2)
+        run_loop.assert_called_once_with(
+            self.sensor, self.pin.return_value, self.config, max_samples=2)
+        text = output.getvalue()
+        self.assertIn("chip_id=0x58 address=0x76", text)
+        self.assertIn("sensor_init=ok calibration_status=loaded", text)
+        self.assertIn("calibration_check=p1_nonzero", text)
+        self.assertIn("measurement_status=awaiting_first_valid_sample", text)
+        self.assertNotIn("measurement_status=ready", text)
+
+    def test_failed_sensor_initialization_does_not_report_success(self):
+        for factory in (self.i2c, self.bmp280):
+            with self.subTest(factory=factory):
+                factory.side_effect = OSError("sensor unavailable")
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    with patch.object(self.loop, "run_loop") as run_loop:
+                        with self.assertRaisesRegex(OSError, "sensor unavailable"):
+                            self.loop.main(max_samples=1)
+                        run_loop.assert_not_called()
+                factory.side_effect = None
+                self.assertIn("sensor_init=failed calibration_status=not_confirmed",
+                              output.getvalue())
+                self.assertNotIn("sensor_init=ok", output.getvalue())
+                self.assertNotIn("measurement_status=ready", output.getvalue())

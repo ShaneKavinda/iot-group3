@@ -33,6 +33,7 @@ TEMP_MIN_C = -40.0  # Inclusive sensor-validity bounds in degrees Celsius.
 TEMP_MAX_C = 85.0
 PRESSURE_MIN_PA = 30000.0  # Inclusive sensor-validity bounds in pascals.
 PRESSURE_MAX_PA = 110000.0
+# Require TEMP_MIN_C < ALARM_CLEAR_C < ALARM_THRESHOLD_C < TEMP_MAX_C.
 ALARM_THRESHOLD_C = 30.0  # Alarm activates above this temperature in degrees Celsius.
 ALARM_CLEAR_C = 28.0  # Alarm clears below this temperature in degrees Celsius.
 LED_PIN = "LED"  # Pico W on-board LED board pin name.

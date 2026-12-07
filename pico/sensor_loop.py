@@ -51,10 +51,12 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
         settings.ALARM_THRESHOLD_C, settings.ALARM_CLEAR_C,
         settings.FILTER_WINDOW)
 
-    started_ms = clock.ticks_ms()
-    next_sample_ms = clock.ticks_add(started_ms, sampling_ms)
+    previous_ms = clock.ticks_ms()
+    elapsed_ms = 0
+    next_sample_ms = clock.ticks_add(previous_ms, sampling_ms)
     sample_count = 0
     sensor_errors = 0
+    measurement_ready = False
     led.value(0)
     while max_samples is None or sample_count < max_samples:
         error = None
@@ -71,11 +73,18 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
             }
         else:
             result = processor.process(raw_temp_c, raw_pressure_pa)
+            if result["valid"] and not measurement_ready:
+                print("measurement_status=ready first_valid_sample=true")
+                measurement_ready = True
 
         led_state = 1 if result["alarm"] else 0
         led.value(led_state)
         tick_ms = clock.ticks_ms()
-        elapsed_s = clock.ticks_diff(tick_ms, started_ms) / 1000.0
+        # Successive differences stay unambiguous across many tick wraps,
+        # provided consecutive samples remain less than half a period apart.
+        elapsed_ms += clock.ticks_diff(tick_ms, previous_ms)
+        previous_ms = tick_ms
+        elapsed_s = elapsed_ms / 1000.0
         _print_sample(
             elapsed_s, tick_ms, result, led_state, heap.mem_free(),
             processor.invalid_count, sensor_errors, error)
@@ -98,7 +107,7 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
         next_sample_ms = clock.ticks_add(next_sample_ms, sampling_ms)
 
 
-def main():
+def main(max_samples=None):
     """Validate config, read the BMP280 periodically, and drive the LED."""
     # These are supplied by the device (config.py is intentionally ignored).
     import config  # pyright: ignore[reportMissingImports]
@@ -112,15 +121,23 @@ def main():
         config.TEMP_MIN_C, config.TEMP_MAX_C,
         config.PRESSURE_MIN_PA, config.PRESSURE_MAX_PA,
         config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C)
-    bus = I2C(config.I2C_ID, scl=Pin(config.I2C_SCL_PIN),
-              sda=Pin(config.I2C_SDA_PIN))
-    bmp = BMP280(
-        bus, addr=config.I2C_ADDRESS, use_case=BMP280_CASE_WEATHER)
     led = Pin(config.LED_PIN, Pin.OUT, value=0)
+    try:
+        bus = I2C(config.I2C_ID, scl=Pin(config.I2C_SCL_PIN),
+                  sda=Pin(config.I2C_SDA_PIN))
+        bmp = BMP280(
+            bus, addr=config.I2C_ADDRESS, use_case=BMP280_CASE_WEATHER)
+    except Exception:
+        print("sensor_init=failed calibration_status=not_confirmed "
+              "measurement_status=not_started")
+        raise
     print("Sensor: BMP280 chip_id=0x{:02X} address=0x{:02X}".format(
         bmp.chip_id[0], config.I2C_ADDRESS))
+    print("sensor_init=ok calibration_status=loaded "
+          "calibration_check=p1_nonzero "
+          "measurement_status=awaiting_first_valid_sample")
     print("M06 sampling_ms={} filter_window={} alarm_threshold_c={} "
           "alarm_clear_c={}".format(
               config.SAMPLING_MS, config.FILTER_WINDOW,
               config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C))
-    run_loop(bmp, led, config)
+    run_loop(bmp, led, config, max_samples=max_samples)

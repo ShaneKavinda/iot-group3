@@ -26,10 +26,10 @@ def validate_config(sampling_ms, filter_window, temp_min_c, temp_max_c,
         raise ValueError("temperature range must be increasing in degC")
     if not pressure_min_pa < pressure_max_pa:
         raise ValueError("pressure range must be increasing in Pa")
-    if not (temp_min_c <= alarm_clear_c < alarm_threshold_c <= temp_max_c):
+    if not (temp_min_c < alarm_clear_c < alarm_threshold_c < temp_max_c):
         raise ValueError(
-            "alarm thresholds must satisfy TEMP_MIN_C <= ALARM_CLEAR_C "
-            "< ALARM_THRESHOLD_C <= TEMP_MAX_C")
+            "alarm thresholds must satisfy TEMP_MIN_C < ALARM_CLEAR_C "
+            "< ALARM_THRESHOLD_C < TEMP_MAX_C")
 
 
 def is_valid_reading(temp_c, pressure_pa, temp_min_c, temp_max_c,
