@@ -162,7 +162,7 @@ class Exchange:
         try:
             # Explicit CA trust only; no OS roots and no verification bypass.
             context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            context.minimum_version = ssl.TLSVersion.TLSv1_3
             context.hostname_checks_common_name = False
             context.load_verify_locations(cafile=self.config["ca_file"])
             subscriber = self.make_client("subscriber", context)

@@ -213,7 +213,7 @@ post-update Pico reachability and verification limits.
    cafile C:\path\to\iot-group3\broker\local\ca.crt
    certfile C:\path\to\iot-group3\broker\local\broker.crt
    keyfile C:\path\to\iot-group3\broker\local\broker.key
-   tls_version tlsv1.2
+   tls_version tlsv1.3
    persistence false
    log_dest stdout
    ```
@@ -226,7 +226,7 @@ post-update Pico reachability and verification limits.
    | `allow_anonymous` | `false` | Require password authentication |
    | `password_file` | `broker/local/passwd` | File with `username:hash` lines |
    | `cafile` / `certfile` / `keyfile` | `broker/local/*.crt`, `broker/local/broker.key` | TLS certificates; the client must trust the CA |
-   | `tls_version` | `tlsv1.2` | Minimum TLS 1.2 on Mosquitto 2.x; TLS 1.3 may also negotiate |
+   | `tls_version` | `tlsv1.3` | Minimum TLS 1.3 on Mosquitto 2.x; TLS 1.2 clients are rejected (policy updated 2026-12-07) |
    | `persistence` | `false` | Do not write the queue to disk (lab usage) |
    | `log_dest` | `stdout` | Log to the console instead of a file |
 

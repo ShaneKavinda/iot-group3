@@ -110,6 +110,13 @@
 
 ### Networking setup
 
+**Protocol policy (updated 2026-12-07):** require TLS 1.3 for the Pico and PC
+clients. Set Mosquitto `tls_version tlsv1.3` (minimum version per the
+[Mosquitto reference](https://mosquitto.org/man/mosquitto-conf-5.html)). A TLS 1.2
+capture does not satisfy M05. If the installed Pico firmware cannot negotiate
+TLS 1.3, the firmware/client compatibility gate remains open until replaced and
+retested; retain CA, hostname and date validation throughout.
+
 1. Assign / record the PC LAN IP. Ensure the broker is reachable from Pico W, not only bound to loopback.
 2. Start Mosquitto on a TLS-enabled listener (usually 8883). Create a lab CA and broker server certificate with a **Subject Alternative Name** matching the **actual hostname/IP** used by the Pico.
 3. Set up broker access control (`allow_anonymous false`, credentials or another suitable mechanism). Treat passwords and private keys as secrets; never commit them to Git.
@@ -386,13 +393,16 @@ Record every run's starting/ending time, firmware/build versions, sensor ID, bro
 
 ### Phase 0 — Setup and security feasibility (days 1–2)
 
-- [ ] Verify device is actually **Pico W**, not Pico.
-- [ ] Identify sensor model, supply requirements, wiring, I²C scan and valid reading.
-- [ ] Install MicroPython, PC tools, version control.
-- [ ] Bring up Mosquitto and a plain lab subscriber; then enable TLS.
-- [ ] Confirm real server certificate validation; wrong-certificate test fails.
+- [x] Verify device is actually **Pico W**, not Pico.
+- [x] Identify sensor model, supply requirements, wiring, I²C scan and valid reading.
+- [x] Install MicroPython, PC tools, version control.
+- [x] Bring up Mosquitto and an authenticated subscriber with TLS 1.3 required.
+- [x] Confirm real server certificate validation; wrong-certificate and hostname-mismatch tests fail.
 
-**Gate 0:** real sensor + verified TLS works. If not, prioritize a compatible Pico firmware/TLS client; do not silently disable verification.
+**Gate 0 passed, 2026-12-07:** real BMP280 readings and verified Pico-to-broker
+TLS 1.3 work; [M05 evidence](M05-pi.md#5-evidence-and-firmwareclient-record).
+Retain this compatibility gate after firmware/client changes; never disable
+certificate or hostname verification to regain connectivity.
 
 ### Phase 1 — IoT application (days 3–4)
 
