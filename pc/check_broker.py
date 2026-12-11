@@ -77,7 +77,9 @@ def load_config(path, topic=DEFAULT_TOPIC, qos=None):
         raise CheckFailure("configuration", "Setup topic is not valid MQTT UTF-8.") from None
     config["topic"] = topic
     ca = Path(config["ca_file"])
-    config["ca_file"] = str((ROOT / ca).resolve())
+    # Keep the configured path spelling stable on macOS, where /var is a
+    # symlink to /private/var; the SSL layer opens and validates the CA itself.
+    config["ca_file"] = str((ROOT / ca).absolute())
     try:
         with Path(config["ca_file"]).open("rb") as cert:
             cert.read(1)

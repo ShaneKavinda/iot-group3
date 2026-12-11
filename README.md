@@ -7,7 +7,7 @@ This course project evaluates how MQTT payload padding and constant-rate publica
 | Folder | Responsibility |
 |---|---|
 | `pico/` | MicroPython sensor, LED, MQTT/TLS, and defense firmware |
-| `pc/` | Host setup checks; future subscriber, capture extraction, and analysis |
+| `pc/` | Host setup checks, M07 telemetry subscriber, capture, and analysis tools |
 | `broker/` | Mosquitto example configuration; ignored local TLS/authentication files |
 | `experiments/` | Experiment definitions; ignored local run artifacts |
 | `docs/` | Plan, milestones, and toolchain/version record |
@@ -128,4 +128,8 @@ git rev-parse HEAD
 ```
 
 Save the Git revision with each later run manifest. Current observed versions, remaining hardware/tool checks, and M01 validation are recorded in [toolchain.md](docs/toolchain.md).
+
+## Baseline telemetry (M07)
+
+The M07 B0 publisher and PC receiver are documented in the [M07 device checklist](docs/M07-pi.md). The receiver is `pc/subscribe_telemetry.py`; it uses the local TLS/MQTT configuration and reports message sequence and event IDs.
 
