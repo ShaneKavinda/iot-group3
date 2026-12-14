@@ -37,14 +37,30 @@ def _print_sample(elapsed_s, tick_ms, result, led_state, free_heap_bytes,
             invalid_count, sensor_errors, error))
 
 
-def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
-    """Run the sampling pipeline; optional max_samples supports simulation."""
+def _publish_safely(publisher, method_name, result):
+    """Keep telemetry errors from interrupting sensor processing or LED state."""
+    try:
+        getattr(publisher, method_name)(result)
+    except Exception as error:
+        print("M07 publish_callback=failed kind={} error={}".format(
+            method_name.replace("publish_", ""),
+            str(error).replace("\n", " ").replace("\r", " ")))
+
+
+def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
+             publisher=None, publish_ms=None):
+    """Run sensor processing; optional publisher adds M07 B0 publications."""
     sampling_ms = settings.SAMPLING_MS
     validate_config(
         sampling_ms, settings.FILTER_WINDOW, settings.TEMP_MIN_C,
         settings.TEMP_MAX_C, settings.PRESSURE_MIN_PA,
         settings.PRESSURE_MAX_PA, settings.ALARM_THRESHOLD_C,
         settings.ALARM_CLEAR_C)
+    if publisher is not None:
+        if publish_ms is None:
+            publish_ms = getattr(settings, "PUBLISH_MS", 5000)
+        if type(publish_ms) is not int or publish_ms <= 0:
+            raise ValueError("PUBLISH_MS must be a positive integer in ms")
     processor = SensorProcessor(
         settings.TEMP_MIN_C, settings.TEMP_MAX_C,
         settings.PRESSURE_MIN_PA, settings.PRESSURE_MAX_PA,
@@ -54,6 +70,8 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
     previous_ms = clock.ticks_ms()
     elapsed_ms = 0
     next_sample_ms = clock.ticks_add(previous_ms, sampling_ms)
+    next_publish_ms = (clock.ticks_add(previous_ms, publish_ms)
+                       if publisher is not None else None)
     sample_count = 0
     sensor_errors = 0
     measurement_ready = False
@@ -98,6 +116,16 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
                     str(result["alarm"]).lower(), led_state))
         sample_count += 1
 
+        if publisher is not None:
+            now_ms = clock.ticks_ms()
+            periodic_due = clock.ticks_diff(now_ms, next_publish_ms) >= 0
+            while clock.ticks_diff(now_ms, next_publish_ms) >= 0:
+                next_publish_ms = clock.ticks_add(next_publish_ms, publish_ms)
+            if result["valid"] and result["changed"]:
+                _publish_safely(publisher, "publish_alarm", result)
+            if result["valid"] and periodic_due:
+                _publish_safely(publisher, "publish_telemetry", result)
+
         remaining_ms = clock.ticks_diff(next_sample_ms, clock.ticks_ms())
         while remaining_ms <= 0:
             next_sample_ms = clock.ticks_add(next_sample_ms, sampling_ms)
@@ -107,8 +135,8 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
         next_sample_ms = clock.ticks_add(next_sample_ms, sampling_ms)
 
 
-def main(max_samples=None):
-    """Validate config, read the BMP280 periodically, and drive the LED."""
+def main(max_samples=None, publisher=None):
+    """Validate config, read the BMP280, drive the LED, and optionally publish."""
     # These are supplied by the device (config.py is intentionally ignored).
     import config  # pyright: ignore[reportMissingImports]
     from machine import I2C, Pin  # pyright: ignore[reportMissingImports]
@@ -121,6 +149,10 @@ def main(max_samples=None):
         config.TEMP_MIN_C, config.TEMP_MAX_C,
         config.PRESSURE_MIN_PA, config.PRESSURE_MAX_PA,
         config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C)
+    if publisher is not None:
+        publish_ms = getattr(config, "PUBLISH_MS", None)
+        if type(publish_ms) is not int or publish_ms <= 0:
+            raise ValueError("PUBLISH_MS must be a positive integer in ms")
     led = Pin(config.LED_PIN, Pin.OUT, value=0)
     try:
         bus = I2C(config.I2C_ID, scl=Pin(config.I2C_SCL_PIN),
@@ -140,4 +172,8 @@ def main(max_samples=None):
           "alarm_clear_c={}".format(
               config.SAMPLING_MS, config.FILTER_WINDOW,
               config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C))
-    run_loop(bmp, led, config, max_samples=max_samples)
+    if publisher is None:
+        run_loop(bmp, led, config, max_samples=max_samples)
+    else:
+        run_loop(bmp, led, config, max_samples=max_samples,
+                 publisher=publisher, publish_ms=publish_ms)

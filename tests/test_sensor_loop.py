@@ -155,6 +155,99 @@ class SensorLoopTests(unittest.TestCase):
         self.assertEqual(led.values, [0, 1, 1])
         self.assertEqual(clock.now, 34)
 
+    def test_m07_publishes_immediate_alarm_before_due_telemetry(self):
+        loop = load_loop()
+        clock = FakeClock()
+        readings = iter([(25, 100000), (31, 100000), (31, 100000),
+                         (27, 100000), (27, 100000)])
+        calls = []
+
+        class Publisher:
+            def publish_alarm(self, result):
+                calls.append(("alarm", result["alarm"]))
+
+            def publish_telemetry(self, result):
+                calls.append(("telemetry", result["alarm"]))
+
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1, PUBLISH_MS=40,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        with contextlib.redirect_stdout(io.StringIO()):
+            loop.run_loop(
+                types.SimpleNamespace(read=lambda: next(readings)),
+                types.SimpleNamespace(value=lambda state: None), settings,
+                max_samples=5, clock=clock,
+                heap=types.SimpleNamespace(mem_free=lambda: 4096),
+                publisher=Publisher(), publish_ms=40)
+
+        self.assertEqual(calls, [
+            ("alarm", True), ("telemetry", True),
+            ("alarm", False), ("telemetry", False),
+        ])
+
+    def test_m07_skips_invalid_sample_publication_but_keeps_slot_schedule(self):
+        loop = load_loop()
+        clock = FakeClock()
+        readings = iter([(90, 100000), (25, 100000), (26, 100000)])
+        calls = []
+
+        class Publisher:
+            def publish_alarm(self, result):
+                calls.append("alarm")
+
+            def publish_telemetry(self, result):
+                calls.append(result["proc_temp_c"])
+
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1, PUBLISH_MS=40,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        with contextlib.redirect_stdout(io.StringIO()):
+            loop.run_loop(
+                types.SimpleNamespace(read=lambda: next(readings)),
+                types.SimpleNamespace(value=lambda state: None), settings,
+                max_samples=3, clock=clock,
+                heap=types.SimpleNamespace(mem_free=lambda: 4096),
+                publisher=Publisher(), publish_ms=40)
+
+        self.assertEqual(calls, [26])
+
+    def test_m07_callback_errors_do_not_stop_sensor_or_led_processing(self):
+        loop = load_loop()
+        clock = FakeClock()
+
+        class BrokenPublisher:
+            def publish_alarm(self, result):
+                raise OSError("alarm publish failed")
+
+            def publish_telemetry(self, result):
+                raise OSError("telemetry publish failed")
+
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1, PUBLISH_MS=20,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        led = Mock()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            loop.run_loop(
+                types.SimpleNamespace(read=lambda: (31, 100000)), led, settings,
+                max_samples=3, clock=clock,
+                heap=types.SimpleNamespace(mem_free=lambda: 4096),
+                publisher=BrokenPublisher(), publish_ms=20)
+
+        sample_lines = [line for line in output.getvalue().splitlines()
+                if line.startswith("elapsed_s=")]
+        self.assertEqual(len(sample_lines), 3)
+        self.assertIn("publish_callback=failed kind=alarm", output.getvalue())
+        self.assertIn("publish_callback=failed kind=telemetry", output.getvalue())
+        self.assertEqual([call.args[0] for call in led.value.call_args_list],
+                         [0, 1, 1, 1])
+
 
 class SensorStartupTests(unittest.TestCase):
     def setUp(self):
@@ -190,6 +283,14 @@ class SensorStartupTests(unittest.TestCase):
             self.pin.assert_not_called()
             self.i2c.assert_not_called()
             self.bmp280.assert_not_called()
+
+    def test_invalid_m07_publish_interval_does_not_initialize_hardware(self):
+        with patch.object(self.config, "PUBLISH_MS", 0, create=True):
+            with self.assertRaisesRegex(ValueError, "PUBLISH_MS"):
+                self.loop.main(max_samples=1, publisher=object())
+        self.pin.assert_not_called()
+        self.i2c.assert_not_called()
+        self.bmp280.assert_not_called()
 
     def test_startup_initializes_led_off_and_reports_calibration(self):
         output = io.StringIO()

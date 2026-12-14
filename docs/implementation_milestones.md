@@ -128,7 +128,7 @@ confirmation of LED ON/OFF. Five deployed-source SHA-256 hashes matched.
 
 **Depends on:** M05, M06.  
 **Done when:** PC receiver logs distinguish periodic telemetry from an extra alarm publication using the shared schema.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** _Implementation and host tests in progress; real Pico-to-PC delivery pending._ See the [M07 device checklist](M07-pi.md). Do not mark complete until the TLS subscriber receives periodic telemetry and separate alarm events.
 
 ### M08 - Persist subscriber and device diagnostics
 
