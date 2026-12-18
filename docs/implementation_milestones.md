@@ -139,7 +139,7 @@ confirmation of LED ON/OFF. Five deployed-source SHA-256 hashes matched.
 
 **Depends on:** M07.  
 **Done when:** Logs can reconcile sent and received messages and explain a connection interruption.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** _Implementation, host tests, and a Mac simulation of a broker outage done; Pico hardware run pending._ See the [M08 checklist](M08-pi.md). Do not mark complete until the reconnect is shown on the real Pico.
 
 ### M09 - Complete a stable application run
 

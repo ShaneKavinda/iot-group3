@@ -119,3 +119,31 @@ class MainBootFlagTests(unittest.TestCase):
 
         wifi.connect_to_lab_wifi.assert_not_called()
         sensor_loop.main.assert_called_once_with()
+
+    def test_m08_boot_connect_failure_starts_publisher_disconnected(self):
+        sensor_loop = types.SimpleNamespace(main=Mock())
+        wifi = types.SimpleNamespace(connect_to_lab_wifi=Mock())
+        broker = types.SimpleNamespace(check_broker_reachability=Mock())
+        client = Mock()
+        client.sock = None
+        client.connect.side_effect = OSError("broker down")
+        tls = types.SimpleNamespace(
+            sync_time=Mock(), make_client=Mock(return_value=client),
+            CONNECT_TIMEOUT_S=10)
+        publisher = types.SimpleNamespace(client=None)
+        telemetry = types.SimpleNamespace(
+            TelemetryPublisher=Mock(return_value=publisher))
+        config = types.SimpleNamespace(
+            CHECK_BROKER_AT_BOOT=False, PUBLISH_ENABLED=True, PUBLISH_MS=5000,
+            MQTT_TOPIC="iot/group3/sensor", MQTT_QOS=0,
+            MQTT_CLIENT_ID="pico-test", RECONNECT_ENABLED=True)
+        with patch.dict(sys.modules, {
+            "wifi": wifi, "check_broker": broker,
+            "mqtt_tls": tls, "telemetry": telemetry}):
+            main = load_main(config, sensor_loop, wifi, broker)
+            main.main()
+
+        args, kwargs = telemetry.TelemetryPublisher.call_args
+        self.assertEqual(args, (None, "iot/group3/sensor", 0, "pico-test"))
+        self.assertTrue(callable(kwargs["reconnect"]))
+        sensor_loop.main.assert_called_once_with(publisher=publisher)
