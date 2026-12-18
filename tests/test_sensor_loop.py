@@ -327,3 +327,34 @@ class SensorStartupTests(unittest.TestCase):
                               output.getvalue())
                 self.assertNotIn("sensor_init=ok", output.getvalue())
                 self.assertNotIn("measurement_status=ready", output.getvalue())
+
+
+class M08DiagnosticsTests(unittest.TestCase):
+    def test_watchdog_fed_and_diag_line_printed_each_publish_slot(self):
+        loop = load_loop()
+        clock = FakeClock()
+        feeds = []
+        watchdog = types.SimpleNamespace(feed=lambda: feeds.append(1))
+        publisher = types.SimpleNamespace(
+            session_id="s1", reconnect_count=2, connected=False,
+            publish_alarm=lambda result: None, publish_telemetry=lambda result: None)
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1, PUBLISH_MS=20,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            loop.run_loop(
+                types.SimpleNamespace(read=lambda: (25, 100000)), Mock(), settings,
+                max_samples=3, clock=clock,
+                heap=types.SimpleNamespace(mem_free=lambda: 4096),
+                publisher=publisher, publish_ms=20, watchdog=watchdog)
+
+        diag = [line for line in output.getvalue().splitlines()
+                if line.startswith("M08 diag")]
+        self.assertTrue(diag)
+        self.assertIn("session_id=s1", diag[0])
+        self.assertIn("reconnect_count=2 connected=0 led_state=0", diag[0])
+        self.assertIn("free_heap_bytes=4096 queued_events=0", diag[0])
+        self.assertGreaterEqual(len(feeds), 3)  # At least once per sample.
