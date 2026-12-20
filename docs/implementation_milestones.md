@@ -11,12 +11,12 @@ Update the counts as milestones are completed. Optional work does not count towa
 | Phase | Milestones | Completed | Exit gate |
 |---|---|---:|---|
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
-| 1. IoT application | M06-M09 | 1/4 | Stable 10-minute telemetry and alarm demonstration |
+| 1. IoT application | M06-M09 | 2/4 | Stable 10-minute telemetry and alarm demonstration |
 | 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **6/27** | All six gates passed |
+| **Core total** | **M01-M27** | **7/27** | All six gates passed |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -121,14 +121,23 @@ confirmation of LED ON/OFF. Five deployed-source SHA-256 hashes matched.
 
 ### M07 - Implement baseline publication
 
-- [ ] **Milestone complete**
-- [ ] Define the shared message schema, sequence/event IDs, topic, QoS, and serialization.
-- [ ] Send periodic telemetry and an additional immediate event-triggered alarm in B0.
-- [ ] Record sent IDs and document any intentionally longer baseline alarm payload.
+- [x] **Milestone complete** — physical alarm/telemetry acceptance passed 2026-12-20.
+- [x] Define the shared message schema, sequence/event IDs, topic, QoS, and serialization.
+- [x] Send periodic telemetry and an additional immediate event-triggered alarm in B0.
+- [x] Record sent IDs and document any intentionally longer baseline alarm payload.
 
 **Depends on:** M05, M06.  
 **Done when:** PC receiver logs distinguish periodic telemetry from an extra alarm publication using the shared schema.  
-**Owner / evidence:** _Implementation and host tests in progress; real Pico-to-PC delivery pending._ See the [M07 device checklist](M07-pi.md). Do not mark complete until the TLS subscriber receives periodic telemetry and separate alarm events.
+**Owner / evidence:** Codex with user-connected Pico W, 2026-12-20:
+[branch review and accepted physical run](M07-pi.md), private
+[summary](../data/m07_alarm_final_20261220/summary.json).
+At `05a5908`, 76 host tests passed (four opt-in skips); seven deployed source
+hashes matched. Real session `459109488641ded4` delivered all 13 attempts:
+11 periodic telemetry messages and separate activation/clearing alarms, with
+shared sequence IDs and distinct event IDs. Fixed temporary thresholds were
+23.5/23.0 C; the user independently confirmed LED ON/OFF. Preliminary delivery
+gaps and low sampled free heap are retained in the record and remain M08/M09
+reliability follow-ups. No ten-minute stability or Gate 1 sign-off is claimed.
 
 ### M08 - Persist subscriber and device diagnostics
 

@@ -133,3 +133,16 @@ Save the Git revision with each later run manifest. Current observed versions, r
 
 The M07 B0 publisher and PC receiver are documented in the [M07 device checklist](docs/M07-pi.md). The receiver is `pc/subscribe_telemetry.py`; it uses the local TLS/MQTT configuration and reports message sequence and event IDs.
 
+Choose demo alarm thresholds relative to room temperature, without changing
+saved configuration:
+
+```powershell
+.\.venv\Scripts\python.exe pc/run_alarm_demo.py --ambient-offset-c 1.0 --hysteresis-c 0.5
+```
+
+Keep the sensor untouched for the five calibration readings. Use
+`--on-c 23.5 --off-c 23.0` for explicit thresholds, or add `--local-only` for a
+sensor/LED demo without the broker. The default run is 180 samples; saved
+thresholds are restored afterward. See the [threshold setup instructions](docs/M07-pi.md#choose-thresholds-for-the-room)
+for persistent defaults, run length, and cleanup.
+
