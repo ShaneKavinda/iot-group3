@@ -32,6 +32,26 @@ class SubscriberSchemaTests(unittest.TestCase):
 		message.update(overrides)
 		return json.dumps(message).encode("utf-8")
 
+	def test_m08_receipt_records_for_valid_and_invalid_messages(self):
+		good = self.subscriber.receipt_record("t0", "iot/group3/sensor", self.payload(), False)
+		self.assertTrue(good["valid"])
+		self.assertEqual((good["session_id"], good["seq"], good["kind"]),
+						 ("session-test", 4, "telemetry"))
+		bad = self.subscriber.receipt_record("t1", "iot/group3/sensor", b"not json", False)
+		self.assertFalse(bad["valid"])
+		self.assertEqual(bad["payload_bytes"], 8)
+		self.assertNotIn("payload", bad)  # Only the size of unknown data is stored.
+
+	def test_m08_append_record_writes_one_flushed_json_line(self):
+		with tempfile.TemporaryDirectory() as directory:
+			path = Path(directory) / "receipts.jsonl"
+			with path.open("a", encoding="utf-8") as handle:
+				self.subscriber.append_record(handle, {"seq": 1})
+				self.subscriber.append_record(handle, {"seq": 2})
+				# Readable before close: each line is flushed immediately.
+				lines = path.read_text(encoding="utf-8").splitlines()
+			self.assertEqual([json.loads(line)["seq"] for line in lines], [1, 2])
+
 	def test_accepts_telemetry_and_alarm_messages(self):
 		telemetry = self.subscriber.decode_message(self.payload())
 		alarm = self.subscriber.decode_message(self.payload("alarm"))

@@ -146,3 +146,12 @@ sensor/LED demo without the broker. The default run is 180 samples; saved
 thresholds are restored afterward. See the [threshold setup instructions](docs/M07-pi.md#choose-thresholds-for-the-room)
 for persistent defaults, run length, and cleanup.
 
+## Diagnostics and recovery (M08)
+
+See the [M08 validation record](docs/M08-pi.md) for receipt logging and
+sent/received reconciliation. The [watchdog and Wi-Fi recovery procedure](docs/M08-recovery.md)
+documents firmware backup/deployment, physical fault checks, expected results,
+private evidence paths, and cleanup. Run `pc/check_m08_recovery.py` only against
+a provisioned board with the lab broker running; these checks intentionally
+interrupt Wi-Fi or reset the Pico.
+

@@ -1,9 +1,64 @@
 # pico/main.py — Pico W entry point (runs on boot or when executed in Thonny).
 import sensor_loop
 import config  # pyright: ignore[reportMissingImports]
+import machine  # pyright: ignore[reportMissingImports]
+import time
+
+RECONNECT_TIMEOUT_S = 5  # Keep below the RP2040 watchdog limit (about 8.3 s).
+WIFI_JOIN_TIMEOUT_MS = 15000  # Retry a stalled association without blocking samples.
+
+
+def _make_reconnect(mqtt_tls, time_ready=True):
+    """M08: return a function that opens a fresh verified MQTT/TLS client."""
+    join_started_ms = None
+    def reconnect():
+        nonlocal time_ready, join_started_ms
+        import network  # pyright: ignore[reportMissingImports]
+        wlan = network.WLAN()
+        active = wlan.active()
+        connected = wlan.isconnected()
+        print("M08 wifi active={} connected={} status={}".format(
+            int(bool(active)), int(bool(connected)), wlan.status()))
+        if not active or not connected:
+            # Start a non-blocking Wi-Fi join and try MQTT again next slot.
+            if not active:
+                wlan.active(True)
+            now_ms = time.ticks_ms()
+            pending = wlan.status() == network.STAT_CONNECTING
+            if pending and join_started_ms is None:
+                join_started_ms = now_ms
+            expired = (join_started_ms is not None
+                       and time.ticks_diff(now_ms, join_started_ms) >= WIFI_JOIN_TIMEOUT_MS)
+            if not pending or expired:
+                if pending:
+                    wlan.disconnect()
+                    print("M08 wifi=rejoin_restart timeout_ms={}".format(WIFI_JOIN_TIMEOUT_MS))
+                wlan.connect(config.WIFI_SSID, config.WIFI_PASSWORD)
+                join_started_ms = now_ms
+                print("M08 wifi=rejoin_started")
+            else:
+                print("M08 wifi=rejoin_pending")
+            raise OSError("Wi-Fi not connected; retry next publish slot")
+        join_started_ms = None
+        if not time_ready:
+            mqtt_tls.sync_time()  # Never skip trusted UTC setup after a failed boot.
+            time_ready = True
+        client = mqtt_tls.make_client()
+        try:
+            client.connect(timeout=RECONNECT_TIMEOUT_S)
+        except Exception:
+            sock = getattr(client, "sock", None)
+            if sock is not None:
+                sock.close()
+            raise
+        return client
+    return reconnect
 
 
 def main():
+    cause = machine.reset_cause()
+    print("M08 boot reset_cause={} watchdog_reset={}".format(
+        cause, int(cause == machine.WDT_RESET)))
     # M06 local processing continues even when optional networking fails.
     network_ready = False
     if getattr(config, "CHECK_BROKER_AT_BOOT", False):
@@ -31,14 +86,36 @@ def main():
             import wifi
             import mqtt_tls
             from telemetry import TelemetryPublisher
-            if not network_ready:
-                wifi.connect_to_lab_wifi()
-            mqtt_tls.sync_time()
-            client = mqtt_tls.make_client()
-            client.connect(timeout=mqtt_tls.CONNECT_TIMEOUT_S)
-            publisher = TelemetryPublisher(
-                client, topic, qos, device_id)
-            print("M07 publisher=connected tls_peer_verified=true")
+            reconnect = None
+            if getattr(config, "RECONNECT_ENABLED", False):
+                reconnect = _make_reconnect(mqtt_tls, time_ready=False)
+            try:
+                if not network_ready:
+                    wifi.connect_to_lab_wifi()
+                mqtt_tls.sync_time()
+                if reconnect is not None:
+                    reconnect = _make_reconnect(mqtt_tls, time_ready=True)
+                client = mqtt_tls.make_client()
+                client.connect(timeout=mqtt_tls.CONNECT_TIMEOUT_S)
+            except Exception as error:
+                if reconnect is None:
+                    raise
+                # M08: start disconnected; the publisher retries each slot.
+                print("M08 publisher=disconnected_at_boot error={}".format(
+                    str(error).replace("\n", " ").replace("\r", " ")))
+                sock = getattr(client, "sock", None) if client is not None else None
+                if sock is not None:
+                    sock.close()
+                client = None
+            if reconnect is None:
+                publisher = TelemetryPublisher(
+                    client, topic, qos, device_id)
+                print("M07 publisher=connected tls_peer_verified=true")
+            else:
+                publisher = TelemetryPublisher(
+                    client, topic, qos, device_id, reconnect=reconnect)
+                print("M08 publisher=ready reconnect=enabled connected={}".format(
+                    int(client is not None)))
         except Exception as error:
             print("M07 publisher=unavailable; local sensor processing continues: {}".format(
                 str(error).replace("\n", " ").replace("\r", " ")))
@@ -56,6 +133,8 @@ def main():
         else:
             sensor_loop.main(publisher=publisher)
     finally:
+        # After a reconnect the publisher holds a newer client than `client`.
+        client = getattr(publisher, "client", client)
         if client is not None:
             try:
                 client.disconnect()

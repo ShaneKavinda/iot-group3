@@ -222,7 +222,9 @@ backups remain ignored; share that evidence bundle separately if needed.
 **M07's done condition is met by this accepted run.** Earlier delivery gaps,
 short sampled heap minima and the need for a ten-minute stability demonstration
 remain reliability follow-ups; this acceptance does not complete M09 or Gate 1.
-This branch predates M08; the previously deployed M08 files were backed up to
-the private PC evidence directory before testing M07, not merged into this branch.
+That M07 hardware run predates this integration; the previously deployed M08
+files were backed up to the private PC evidence directory before testing M07.
+The current history integrates the M07 branch first, followed by M08 recovery.
+The individual hardware evidence does not establish a combined ten-minute run.
 At final cleanup the device was stopped at the REPL, its LED commanded OFF, and
 the subscriber and owned diagnostic broker stopped. M07 firmware remains deployed.
