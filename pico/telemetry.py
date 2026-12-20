@@ -9,8 +9,7 @@ except ImportError:
 
 
 class TelemetryPublisher:
-    def __init__(self, client, topic, qos, device_id, session_id=None,
-                 reconnect=None):
+    def __init__(self, client, topic, qos, device_id, session_id=None):
         if (not isinstance(topic, str) or not topic or "+" in topic
             or "#" in topic or "\x00" in topic):
             raise ValueError("MQTT_TOPIC must be a concrete topic")
@@ -25,36 +24,6 @@ class TelemetryPublisher:
         self.session_id = session_id or binascii.hexlify(os.urandom(8)).decode()
         self.sequence = 0
         self.event_sequence = 0
-        # M08: reconnect() returns a new connected client. Without it, a failed
-        # publish keeps using the same client (M07 behaviour).
-        self.reconnect = reconnect
-        self.connected = client is not None
-        self.reconnect_count = 0
-
-    def _drop_connection(self):
-        """Close the broken socket so the next publish slot reconnects."""
-        sock = getattr(self.client, "sock", None)
-        if sock is not None:
-            try:
-                sock.close()
-            except OSError:
-                pass
-        self.connected = False
-        print("M08 connection=lost session_id={}".format(self.session_id))
-
-    def _try_reconnect(self):
-        """One reconnect attempt; called at most once per publish attempt."""
-        try:
-            self.client = self.reconnect()
-        except Exception as error:
-            print("M08 reconnect=failed session_id={} error={}".format(
-                self.session_id, str(error).replace("\n", " ").replace("\r", " ")))
-            return False
-        self.connected = True
-        self.reconnect_count += 1
-        print("M08 reconnect=ok session_id={} reconnect_count={}".format(
-            self.session_id, self.reconnect_count))
-        return True
 
     def publish_telemetry(self, result):
         return self._publish("telemetry", result)
@@ -97,10 +66,6 @@ class TelemetryPublisher:
               "topic={} qos={} payload_bytes={}".format(
                   self.session_id, sequence, kind, event_label, self.topic,
                   self.qos, len(payload)))
-        if not self.connected and (self.reconnect is None or not self._try_reconnect()):
-            print("M07 publish_result=failed session_id={} seq={} error=disconnected".format(
-                self.session_id, sequence))
-            return False
         try:
             self.client.publish(self.topic.encode("utf-8"), payload,
                                 retain=False, qos=self.qos)
@@ -108,8 +73,6 @@ class TelemetryPublisher:
             print("M07 publish_result=failed session_id={} seq={} error={}".format(
                 self.session_id, sequence,
                 str(error).replace("\n", " ").replace("\r", " ")))
-            if self.reconnect is not None:
-                self._drop_connection()
             return False
         print("M07 publish_result=call_returned session_id={} seq={}".format(
             self.session_id, sequence))

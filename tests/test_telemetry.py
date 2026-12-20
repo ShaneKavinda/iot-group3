@@ -90,53 +90,6 @@ class TelemetryPublisherTests(unittest.TestCase):
 					self.client, topic, qos, "pico-test", "session-test")
 
 
-class ReconnectTests(unittest.TestCase):
-	"""M08: a failed publish drops the connection; the next slot reconnects."""
-
-	def setUp(self):
-		self.module = load_publisher()
-		self.broken = FakeClient()
-		self.broken.failure = OSError(32)
-		self.fresh = FakeClient()
-		self.reconnects = []
-
-		def reconnect():
-			self.reconnects.append(1)
-			return self.fresh
-
-		self.publisher = self.module.TelemetryPublisher(
-			self.broken, "iot/group3/sensor", 0, "pico-test", "session-test",
-			reconnect=reconnect)
-
-	def test_failure_then_reconnect_on_next_publish(self):
-		self.assertFalse(self.publisher.publish_telemetry(reading()))  # seq 0 lost
-		self.assertFalse(self.publisher.connected)
-		self.assertTrue(self.publisher.publish_telemetry(reading()))   # seq 1 via new client
-		self.assertEqual(len(self.reconnects), 1)
-		self.assertEqual(self.publisher.reconnect_count, 1)
-		self.assertIs(self.publisher.client, self.fresh)
-		self.assertEqual([json.loads(p)["seq"] for _, p, _, _ in self.fresh.calls], [1])
-
-	def test_failed_reconnect_reports_disconnected_and_retries_later(self):
-		self.publisher.publish_telemetry(reading())
-
-		def down():
-			raise OSError("Wi-Fi not connected")
-
-		self.publisher.reconnect = down
-		self.assertFalse(self.publisher.publish_telemetry(reading()))
-		self.assertFalse(self.publisher.connected)
-		self.assertEqual(self.publisher.sequence, 2)  # IDs still consumed for reconciliation
-
-	def test_starts_disconnected_when_boot_connect_failed(self):
-		publisher = self.module.TelemetryPublisher(
-			None, "iot/group3/sensor", 0, "pico-test", "session-test",
-			reconnect=lambda: self.fresh)
-		self.assertFalse(publisher.connected)
-		self.assertTrue(publisher.publish_telemetry(reading()))
-		self.assertEqual(publisher.reconnect_count, 1)
-
-
 if __name__ == "__main__":
 	unittest.main()
 # End of test module.

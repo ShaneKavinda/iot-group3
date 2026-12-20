@@ -47,22 +47,9 @@ def _publish_safely(publisher, method_name, result):
             str(error).replace("\n", " ").replace("\r", " ")))
 
 
-def _print_diagnostics(publisher, tick_ms, free_heap_bytes, led_state):
-    """M08 device-debug line; private diagnostics, never attacker features."""
-    print("M08 diag session_id={} pico_ticks_ms={} free_heap_bytes={} "
-          "queued_events=0 reconnect_count={} connected={} led_state={}".format(
-              getattr(publisher, "session_id", "none"), tick_ms, free_heap_bytes,
-              getattr(publisher, "reconnect_count", 0),
-              int(bool(getattr(publisher, "connected", True))), led_state))
-
-
 def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
-             publisher=None, publish_ms=None, watchdog=None):
-    """Run sensor processing; optional publisher adds M07 B0 publications.
-
-    watchdog: optional object with feed() (machine.WDT on the Pico), fed once
-    per sample and before publishing so a hung loop resets the board (M08).
-    """
+             publisher=None, publish_ms=None):
+    """Run sensor processing; optional publisher adds M07 B0 publications."""
     sampling_ms = settings.SAMPLING_MS
     validate_config(
         sampling_ms, settings.FILTER_WINDOW, settings.TEMP_MIN_C,
@@ -90,8 +77,6 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
     measurement_ready = False
     led.value(0)
     while max_samples is None or sample_count < max_samples:
-        if watchdog is not None:
-            watchdog.feed()
         error = None
         try:
             raw_temp_c, raw_pressure_pa = bmp.read()
@@ -136,17 +121,10 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
             periodic_due = clock.ticks_diff(now_ms, next_publish_ms) >= 0
             while clock.ticks_diff(now_ms, next_publish_ms) >= 0:
                 next_publish_ms = clock.ticks_add(next_publish_ms, publish_ms)
-            if watchdog is not None:
-                watchdog.feed()  # A reconnect inside publish can take seconds.
             if result["valid"] and result["changed"]:
                 _publish_safely(publisher, "publish_alarm", result)
             if result["valid"] and periodic_due:
-                if watchdog is not None:
-                    watchdog.feed()  # Alarm and telemetry may each reconnect.
                 _publish_safely(publisher, "publish_telemetry", result)
-            if periodic_due:
-                _print_diagnostics(publisher, clock.ticks_ms(), heap.mem_free(),
-                                   led_state)
 
         remaining_ms = clock.ticks_diff(next_sample_ms, clock.ticks_ms())
         while remaining_ms <= 0:
@@ -171,14 +149,6 @@ def main(max_samples=None, publisher=None):
         config.TEMP_MIN_C, config.TEMP_MAX_C,
         config.PRESSURE_MIN_PA, config.PRESSURE_MAX_PA,
         config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C)
-    watchdog_ms = getattr(config, "WATCHDOG_MS", None)
-    if watchdog_ms is not None:
-        if type(watchdog_ms) is not int or not 1 <= watchdog_ms <= 8388:
-            raise ValueError("WATCHDOG_MS must be an integer from 1 to 8388 ms")
-        if config.SAMPLING_MS >= watchdog_ms:
-            raise ValueError("SAMPLING_MS must be less than WATCHDOG_MS")
-        if publisher is not None and watchdog_ms <= 5000:
-            raise ValueError("WATCHDOG_MS must exceed the 5000 ms reconnect timeout")
     if publisher is not None:
         publish_ms = getattr(config, "PUBLISH_MS", None)
         if type(publish_ms) is not int or publish_ms <= 0:
@@ -202,12 +172,8 @@ def main(max_samples=None, publisher=None):
           "alarm_clear_c={}".format(
               config.SAMPLING_MS, config.FILTER_WINDOW,
               config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C))
-    options = {"max_samples": max_samples}
-    if publisher is not None:
-        options["publisher"] = publisher
-        options["publish_ms"] = publish_ms
-    if watchdog_ms is not None:  # M08 opt-in; off keeps the M06/M07 call unchanged.
-        from machine import WDT  # pyright: ignore[reportMissingImports]
-        options["watchdog"] = WDT(timeout=watchdog_ms)  # RP2040 maximum is about 8388 ms.
-        print("M08 watchdog=enabled timeout_ms={}".format(watchdog_ms))
-    run_loop(bmp, led, config, **options)
+    if publisher is None:
+        run_loop(bmp, led, config, max_samples=max_samples)
+    else:
+        run_loop(bmp, led, config, max_samples=max_samples,
+                 publisher=publisher, publish_ms=publish_ms)
