@@ -11,12 +11,12 @@ Update the counts as milestones are completed. Optional work does not count towa
 | Phase | Milestones | Completed | Exit gate |
 |---|---|---:|---|
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
-| 1. IoT application | M06-M09 | 1/4 | Stable 10-minute telemetry and alarm demonstration |
+| 1. IoT application | M06-M09 | 2/4 | Stable 10-minute telemetry and alarm demonstration |
 | 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **6/27** | All six gates passed |
+| **Core total** | **M01-M27** | **7/27** | All six gates passed |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -132,14 +132,25 @@ confirmation of LED ON/OFF. Five deployed-source SHA-256 hashes matched.
 
 ### M08 - Persist subscriber and device diagnostics
 
-- [ ] **Milestone complete**
-- [ ] Validate subscriber messages, reject malformed input, and save receipt timestamps and IDs.
-- [ ] Save device heap, queue, reconnect, and LED diagnostics separately from attacker features.
-- [ ] Add reconnect handling and watchdog/error-state behavior; verify recovery after a controlled disconnect.
+- [x] **Milestone complete** — physical Pico broker-outage acceptance passed 2026-12-20.
+- [x] Validate subscriber messages, reject malformed input, and save receipt timestamps and IDs.
+- [x] Save device heap, queue, reconnect, and LED diagnostics separately from attacker features.
+- [x] Add reconnect handling and watchdog/error-state behavior; verify recovery after a controlled disconnect.
 
 **Depends on:** M07.  
 **Done when:** Logs can reconcile sent and received messages and explain a connection interruption.  
-**Owner / evidence:** _Implementation, host tests, and a Mac simulation of a broker outage done; Pico hardware run pending._ See the [M08 checklist](M08-pi.md). Do not mark complete until the reconnect is shown on the real Pico.
+**Owner / evidence:** Codex, with user-connected Pico W, 2026-12-20:
+[physical validation record](M08-pi.md), private
+[summary](../data/m08_validation_20261220/summary.json) and
+[reconciliation](../data/m08_validation_20261220/reconciliation.txt).
+Session `ae701ea707f8bc52`: 30 attempted, 27 received, three device-reported
+failures during a 20-second broker outage; successful reconnect and no unexplained
+losses or duplicates. Live malformed-input rejection and final NTP boot/delivery
+also passed. Follow-up [watchdog/Wi-Fi checks](M08-recovery.md) verified physical
+watchdog reset and device-side association recovery with an 8000 ms watchdog;
+protection remains opt-in in the persistent configuration.
+M07 alarm-delivery sign-off remains pending;
+M08's exercised telemetry path does not complete that prerequisite or Gate 1.
 
 ### M09 - Complete a stable application run
 

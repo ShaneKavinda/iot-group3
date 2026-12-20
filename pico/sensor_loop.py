@@ -141,6 +141,8 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
             if result["valid"] and result["changed"]:
                 _publish_safely(publisher, "publish_alarm", result)
             if result["valid"] and periodic_due:
+                if watchdog is not None:
+                    watchdog.feed()  # Alarm and telemetry may each reconnect.
                 _publish_safely(publisher, "publish_telemetry", result)
             if periodic_due:
                 _print_diagnostics(publisher, clock.ticks_ms(), heap.mem_free(),
@@ -169,6 +171,14 @@ def main(max_samples=None, publisher=None):
         config.TEMP_MIN_C, config.TEMP_MAX_C,
         config.PRESSURE_MIN_PA, config.PRESSURE_MAX_PA,
         config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C)
+    watchdog_ms = getattr(config, "WATCHDOG_MS", None)
+    if watchdog_ms is not None:
+        if type(watchdog_ms) is not int or not 1 <= watchdog_ms <= 8388:
+            raise ValueError("WATCHDOG_MS must be an integer from 1 to 8388 ms")
+        if config.SAMPLING_MS >= watchdog_ms:
+            raise ValueError("SAMPLING_MS must be less than WATCHDOG_MS")
+        if publisher is not None and watchdog_ms <= 5000:
+            raise ValueError("WATCHDOG_MS must exceed the 5000 ms reconnect timeout")
     if publisher is not None:
         publish_ms = getattr(config, "PUBLISH_MS", None)
         if type(publish_ms) is not int or publish_ms <= 0:
@@ -196,7 +206,6 @@ def main(max_samples=None, publisher=None):
     if publisher is not None:
         options["publisher"] = publisher
         options["publish_ms"] = publish_ms
-    watchdog_ms = getattr(config, "WATCHDOG_MS", None)
     if watchdog_ms is not None:  # M08 opt-in; off keeps the M06/M07 call unchanged.
         from machine import WDT  # pyright: ignore[reportMissingImports]
         options["watchdog"] = WDT(timeout=watchdog_ms)  # RP2040 maximum is about 8388 ms.

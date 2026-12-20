@@ -1,7 +1,54 @@
 # M08 - Subscriber and device diagnostics
 
-Status: implemented and tested on the host. A broker outage was simulated on a Mac.
-**Not yet run on a real Pico W.** Don't tick the milestone until the hardware run below is done.
+Status: **M08 acceptance passed on a physical Pico W on 2026-12-20.**
+The host tests, live subscriber checks, and controlled broker outage are recorded below.
+
+## Physical Pico run (2026-12-20)
+
+- Branch/revision: `feature/M08`, `801d9b9`; Pico W on COM8, MicroPython 1.29.0.
+- Backed up existing board files, then deployed eight application/configuration
+  files with matching host/device SHA-256 hashes. Credentials were recovered
+  from the previously validated local M05 configuration and remain gitignored.
+- Real BMP280 sampling: every 1000 ms; telemetry: every 5000 ms, QoS 0,
+  authenticated MQTT over verified TLS. No synthetic sensor readings were used.
+- Session: `ae701ea707f8bc52`. After a minute of successful receipts, stopped
+  Mosquitto for 20 seconds, restarted it, and recorded another 65 seconds.
+- **30 attempted, 27 received, three failed on device (`seq` 13, 14, 15).**
+  Reconciliation found no silent losses, unexpected receipts, or duplicates;
+  `all_messages_accounted_for=True`.
+- Device logs show `connection=lost`, two failed reconnect attempts, then
+  `reconnect=ok reconnect_count=1`. Subscriber disconnect/reconnect events
+  match the outage. Subsequent telemetry arrived in the same device session.
+- Saved 30 serial-only diagnostic lines with heap bytes, zero queued events,
+  reconnect count, connection state and LED state. No sensor errors were logged.
+  Minimum sampled diagnostic free heap was 8192 bytes; this short run does not
+  establish the M09 long-run memory/stability gate.
+- A separate live malformed-input control produced a timestamped `valid:false`
+  receipt with an error and payload length, without persisting the payload.
+- The outage run used a host-set UTC RTC. Afterward, verified NTP on the Pico,
+  deployed `TIME_SOURCE = 'ntp'`, matched the final configuration hash, and
+  verified a fresh application start synchronized via NTP and delivered telemetry.
+- Host suite: 85 passed, four opt-in skips. Separately enabled the three live
+  TLS/MQTT broker integration tests: all passed.
+
+Private evidence (local and gitignored):
+[summary](../data/m08_validation_20261220/summary.json),
+[device serial log](../data/m08_validation_20261220/device.log),
+[receipt log](../data/m08_validation_20261220/receipts.jsonl),
+[reconciliation](../data/m08_validation_20261220/reconciliation.txt),
+[outage timeline](../data/m08_validation_20261220/timeline.json),
+[final NTP boot](../data/m08_validation_20261220/final-boot.log), and
+[malformed-input/final boot receipts](../data/m08_validation_20261220/final-control-receipts.jsonl).
+The same directory contains deployment hashes, the local validation scripts,
+and private configuration/board backups; do not commit the raw bundle.
+
+Firmware and provisioned configuration remain on the board. Test broker,
+subscriber and device capture processes were stopped; the LED was commanded off.
+Watchdog remains disabled in the persistent configuration (`WATCHDOG_MS = None`).
+Subsequent checks enabled an 8000 ms watchdog temporarily and verified physical
+watchdog reset and Wi-Fi association recovery; see the
+[recovery procedure and evidence](M08-recovery.md). M07's separate alarm-delivery
+acceptance remains pending, and these checks do not complete M09 or Gate 1.
 
 ## What M08 adds (simple version)
 
@@ -50,7 +97,7 @@ subscriber_event: subscriber_disconnect / subscriber_connect (about 7 s apart)
 
 So every missing message is explained by a logged connection event. This is the M08 "done when" condition, met **in simulation only**.
 
-## Hardware run (to do on the real Pico)
+## Reproduce the hardware run
 
 1. Add `RECONNECT_ENABLED = True` to the Pico `config.py`. Optionally add `WATCHDOG_MS = 8000`.
 2. Copy `main.py`, `telemetry.py` and `sensor_loop.py` to the board.
@@ -61,8 +108,9 @@ So every missing message is explained by a logged connection event. This is the 
 7. Run `python pc/reconcile_m08.py --device data/m08/device.log --receipts <receipt log>`.
 8. Check that every missing `seq` is explained by a `connection=lost` / `reconnect=` line or a subscriber disconnect.
 
-**Not verified yet:**
-
-- The real Wi-Fi rejoin path (`network.WLAN`).
-- The watchdog reset on the RP2040.
-- How long a TLS reconnect takes on the Pico. It must stay under the watchdog timeout.
+**Additional recovery checks:** the [watchdog and Wi-Fi procedure](M08-recovery.md)
+provides runnable physical checks, cleanup instructions, and the 2026-12-20
+results. Association recovery passed with the 8000 ms watchdog active, and
+deliberate starvation produced a confirmed RP2040 watchdog reset followed by
+fresh-session delivery. Router power loss, extended outages, and worst-case
+TLS/rejoin timing margins are not established by these short checks.

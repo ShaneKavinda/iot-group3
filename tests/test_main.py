@@ -16,6 +16,8 @@ def load_main(config, sensor_loop, wifi, check_broker):
         "sensor_loop": sensor_loop,
         "wifi": wifi,
         "check_broker": check_broker,
+        "machine": types.SimpleNamespace(reset_cause=lambda: 1, WDT_RESET=3),
+        "time": types.SimpleNamespace(ticks_ms=lambda: 0, ticks_diff=lambda a, b: a - b),
     }
     with patch.dict(sys.modules, modules):
         spec = importlib.util.spec_from_file_location(
@@ -83,6 +85,127 @@ class MainBootFlagTests(unittest.TestCase):
             client, "iot/group3/sensor", 0, "pico-test")
         sensor_loop.main.assert_called_once_with(publisher=publisher)
         client.disconnect.assert_called_once_with()
+
+
+class WifiReconnectTests(unittest.TestCase):
+    def setUp(self):
+        self.config = types.SimpleNamespace(WIFI_SSID="lab", WIFI_PASSWORD="private")
+        self.main = load_main(self.config, Mock(), Mock(), Mock())
+        self.wlan = Mock()
+        self.wlan.active.return_value = True
+        self.wlan.status.return_value = 0
+        self.network = types.SimpleNamespace(WLAN=Mock(return_value=self.wlan),
+                                             STAT_CONNECTING=1)
+        self.tls = types.SimpleNamespace(make_client=Mock())
+
+    def test_existing_join_is_not_restarted(self):
+        self.wlan.isconnected.return_value = False
+        self.wlan.status.return_value = 1
+        with patch.dict(sys.modules, {"network": self.network}):
+            with self.assertRaisesRegex(OSError, "Wi-Fi not connected"):
+                self.main._make_reconnect(self.tls)()
+        self.wlan.connect.assert_not_called()
+        self.wlan.active.assert_called_once_with()
+        self.tls.make_client.assert_not_called()
+
+    def test_idle_or_failed_join_is_started_without_waiting(self):
+        self.wlan.isconnected.return_value = False
+        for status in (0, -1, -2, -3):
+            with self.subTest(status=status):
+                self.wlan.status.return_value = status
+                self.wlan.connect.reset_mock()
+                with patch.dict(sys.modules, {"network": self.network}):
+                    with self.assertRaises(OSError):
+                        self.main._make_reconnect(self.tls)()
+                self.wlan.connect.assert_called_once_with("lab", "private")
+        self.tls.make_client.assert_not_called()
+
+    def test_rejoined_wifi_opens_fresh_tls_client_with_timeout(self):
+        self.wlan.isconnected.return_value = True
+        with patch.dict(sys.modules, {"network": self.network}):
+            client = self.main._make_reconnect(self.tls)()
+        self.assertIs(client, self.tls.make_client.return_value)
+        client.connect.assert_called_once_with(timeout=5)
+        self.wlan.connect.assert_not_called()
+
+    def test_failed_tls_reconnect_closes_socket(self):
+        self.wlan.isconnected.return_value = True
+        client = self.tls.make_client.return_value
+        client.connect.side_effect = OSError("timeout")
+        with patch.dict(sys.modules, {"network": self.network}):
+            with self.assertRaises(OSError):
+                self.main._make_reconnect(self.tls)()
+        client.sock.close.assert_called_once_with()
+
+    def test_inactive_radio_does_not_trust_stale_connected_status(self):
+        self.wlan.active.return_value = False
+        self.wlan.isconnected.return_value = True
+        with patch.dict(sys.modules, {"network": self.network}):
+            with self.assertRaises(OSError):
+                self.main._make_reconnect(self.tls)()
+        self.wlan.active.assert_any_call(True)
+        self.wlan.connect.assert_called_once_with("lab", "private")
+        self.tls.make_client.assert_not_called()
+
+    def test_clock_failure_blocks_tls_until_a_later_successful_sync(self):
+        self.wlan.isconnected.return_value = True
+        self.tls.sync_time = Mock(side_effect=[OSError("NTP timeout"), None])
+        reconnect = self.main._make_reconnect(self.tls, time_ready=False)
+        with patch.dict(sys.modules, {"network": self.network}):
+            with self.assertRaisesRegex(OSError, "NTP timeout"):
+                reconnect()
+            self.tls.make_client.assert_not_called()
+            reconnect()
+            reconnect()
+        self.assertEqual(self.tls.sync_time.call_count, 2)
+        self.assertEqual(self.tls.make_client.call_count, 2)
+
+    def test_stalled_pending_join_retries_only_after_deadline(self):
+        self.wlan.isconnected.return_value = False
+        self.wlan.status.return_value = 1
+        self.main.time.ticks_ms = Mock(side_effect=[0, 14999, 15000])
+        reconnect = self.main._make_reconnect(self.tls)
+        with patch.dict(sys.modules, {"network": self.network}):
+            for _ in range(2):
+                with self.assertRaises(OSError):
+                    reconnect()
+            self.wlan.connect.assert_not_called()
+            self.wlan.disconnect.assert_not_called()
+            with self.assertRaises(OSError):
+                reconnect()
+        self.wlan.disconnect.assert_called_once_with()
+        self.wlan.connect.assert_called_once_with("lab", "private")
+
+
+class MainFailureTests(unittest.TestCase):
+    def test_reconnect_recovers_initial_wifi_or_clock_failure_without_skipping_time(self):
+        for failed_stage in ("wifi", "clock"):
+            with self.subTest(stage=failed_stage):
+                config = types.SimpleNamespace(
+                    CHECK_BROKER_AT_BOOT=False, PUBLISH_ENABLED=True, PUBLISH_MS=5000,
+                    MQTT_TOPIC="iot/group3/sensor", MQTT_QOS=0,
+                    MQTT_CLIENT_ID="pico-test", RECONNECT_ENABLED=True)
+                wifi = types.SimpleNamespace(connect_to_lab_wifi=Mock())
+                tls = types.SimpleNamespace(sync_time=Mock(), make_client=Mock(), CONNECT_TIMEOUT_S=10)
+                failing = wifi.connect_to_lab_wifi if failed_stage == "wifi" else tls.sync_time
+                failing.side_effect = OSError("temporary startup outage")
+                telemetry = types.SimpleNamespace(TelemetryPublisher=Mock(return_value=types.SimpleNamespace(client=None)))
+                loop = types.SimpleNamespace(main=Mock())
+                with patch.dict(sys.modules, {"wifi": wifi, "mqtt_tls": tls, "telemetry": telemetry}):
+                    main = load_main(config, loop, wifi, Mock())
+                    main.main()
+                tls.make_client.assert_not_called()
+                self.assertIsNone(telemetry.TelemetryPublisher.call_args.args[0])
+                reconnect = telemetry.TelemetryPublisher.call_args.kwargs["reconnect"]
+                tls.sync_time.reset_mock(side_effect=True)
+                wlan = Mock()
+                wlan.active.return_value = wlan.isconnected.return_value = True
+                network = types.SimpleNamespace(WLAN=lambda: wlan, STAT_CONNECTING=1)
+                with patch.dict(sys.modules, {"network": network}):
+                    self.assertIs(reconnect(), tls.make_client.return_value)
+                tls.sync_time.assert_called_once_with()
+                tls.make_client.return_value.connect.assert_called_once_with(timeout=5)
+
 
     def test_m07_tls_startup_failure_falls_back_to_local_sensor_loop(self):
         sensor_loop = types.SimpleNamespace(main=Mock())
