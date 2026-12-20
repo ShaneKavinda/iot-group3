@@ -76,15 +76,44 @@ def load_config(path):
     return config
 
 
+def append_record(log_file, record):
+    """M08: write one JSON line and flush, so a crash loses at most this line."""
+    log_file.write(json.dumps(record, sort_keys=True) + "\n")
+    log_file.flush()
+
+
+def receipt_record(received_at, topic, payload, retained):
+    """Build the M08 receipt line for one message (valid or not)."""
+    try:
+        message = decode_message(payload)
+    except ValueError as error:
+        return {"received_at_utc": received_at, "topic": topic, "valid": False,
+                "error": str(error), "payload_bytes": len(payload)}
+    return {"received_at_utc": received_at, "topic": topic, "valid": True,
+            "device_id": message["device_id"], "session_id": message["session_id"],
+            "seq": message["seq"], "kind": message["kind"],
+            "event_id": message.get("event_id"), "retained": bool(retained),
+            "payload_bytes": len(payload)}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT / "pc/config.local.json")
+    parser.add_argument("--log", type=Path,
+                        help="M08 receipt log (JSON lines); default data/m08/receipts-<UTC>.jsonl")
     args = parser.parse_args(argv)
+    if args.log is None:
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        args.log = ROOT / "data" / "m08" / "receipts-{}.jsonl".format(stamp)
     try:
         config = load_config(args.config)
     except ValueError as error:
         print("M07 subscriber_config=failed error={}".format(error), file=sys.stderr)
         return 2
+
+    args.log.parent.mkdir(parents=True, exist_ok=True)
+    log_file = args.log.open("a", encoding="utf-8")
+    print("M08 receipt_log={}".format(args.log))
 
     import paho.mqtt.client as mqtt
 
@@ -101,7 +130,12 @@ def main(argv=None):
     client.tls_insecure_set(False)
     client.username_pw_set(config["username"], config["password"])
 
+    def now():
+        return datetime.now(timezone.utc).isoformat()
+
     def on_connect(client, userdata, flags, reason_code, properties):
+        append_record(log_file, {"received_at_utc": now(), "event": "subscriber_connect",
+                                 "result": str(reason_code)})
         if reason_code.is_failure:
             print("M07 subscriber_connection=failed reason={}".format(reason_code))
             return
@@ -119,8 +153,15 @@ def main(argv=None):
         print("M07 subscriber_ready topic={} qos={}".format(
             config["topic"], config.get("qos", 0)))
 
+    def on_disconnect(client, userdata, flags, reason_code, properties):
+        append_record(log_file, {"received_at_utc": now(), "event": "subscriber_disconnect",
+                                 "result": str(reason_code)})
+        print("M08 subscriber_disconnected reason={}; paho will reconnect".format(reason_code))
+
     def on_message(client, userdata, mqtt_message):
-        received_at = datetime.now(timezone.utc).isoformat()
+        received_at = now()
+        append_record(log_file, receipt_record(
+            received_at, mqtt_message.topic, mqtt_message.payload, mqtt_message.retain))
         try:
             message = decode_message(mqtt_message.payload)
         except ValueError as error:
@@ -138,6 +179,7 @@ def main(argv=None):
     client.on_connect = on_connect
     client.on_subscribe = on_subscribe
     client.on_message = on_message
+    client.on_disconnect = on_disconnect
     try:
         client.connect(config["host"], config["port"], keepalive=30)
         print("M07 subscriber_tls=verified host={} port={}".format(
@@ -153,6 +195,7 @@ def main(argv=None):
             client.disconnect()
         except (OSError, ValueError):
             pass
+        log_file.close()
     return 0
 
 
