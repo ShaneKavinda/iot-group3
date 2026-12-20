@@ -40,6 +40,65 @@ The device logs session/sequence/kind/event ID, topic, QoS and encoded payload l
 
 The PC receiver uses CA validation and hostname checking; it prints decoded message details for the trusted local subscriber. These fields are still encrypted on the Pico-to-broker network flow. Do not feed subscriber output to the metadata-only attacker.
 
+## Choose thresholds for the room
+
+Run the configurable demo from the PC, with the provisioned board connected and
+the broker/subscriber running as above:
+
+```powershell
+.\.venv\Scripts\python.exe pc/run_alarm_demo.py --ambient-offset-c 1.0 --hysteresis-c 0.5
+```
+
+Leave the BMP280 untouched during the five fresh calibration readings. If the
+average is 21 C, this chooses **22 C ON / 21.5 C OFF**. Wait for normal sensor
+samples, gently warm the sensor until LED ON, then release it to cool. Thresholds
+are chosen once and stay fixed throughout the run; they do not track the warming
+sensor. Let it return to room temperature before recalibrating.
+
+For explicit thresholds instead:
+
+```powershell
+.\.venv\Scripts\python.exe pc/run_alarm_demo.py --on-c 23.5 --off-c 23.0
+```
+
+Both modes default to COM8 and 180 samples (about three minutes with 1000 ms
+sampling, plus setup/calibration). Use `--port COM8` or `--samples 300` as needed.
+Add `--local-only` for a sensor/LED demonstration with MQTT and the optional
+broker-at-boot check disabled for that run. Without it, the normal configured
+M07 publication behavior applies; this command does not verify subscriber receipt.
+The PC streams the helper directly to the board using the installed `mpremote`.
+
+These are **temporary RAM-only settings**. The runner restores the original
+thresholds and LED OFF on completion and attempts a serial cleanup on Ctrl+C.
+Saved `config.py` is unchanged. If cleanup cannot be confirmed, the command
+reports failure; reconnect/reset the board to reload saved settings. Close Thonny
+and other serial monitors before running the command.
+
+OFF must be below ON, and both must fit the board's configured temperature range.
+Ambient mode requires `ambient-offset-c > hysteresis-c > 0`, which puts the
+clearing threshold above the measured room baseline so natural cooling can clear
+the alarm. Invalid readings abort calibration instead of choosing thresholds.
+
+For persistent startup defaults, edit the existing `ALARM_THRESHOLD_C` and
+`ALARM_CLEAR_C` values in ignored `pico/config.py`, then deploy that private file:
+
+```powershell
+.\.venv\Scripts\mpremote.exe connect COM8 fs cp pico/config.py :config.py
+```
+
+Keep the provisioned file private. The demo command does not change those defaults.
+
+Configuration-runner verification (2026-12-20): **88 host tests, 84 passed and four
+opt-in skips**, including input validation, calibration failure, restoration after
+exceptions, and interrupted-run cleanup. On the physical COM8 Pico, three-sample
+`--local-only` checks applied manual 23.5/23.0 C settings and ambient-derived
+22.554/22.054 C settings from an approximately 21.554 C baseline. Both restored
+the saved 30/28 C defaults. Private logs and the
+[hardware summary](../data/alarm_demo_20261220/summary.json) are in
+`data/alarm_demo_20261220/`.
+These short configuration checks did not repeat the physical alarm cycle or MQTT
+delivery acceptance recorded below.
+
 ## Host tests and limits
 
 Run `python -B -m unittest discover -s tests -v`. Host tests cover schema/ID generation, scheduling, event-before-periodic ordering, invalid readings, receiver parsing, and fail-soft startup. They do not prove Pico TLS behavior, broker delivery, heap margin, or physical LED state. The M09 ten-minute stability gate and M08 disconnect/reconnect acceptance remain separate.
