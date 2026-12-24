@@ -1,5 +1,6 @@
 """Desktop controls for a provisioned Pico W, Mosquitto and TLS subscriber."""
 import os
+import json
 from pathlib import Path
 import queue
 import re
@@ -12,6 +13,7 @@ from tkinter.scrolledtext import ScrolledText
 from serial.tools import list_ports
 
 from experiment_control import ExperimentController, ExperimentSettings, ROOT
+from capture_tools import CaptureConfig, CaptureError, list_interfaces
 
 
 class ExperimentApp:
@@ -96,6 +98,12 @@ class ExperimentApp:
         self.entry(setup, 9, 'Replay schedule (optional)', self.schedule_file, browse=True)
         ttk.Label(setup, text='Scheduled mode: duration is analysis time; adds 15 s warm-up and 5 s tail.',
                   foreground='#555555').grid(row=10, column=0, columnspan=3, sticky='w')
+        self.capture_enabled = tk.BooleanVar(value=False)
+        capture_checkbox = ttk.Checkbutton(setup, text='Capture Pico/broker packets (M11) — configure Capture setup tab',
+                                           variable=self.capture_enabled,
+                                           command=lambda: notebook.select(capture_tab) if self.capture_enabled.get() else None)
+        capture_checkbox.grid(row=11, column=0, columnspan=3, sticky='w', pady=(6, 0))
+        self.inputs.append(capture_checkbox)
         actions = ttk.Frame(frame, padding=(0, 10))
         actions.pack(fill='x')
         self.start_button = ttk.Button(actions, text='Start experiment', command=self.start)
@@ -115,10 +123,42 @@ class ExperimentApp:
         notebook = ttk.Notebook(frame)
         notebook.pack(fill='both', expand=True)
         self.panes = {}
-        for name in ('Activity', 'Device', 'Subscriber', 'Broker', 'Setup'):
+        for name in ('Activity', 'Device', 'Subscriber', 'Broker', 'Setup', 'Capture'):
             pane = ScrolledText(notebook, height=8, font=('Consolas', 9), state='disabled', wrap='word')
             notebook.add(pane, text=name)
             self.panes[name] = pane
+        capture_tab = ttk.Frame(notebook, padding=12)
+        notebook.add(capture_tab, text='Capture setup')
+        capture_tab.columnconfigure(1, weight=1)
+        self.capture_interface = tk.StringVar()
+        self.capture_pico_ip = tk.StringVar()
+        self.capture_broker_ip = tk.StringVar()
+        self.capture_port = tk.StringVar(value='8883')
+        self.wireshark_dir = tk.StringVar()
+        try:
+            document = json.loads((ROOT / 'pc/config.local.json').read_text(encoding='utf-8-sig'))
+            defaults = document.get('capture', {})
+            if not isinstance(defaults, dict):
+                raise ValueError('Capture configuration must be an object')
+            self.capture_interface.set(str(defaults.get('interface') or ''))
+            self.capture_pico_ip.set(defaults.get('pico_ip') or '')
+            self.capture_broker_ip.set(defaults.get('broker_ip') or document.get('mqtt', {}).get('host', ''))
+            self.capture_port.set(str(document.get('mqtt', {}).get('port', 8883)))
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+        ttk.Label(capture_tab, text='Network interface').grid(row=0, column=0, sticky='w', padx=(0, 12))
+        self.capture_interfaces = ttk.Combobox(capture_tab, textvariable=self.capture_interface)
+        self.capture_interfaces.grid(row=0, column=1, sticky='ew')
+        refresh_capture = ttk.Button(capture_tab, text='Find interfaces', command=self.refresh_interfaces)
+        refresh_capture.grid(row=0, column=2, padx=(8, 0))
+        self.inputs.extend([self.capture_interfaces, refresh_capture])
+        self.entry(capture_tab, 1, 'Pico IPv4 address', self.capture_pico_ip)
+        self.entry(capture_tab, 2, 'Broker IPv4 address', self.capture_broker_ip)
+        self.entry(capture_tab, 3, 'Broker TLS port', self.capture_port)
+        self.entry(capture_tab, 4, 'Wireshark folder (optional)', self.wireshark_dir)
+        ttk.Label(capture_tab, text='Select the interface carrying Pico traffic. Capture starts automatically before boot.\n'
+                  'Raw packets and quality reports stay in pcaps/; only approved columns enter metadata_only/.',
+                  wraplength=800).grid(row=5, column=0, columnspan=3, sticky='w', pady=10)
         observation = ttk.LabelFrame(frame, text='Physical LED observation — after the run', padding=8)
         observation.pack(fill='x', pady=(10, 0))
         self.observer = tk.StringVar()
@@ -152,7 +192,24 @@ class ExperimentApp:
         if self.port.get() not in ports and len(ports) == 1:
             self.port.set(ports[0])
 
+    def refresh_interfaces(self):
+        directory = self.wireshark_dir.get().strip()
+
+        def find():
+            try:
+                self.events.put(('interfaces', list_interfaces(directory)))
+            except Exception as error:
+                self.events.put(('capture', str(error)))
+        threading.Thread(target=find, name='capture-interfaces', daemon=True).start()
+
     def settings(self):
+        capture_config = None
+        if self.capture_enabled.get():
+            interface = self.capture_interface.get().strip()
+            if interface.split('.', 1)[0].isdigit() and '. ' in interface:
+                interface = interface.split('. ', 1)[1].split(' (', 1)[0]
+            capture_config = CaptureConfig(interface, self.capture_pico_ip.get().strip(),
+                self.capture_broker_ip.get().strip(), int(self.capture_port.get()), self.wireshark_dir.get().strip())
         settings = ExperimentSettings(port=self.port.get().strip(),
                                       broker_executable=self.broker_exe.get().strip(),
                                       broker_config=Path(self.broker_config.get()).resolve(),
@@ -167,7 +224,8 @@ class ExperimentApp:
                                       episodes=int(self.episodes.get()) if self.workload_mode.get() == 'scheduled'
                                       and not self.schedule_file.get() else 15,
                                       schedule_file=Path(self.schedule_file.get()).resolve()
-                                      if self.workload_mode.get() == 'scheduled' and self.schedule_file.get() else None)
+                                      if self.workload_mode.get() == 'scheduled' and self.schedule_file.get() else None,
+                                      capture_config=capture_config)
         settings.validate()
         return settings
 
@@ -176,7 +234,7 @@ class ExperimentApp:
             return
         try:
             settings = self.settings()
-        except (ValueError, OSError) as error:
+        except (ValueError, OSError, CaptureError) as error:
             messagebox.showerror('Check experiment setup', str(error), parent=self.root)
             return
         self.controller = ExperimentController(settings, lambda kind, message: self.events.put((kind, message)))
@@ -254,6 +312,12 @@ class ExperimentApp:
             if kind == 'done':
                 self.set_running(False)
                 done = True
+            elif kind == 'interfaces':
+                self.capture_interfaces.configure(values=message)
+                if not self.capture_interface.get():
+                    preferred = next((value for value in message if '(Wi-Fi)' in value), None)
+                    if preferred:
+                        self.capture_interface.set(preferred)
             elif kind == 'output':
                 self.folder_text.set(message)
                 self.folder_button.configure(state='normal')
@@ -263,7 +327,8 @@ class ExperimentApp:
         if self.controller is not None and self.controller.output is not None:
             files = {'device.log': 'Device', 'subscriber.log': 'Subscriber',
                      'broker.log': 'Broker', 'broker-startup.log': 'Broker', 'broker-check.log': 'Setup',
-                     'deployment.log': 'Setup'}
+                     'deployment.log': 'Setup', 'pcaps/dumpcap.log': 'Capture',
+                     'pcaps/worker.log': 'Capture'}
             for name, pane in files.items():
                 path = self.controller.output / name
                 try:

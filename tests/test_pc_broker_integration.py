@@ -42,11 +42,13 @@ class BrokerIntegrationTests(unittest.TestCase):
                            capture_output=True, timeout=15)
         openssl("req", "-x509", "-newkey", "rsa:2048", "-noenc", "-days", "1",
                 "-keyout", "ca.key", "-out", "ca.crt", "-subj", "/CN=M03-test-CA",
-                "-addext", "basicConstraints=critical,CA:TRUE")
+                "-addext", "basicConstraints=critical,CA:TRUE",
+                "-addext", "keyUsage=critical,keyCertSign,cRLSign")
         openssl("req", "-new", "-newkey", "rsa:2048", "-noenc", "-keyout", "server.key",
                 "-out", "server.csr", "-subj", "/CN=localhost")
         (cls.directory / "san.txt").write_text(
             "subjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\n"
+            "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\n"
         )
         openssl("x509", "-req", "-in", "server.csr", "-CA", "ca.crt", "-CAkey", "ca.key",
                 "-CAcreateserial", "-days", "1", "-out", "server.crt", "-extfile", "san.txt")
@@ -187,3 +189,58 @@ class BrokerIntegrationTests(unittest.TestCase):
         self.assertIn('fixture-only-password', client.read_text())
         self.assertNotIn('fixture-only-password', (controller.output / 'broker-check.log').read_text())
         self.assertFalse((controller.output / 'device.log').exists())
+
+    @unittest.skipUnless(os.environ.get('IOT_CAPTURE_TESTS') == '1', 'opt-in live packet capture')
+    def test_m11_live_tls_capture_excludes_pc_local_client(self):
+        import ssl
+        import threading
+        import paho.mqtt.client as mqtt
+        with patch.object(sys, 'path', [str(ROOT / 'pc'), *sys.path]):
+            capture_module = importlib.import_module('capture_session')
+            metadata = importlib.import_module('extract_metadata')
+        interface = os.environ.get('IOT_CAPTURE_INTERFACE',
+                                   r'\Device\NPF_Loopback' if os.name == 'nt' else 'lo')
+        (ROOT / 'data').mkdir(exist_ok=True)
+        temp = tempfile.TemporaryDirectory(prefix='m11-live-test-', dir=ROOT / 'data')
+        self.addCleanup(temp.cleanup)
+        output = Path(temp.name)
+        config = capture_module.CaptureConfig(interface, '127.0.0.2', '127.0.0.1', self.port)
+        capture = capture_module.CaptureSession(output, config, 45)
+        self.addCleanup(capture.stop)
+        clients = []
+        try:
+            capture.start()
+            for source in ('127.0.0.2', '127.0.0.1'):
+                connected = threading.Event()
+                client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+                context = ssl.create_default_context(cafile=str(self.directory / 'ca.crt'))
+                context.minimum_version = ssl.TLSVersion.TLSv1_3
+                client.tls_set_context(context)
+                client.username_pw_set('fixture-user', 'fixture-only-password')
+                client.on_connect = lambda *args, event=connected: event.set()
+                clients.append(client)
+                client.connect('localhost', self.port, bind_address=source)
+                client.loop_start()
+                self.assertTrue(connected.wait(5))
+                self.assertTrue(client.is_connected())
+                message = client.publish('iot/group3/capture-test', b'not-a-feature-marker', qos=1)
+                message.wait_for_publish(timeout=5)
+                self.assertTrue(message.is_published())
+            time.sleep(0.3)
+            capture.lifecycle['recording_complete'] = True
+        finally:
+            for client in clients:
+                client.disconnect()
+                client.loop_stop()
+            capture.stop()
+        report = capture.export()
+        self.assertTrue(report['ok'], report['errors'])
+        self.assertEqual(report['excluded_frames'], 0)
+        self.assertEqual(report['flow_count'], 1)
+        self.assertEqual(report['packets_dropped'], 0)
+        self.assertEqual(report['tls']['decoded_mqtt_packets'], 0)
+        rows = metadata.read_metadata(output / 'metadata_only/packets.csv')
+        self.assertTrue(rows)
+        text = (output / 'metadata_only/packets.csv').read_text()
+        for forbidden in ('127.0.0.', 'fixture-user', 'fixture-only-password', 'not-a-feature-marker', 'event_id'):
+            self.assertNotIn(forbidden, text)

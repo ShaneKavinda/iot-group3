@@ -66,7 +66,15 @@ duration, or browse to a stored schedule for replay. This adds warm-up/tail time
 and saves private event and clock-alignment evidence. The GUI uses the M10 audit
 for scheduled runs and disables the physical LED observation form; see the
 [M10 procedure](M10-pi.md). A passing software audit is distinct from M10's
-physical replay acceptance. Packet capture remains M11 work.
+physical replay acceptance. Scheduled-workload acceptance is independent of the
+M11 packet-capture audit.
+
+M11 capture is now available through **Capture Pico/broker packets** and the
+**Capture setup** tab. Select the Wireshark interface and explicit Pico/broker
+IPv4 addresses; the broker endpoint must match the PC configuration. The GUI
+checks readiness before boot, keeps capture through drain/cleanup, and reports
+M11 acceptance separately from the M09/M10 application audit. See the
+[capture/export guide](M11-pi.md) for private files, whitelist and quality checks.
 
 ## Automatic files
 

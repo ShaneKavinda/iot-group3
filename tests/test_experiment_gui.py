@@ -100,6 +100,28 @@ class ExperimentGuiTests(unittest.TestCase):
         self.app.set_running(False)
         self.assertEqual(str(self.app.observation_button.cget('state')), 'disabled')
 
+    def test_capture_controls_use_selected_interface_and_ipv4_endpoints(self):
+        client = self.output / 'client.json'
+        client.write_text('{"mqtt":{"host":"192.0.2.2","port":8883}}')
+        self.app.client_config.set(str(client))
+        self.app.manage_broker.set(False)
+        self.app.capture_enabled.set(True)
+        self.app.capture_interface.set(r'5. \Device\NPF_TEST (Wi-Fi)')
+        self.app.capture_pico_ip.set('192.0.2.1')
+        self.app.capture_broker_ip.set('192.0.2.2')
+        with patch.object(self.module.CaptureConfig, 'validate'):
+            settings = self.app.settings()
+        self.assertEqual(settings.capture_config.interface, r'\Device\NPF_TEST')
+        self.assertEqual(settings.capture_config.pico_ip, '192.0.2.1')
+        self.assertEqual(settings.capture_config.broker_port, 8883)
+
+    def test_capture_setup_error_is_shown_before_starting_a_worker(self):
+        self.app.settings = Mock(side_effect=self.module.CaptureError('No capture interface'))
+        with patch.object(self.module.messagebox, 'showerror') as error:
+            self.app.start()
+        error.assert_called_once()
+        self.assertIsNone(self.app.worker)
+
 
 if __name__ == '__main__':
     unittest.main()

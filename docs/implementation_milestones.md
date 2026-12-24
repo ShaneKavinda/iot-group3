@@ -12,11 +12,11 @@ Update the counts as milestones are completed. Optional work does not count towa
 |---|---|---:|---|
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
-| 2. Capture and baseline attack | M10-M14 | 1/5 | Measurable held-out baseline event inference |
+| 2. Capture and baseline attack | M10-M14 | 2/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **10/27** | Gates 0 and 1 passed; Gates 2–5 pending |
+| **Core total** | **M01-M27** | **11/27** | Gates 0 and 1 passed; Gates 2–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -251,14 +251,24 @@ memory headroom remains limited. M11 packet capture and Gate 2 remain pending.
 
 ### M11 - Extract only allowed packet metadata
 
-- [ ] **Milestone complete**
-- [ ] Capture only the Pico/broker flow and exclude PC-local subscriber and unrelated traffic.
-- [ ] Export timestamps, flow IDs, direction, lengths, and allowed TCP metadata with explicit headers/units.
-- [ ] Enforce a feature whitelist and separate `pcaps/`, `events_private/`, and `metadata_only/` data.
+- [x] **Milestone complete**
+- [x] Capture only the Pico/broker flow and exclude PC-local subscriber and unrelated traffic.
+- [x] Export timestamps, flow IDs, direction, lengths, and allowed TCP metadata with explicit headers/units.
+- [x] Enforce a feature whitelist and separate `pcaps/`, `events_private/`, and `metadata_only/` data.
 
 **Depends on:** M05, M09.  
 **Done when:** The extractor provides no plaintext, MQTT fields, TLS secrets, subscriber data, or ground-truth fields as attacker features.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex (implementation/tests), 2026-12-24:
+[M11 capture/export procedure](M11-pi.md), GUI capture controls, graceful capture
+worker and strict metadata CSV boundary. Mixed-flow TShark fixtures and an
+isolated live TLS/MQTT capture verify PC-local exclusion and quality gating.
+Physical live-demo run `20261224T161620_702534Z`, device session
+`b6b534492fcc04cf`, passes the rerun capture/export audit: 557/557 selected
+packets, one TLS 1.3 flow, zero drops/off-flow packets/truncation/missing segments,
+and 557 rows with exactly the approved metadata columns. Capture and CSV hashes
+match; normal readiness/closure and application restoration are recorded.
+See the [physical acceptance record](M11-pi.md#accepted-physical-capture) and
+[reviewed summary](../results/m11_summary.json). M12–M14 and Gate 2 remain pending.
 
 ### M12 - Build labeled windows and independent splits
 

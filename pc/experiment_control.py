@@ -16,6 +16,8 @@ from reconcile_m08 import parse_device_log
 from generate_schedule import generate, load, save
 from m10_evidence import write_report
 import run_m09
+from capture_session import CaptureSession
+from capture_tools import CaptureConfig
 
 ROOT = Path(__file__).resolve().parents[1]
 HIDDEN = subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
@@ -36,6 +38,7 @@ class ExperimentSettings:
     seed: int = 31
     episodes: int = 15
     schedule_file: Path | None = None
+    capture_config: CaptureConfig | None = None
 
     def validate(self):
         if self.workload_mode not in ('real-demo', 'scheduled'):
@@ -50,6 +53,9 @@ class ExperimentSettings:
             raise ValueError('Select the provisioned PC client JSON configuration.')
         if self.workload_mode == 'scheduled':
             self.schedule_document()
+        if self.capture_config is not None:
+            self.capture_config.validate()
+            self.capture_config.validate_client(self.client_config)
         if self.manage_broker:
             if not Path(self.broker_config).is_file():
                 raise ValueError('Select the provisioned Mosquitto configuration.')
@@ -94,6 +100,7 @@ class ExperimentController:
         self.finished = False
         self.schedule = None
         self.schedule_document = None
+        self.packet_capture = None
 
     def status(self, stage, message):
         if self.output is not None:
@@ -190,6 +197,7 @@ class ExperimentController:
                   'managed_broker': self.settings.manage_broker,
                   'deploy_sources': self.settings.deploy_sources}
         result['event_origin'] = 'simulated' if self.settings.workload_mode == 'scheduled' else 'real-demo'
+        result['capture_enabled'] = self.settings.capture_config is not None
         session_file = self.output / 'session.json'
         session_file.write_text(json.dumps(result, indent=2), encoding='utf-8')
         try:
@@ -207,6 +215,10 @@ class ExperimentController:
             if self.schedule is not None:
                 args.schedule = self.schedule
                 args.duration_s = self.schedule_document['total_ms'] // 1000 + 2
+            if self.settings.capture_config is not None:
+                self.status('capture', 'Packet capture will start after provisioning, before the Pico boot.')
+                self.packet_capture = CaptureSession(self.output, self.settings.capture_config, args.duration_s + 240)
+                args.packet_capture = self.packet_capture
             run_m09.record(args, self.stop_event)
             self.check_cancelled()
             if self.broker is not None and self.broker.poll() is not None:
@@ -219,6 +231,11 @@ class ExperimentController:
         finally:
             # Keep the broker alive through the runner's configuration restoration.
             self.notify('cleanup', 'Finishing cleanup and closing the managed broker.')
+            if self.packet_capture is not None:
+                try:
+                    self.packet_capture.stop()
+                except Exception as error:
+                    result.update(status='failed', capture_cleanup_error=str(error))
             try:
                 if self.broker is not None:
                     if self.broker.poll() is None:
@@ -237,6 +254,14 @@ class ExperimentController:
                 session_file.write_text(json.dumps(result, indent=2), encoding='utf-8')
                 self.finished = True
         audit = self.audit()
+        if self.packet_capture is not None:
+            try:
+                capture_report = self.packet_capture.export()
+            except Exception as error:
+                capture_report = {'ok': False, 'errors': [str(error)]}
+            result['m11_ok'] = capture_report['ok']
+            result['m11_errors'] = capture_report['errors']
+            session_file.write_text(json.dumps(result, indent=2), encoding='utf-8')
         message = {'captured': 'Capture finished and settings restored.',
                    'stopped': 'Stopped. Partial logs retained.',
                    'failed': 'Experiment failed.'}[result['status']]
@@ -244,6 +269,8 @@ class ExperimentController:
             message += ' ' + result.get('cleanup_error', result.get('error', ''))
         label = 'M10' if self.settings.workload_mode == 'scheduled' else 'M09'
         message += ' ' + label + ' audit: ' + ('passed.' if audit['ok'] else 'pending; see summary.json.')
+        if self.packet_capture is not None:
+            message += ' M11: ' + ('passed.' if result['m11_ok'] else 'incomplete; see pcaps/quality-report.json.')
         self.status(result['status'], message)
         return result
 

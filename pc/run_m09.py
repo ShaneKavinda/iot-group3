@@ -40,12 +40,14 @@ def remote(port, *args):
     return result.stdout.strip()
 
 
-def capture(port, output, duration_s, stop_event=None, protocol=None):
+def capture(port, output, duration_s, stop_event=None, protocol=None, packet_capture=None):
     """Capture a fresh hardware boot; stop after a whole sample span."""
     stream = serial.Serial(port, 115200, timeout=0.1, write_timeout=2)
     first, pending, last_minute = None, '', -1
     try:
         check_cancelled(stop_event)
+        if packet_capture is not None:
+            packet_capture.check_running()
         stream.write(b'\r\x03\x03')
         time.sleep(0.1)
         stream.write(b'\x01')
@@ -56,6 +58,8 @@ def capture(port, output, duration_s, stop_event=None, protocol=None):
         with (output / 'device.log').open('a', encoding='utf-8', newline='') as log:
             while time.monotonic() < deadline:
                 check_cancelled(stop_event)
+                if packet_capture is not None:
+                    packet_capture.check_running()
                 if protocol is not None and stream is not None:
                     protocol.service(stream)
                 try:
@@ -78,6 +82,9 @@ def capture(port, output, duration_s, stop_event=None, protocol=None):
                 pending += text
                 while '\n' in pending:
                     line, pending = pending.split('\n', 1)
+                    if (packet_capture is not None and line.startswith('Pico IP:')
+                            and line.split(':', 1)[1].strip() != packet_capture.config.pico_ip):
+                        raise RuntimeError('Pico reported a different IP address than the capture filter')
                     if protocol is not None:
                         protocol.line(line)
                     if any(marker in line for marker in ('Traceback', 'publish_callback=failed',
@@ -209,6 +216,7 @@ def record(args, stop_event=None):
     """Capture with a ready subscriber and restore configuration on every exit."""
     output = args.output
     subscriber = None
+    packet_capture = getattr(args, 'packet_capture', None)
     try:
         if stop_event is None:
             provision(args)
@@ -230,8 +238,12 @@ def record(args, stop_event=None):
                 time.sleep(0.1)
             else:
                 raise TimeoutError('Subscriber not ready; start the provisioned broker first')
+            if packet_capture is not None:
+                packet_capture.start(lambda: check_cancelled(stop_event))
             protocol = getattr(args, 'm10_protocol', None)
-            if protocol is not None:
+            if packet_capture is not None:
+                capture(args.port, output, args.duration_s, stop_event, protocol, packet_capture)
+            elif protocol is not None:
                 capture(args.port, output, args.duration_s, stop_event, protocol)
             elif stop_event is None:
                 capture(args.port, output, args.duration_s)
@@ -239,11 +251,19 @@ def record(args, stop_event=None):
                 capture(args.port, output, args.duration_s, stop_event)
             if subscriber.poll() is not None:
                 raise RuntimeError('Subscriber exited during capture; inspect subscriber.log')
-            if stop_event is None:
+            if packet_capture is not None:
+                drain_deadline = time.monotonic() + 15
+                while time.monotonic() < drain_deadline:
+                    check_cancelled(stop_event)
+                    packet_capture.check_running()
+                    time.sleep(0.1)
+            elif stop_event is None:
                 time.sleep(15)  # Keep the receiver alive after the controlled interrupt.
             else:
                 stop_event.wait(15)
                 check_cancelled(stop_event)
+            if packet_capture is not None:
+                packet_capture.lifecycle['recording_complete'] = True
     finally:
         try:
             backup = output / 'config.before.private.py'
@@ -263,9 +283,13 @@ def record(args, stop_event=None):
                     remote(args.port, 'exec', 'import os; os.remove(' + repr(board_schedule) + ')')
         finally:
             try:
-                protocol = getattr(args, 'm10_protocol', None)
-                if protocol is not None:
-                    protocol.close()
+                try:
+                    protocol = getattr(args, 'm10_protocol', None)
+                    if protocol is not None:
+                        protocol.close()
+                finally:
+                    if packet_capture is not None:
+                        packet_capture.stop()
             finally:
                 if subscriber is not None and subscriber.poll() is None:
                     subscriber.terminate()

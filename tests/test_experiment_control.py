@@ -132,6 +132,25 @@ class ExperimentControlTests(unittest.TestCase):
         self.assertFalse((self.controller.output / 'led-observation.json').exists())
         self.assertFalse(json.loads((self.controller.output / 'summary.json').read_text())['ok'])
 
+    def test_capture_configuration_is_passed_to_runner_and_audited_separately(self):
+        config = control.CaptureConfig('test', '192.0.2.1', '192.0.2.2')
+        self.controller.settings = replace(self.settings, capture_config=config)
+        capture = Mock()
+        capture.export.return_value = {'ok': True, 'errors': []}
+        with patch.object(control.CaptureConfig, 'validate'), \
+                patch.object(control.CaptureConfig, 'validate_client'), \
+                patch.object(self.controller, 'prepare'), \
+                patch.object(control, 'CaptureSession', return_value=capture) as factory, \
+                patch.object(control.run_m09, 'record') as record:
+            result = self.controller.run()
+        self.assertIs(record.call_args.args[0].packet_capture, capture)
+        self.assertEqual(factory.call_args.args[2], self.settings.duration_s + 240)
+        capture.stop.assert_called_once()
+        capture.export.assert_called_once()
+        self.assertTrue(result['m11_ok'])
+        # A capture report cannot manufacture passing application evidence.
+        self.assertFalse(json.loads((self.controller.output / 'summary.json').read_text())['ok'])
+
     def test_real_child_output_is_logged_and_nonzero_exit_is_reported(self):
         self.controller.output = self.root
         command = [sys.executable, '-u', '-c', 'print("child output")']

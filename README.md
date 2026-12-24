@@ -168,6 +168,11 @@ duration, or select a saved replay schedule. The [M10 guide](docs/M10-pi.md)
 documents private ground truth, USB clock alignment and pending physical
 acceptance. **real-demo** retains the ordinary physical sensor alarm behavior.
 
+For M11, enable **Capture Pico/broker packets**, configure the interface and
+IPv4 endpoints in **Capture setup**, then start the run. The GUI captures before
+Pico boot and saves raw PCAP/quality evidence in `pcaps/` and approved packet CSV
+in `metadata_only/` after a passing audit. See the [M11 guide](docs/M11-pi.md).
+
 The [experiment GUI](docs/experiment_gui.md) starts the broker, checks the PC
 TLS client, uploads the Pico application, and records the experiment. Choose the
 serial port, duration in seconds, and alarm thresholds in degrees C, then select
