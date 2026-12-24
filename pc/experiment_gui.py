@@ -1,0 +1,277 @@
+"""Desktop controls for a provisioned Pico W, Mosquitto and TLS subscriber."""
+import os
+from pathlib import Path
+import queue
+import re
+import shutil
+import threading
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+from tkinter.scrolledtext import ScrolledText
+
+from serial.tools import list_ports
+
+from experiment_control import ExperimentController, ExperimentSettings, ROOT
+
+
+class ExperimentApp:
+    def __init__(self, root):
+        self.root = root
+        self.events = queue.Queue()
+        self.controller = None
+        self.worker = None
+        self.closing = False
+        self.offsets = {}
+        self.inputs = []
+        self.first_elapsed = None
+        self.build()
+        self.root.protocol('WM_DELETE_WINDOW', self.close)
+        self.root.after(200, self.poll)
+
+    def build(self):
+        self.root.title('IoT Group 3 | Experiment console')
+        self.root.geometry('1050x850')
+        self.root.minsize(850, 740)
+        frame = ttk.Frame(self.root, padding=16)
+        frame.pack(fill='both', expand=True)
+        ttk.Label(frame, text='Experiment console', font=('Segoe UI', 20, 'bold')).pack(anchor='w')
+        ttk.Label(frame, text='Pico W / BMP280  •  B0 telemetry  •  Verified TLS',
+                  padding=(0, 3, 0, 12)).pack(anchor='w')
+        setup = ttk.LabelFrame(frame, text='Experiment setup', padding=10)
+        setup.pack(fill='x')
+        setup.columnconfigure(1, weight=1)
+        defaults = ExperimentSettings()
+        self.port = tk.StringVar(value=defaults.port)
+        self.broker_exe = tk.StringVar(value=shutil.which('mosquitto') or defaults.broker_executable)
+        self.broker_config = tk.StringVar(value=str(defaults.broker_config))
+        self.client_config = tk.StringVar(value=str(defaults.client_config))
+        self.duration = tk.StringVar(value=str(defaults.duration_s))
+        self.on_c = tk.StringVar(value=str(defaults.on_c))
+        self.off_c = tk.StringVar(value=str(defaults.off_c))
+        self.manage_broker = tk.BooleanVar(value=True)
+        self.deploy = tk.BooleanVar(value=True)
+        ttk.Label(setup, text='Pico serial port').grid(row=0, column=0, sticky='w', padx=(0, 12))
+        self.ports = ttk.Combobox(setup, textvariable=self.port)
+        self.ports.grid(row=0, column=1, sticky='ew', pady=3)
+        refresh = ttk.Button(setup, text='Refresh', command=self.refresh_ports)
+        refresh.grid(row=0, column=2, padx=(8, 0))
+        self.inputs.extend([self.ports, refresh])
+        self.refresh_ports()
+        self.entry(setup, 1, 'Mosquitto executable', self.broker_exe, browse=True)
+        self.entry(setup, 2, 'Broker configuration', self.broker_config, browse=True)
+        self.entry(setup, 3, 'PC client configuration', self.client_config, browse=True)
+        timing = ttk.Frame(setup)
+        timing.grid(row=4, column=0, columnspan=3, sticky='ew', pady=8)
+        for column, (label, variable) in enumerate((('Duration (s)', self.duration),
+                                                   ('Alarm ON (°C)', self.on_c),
+                                                   ('Alarm OFF (°C)', self.off_c))):
+            ttk.Label(timing, text=label).grid(row=0, column=column * 2, padx=(0, 8))
+            entry = ttk.Entry(timing, textvariable=variable, width=9)
+            entry.grid(row=0, column=column * 2 + 1, padx=(0, 20))
+            self.inputs.append(entry)
+        for row, text, variable in ((5, 'Start a local broker (uncheck to use a running broker)',
+                                     self.manage_broker),
+                                    (6, 'Upload current Pico application sources before the run', self.deploy)):
+            checkbox = ttk.Checkbutton(setup, text=text, variable=variable)
+            checkbox.grid(row=row, column=0, columnspan=3, sticky='w', pady=2)
+            self.inputs.append(checkbox)
+        ttk.Label(setup, text='Sampling: 1 s   •   Publication: 5 s   •   M09: use at least 610 s',
+                  foreground='#555555').grid(row=7, column=0, columnspan=3, sticky='w', pady=(8, 0))
+        actions = ttk.Frame(frame, padding=(0, 10))
+        actions.pack(fill='x')
+        self.start_button = ttk.Button(actions, text='Start experiment', command=self.start)
+        self.start_button.pack(side='left')
+        self.stop_button = ttk.Button(actions, text='Stop and restore', command=self.stop, state='disabled')
+        self.stop_button.pack(side='left', padx=8)
+        self.folder_button = ttk.Button(actions, text='Open log folder', command=self.open_folder,
+                                        state='disabled')
+        self.folder_button.pack(side='left')
+        self.status_text = tk.StringVar(value='Ready. Connect the provisioned Pico and close serial monitors.')
+        ttk.Label(frame, textvariable=self.status_text, wraplength=950).pack(anchor='w')
+        self.folder_text = tk.StringVar(value='Automatic logs: data/experiments/<UTC date and time>/')
+        ttk.Label(frame, textvariable=self.folder_text, wraplength=950,
+                  foreground='#555555').pack(anchor='w', pady=5)
+        self.progress = ttk.Progressbar(frame, maximum=defaults.duration_s)
+        self.progress.pack(fill='x', pady=(0, 8))
+        notebook = ttk.Notebook(frame)
+        notebook.pack(fill='both', expand=True)
+        self.panes = {}
+        for name in ('Activity', 'Device', 'Subscriber', 'Broker', 'Setup'):
+            pane = ScrolledText(notebook, height=8, font=('Consolas', 9), state='disabled', wrap='word')
+            notebook.add(pane, text=name)
+            self.panes[name] = pane
+        observation = ttk.LabelFrame(frame, text='Physical LED observation — after the run', padding=8)
+        observation.pack(fill='x', pady=(10, 0))
+        self.observer = tk.StringVar()
+        self.led_on = tk.BooleanVar(value=False)
+        self.led_off = tk.BooleanVar(value=False)
+        ttk.Label(observation, text='Observer').grid(row=0, column=0, padx=(0, 8))
+        ttk.Entry(observation, textvariable=self.observer, width=23).grid(row=0, column=1)
+        ttk.Checkbutton(observation, text='I saw LED ON', variable=self.led_on).grid(row=0, column=2, padx=8)
+        ttk.Checkbutton(observation, text='Then OFF after cooling', variable=self.led_off).grid(row=0, column=3)
+        self.observation_button = ttk.Button(observation, text='Save observation and audit',
+                                             command=self.save_observation, state='disabled')
+        self.observation_button.grid(row=1, column=0, columnspan=4, sticky='w', pady=(8, 0))
+
+    def entry(self, parent, row, label, variable, browse=False):
+        ttk.Label(parent, text=label).grid(row=row, column=0, sticky='w', padx=(0, 12))
+        entry = ttk.Entry(parent, textvariable=variable)
+        entry.grid(row=row, column=1, sticky='ew', pady=3)
+        self.inputs.append(entry)
+        if browse:
+            def choose():
+                path = filedialog.askopenfilename(parent=self.root, title=label, initialdir=ROOT)
+                if path:
+                    variable.set(path)
+            button = ttk.Button(parent, text='Browse…', command=choose)
+            button.grid(row=row, column=2, padx=(8, 0))
+            self.inputs.append(button)
+
+    def refresh_ports(self):
+        ports = [port.device for port in list_ports.comports()]
+        self.ports.configure(values=ports)
+        if self.port.get() not in ports and len(ports) == 1:
+            self.port.set(ports[0])
+
+    def settings(self):
+        settings = ExperimentSettings(port=self.port.get().strip(),
+                                      broker_executable=self.broker_exe.get().strip(),
+                                      broker_config=Path(self.broker_config.get()).resolve(),
+                                      client_config=Path(self.client_config.get()).resolve(),
+                                      duration_s=int(self.duration.get()),
+                                      on_c=float(self.on_c.get()), off_c=float(self.off_c.get()),
+                                      manage_broker=self.manage_broker.get(),
+                                      deploy_sources=self.deploy.get())
+        settings.validate()
+        return settings
+
+    def start(self):
+        if self.worker is not None and self.worker.is_alive():
+            return
+        try:
+            settings = self.settings()
+        except (ValueError, OSError) as error:
+            messagebox.showerror('Check experiment setup', str(error), parent=self.root)
+            return
+        self.controller = ExperimentController(settings, lambda kind, message: self.events.put((kind, message)))
+        self.offsets.clear()
+        self.first_elapsed = None
+        self.led_on.set(False)
+        self.led_off.set(False)
+        self.progress.configure(maximum=settings.duration_s, value=0)
+        for pane in self.panes.values():
+            pane.configure(state='normal')
+            pane.delete('1.0', 'end')
+            pane.configure(state='disabled')
+        self.folder_text.set('Creating a dated run folder under data/experiments/…')
+        self.folder_button.configure(state='disabled')
+        self.set_running(True)
+        self.status_text.set('Preparing experiment…')
+        self.worker = threading.Thread(target=self.run_worker, name='experiment', daemon=False)
+        self.worker.start()
+
+    def run_worker(self):
+        try:
+            self.controller.run()
+        except Exception as error:
+            self.events.put(('failed', str(error)))
+        finally:
+            self.events.put(('done', ''))
+
+    def set_running(self, running):
+        for widget in self.inputs:
+            widget.configure(state='disabled' if running else 'normal')
+        self.start_button.configure(state='disabled' if running else 'normal')
+        self.stop_button.configure(state='normal' if running else 'disabled')
+        can_observe = self.controller is not None and self.controller.finished and not running
+        self.observation_button.configure(state='normal' if can_observe else 'disabled')
+
+    def stop(self):
+        if self.controller is not None:
+            self.controller.stop()
+            self.stop_button.configure(state='disabled')
+            self.status_text.set('Stopping; waiting for board operations and configuration restoration…')
+
+    def save_observation(self):
+        try:
+            self.controller.save_observation(self.observer.get(), self.led_on.get(), self.led_off.get())
+        except (ValueError, OSError) as error:
+            messagebox.showerror('LED observation', str(error), parent=self.root)
+
+    def open_folder(self):
+        if self.controller is not None and self.controller.output is not None:
+            try:
+                os.startfile(str(self.controller.output))
+            except (OSError, AttributeError) as error:
+                messagebox.showinfo('Log folder', str(self.controller.output) + '\n' + str(error),
+                                    parent=self.root)
+
+    def append(self, pane, text):
+        pane.configure(state='normal')
+        pane.insert('end', text)
+        # Bound the desktop view; the full evidence remains on disk.
+        if int(pane.index('end-1c').split('.')[0]) > 1200:
+            pane.delete('1.0', 'end-1000l')
+        pane.see('end')
+        pane.configure(state='disabled')
+
+    def poll(self):
+        done = False
+        for _ in range(100):
+            try:
+                kind, message = self.events.get_nowait()
+            except queue.Empty:
+                break
+            if kind == 'done':
+                self.set_running(False)
+                done = True
+            elif kind == 'output':
+                self.folder_text.set(message)
+                self.folder_button.configure(state='normal')
+            else:
+                self.status_text.set(message)
+                self.append(self.panes['Activity'], '[' + kind + '] ' + message + '\n')
+        if self.controller is not None and self.controller.output is not None:
+            files = {'device.log': 'Device', 'subscriber.log': 'Subscriber',
+                     'broker.log': 'Broker', 'broker-startup.log': 'Broker', 'broker-check.log': 'Setup',
+                     'deployment.log': 'Setup'}
+            for name, pane in files.items():
+                path = self.controller.output / name
+                try:
+                    with path.open('rb') as log:
+                        log.seek(self.offsets.get(name, 0))
+                        chunk = log.read(32768)
+                        self.offsets[name] = log.tell()
+                except OSError:
+                    continue
+                if not chunk:
+                    continue
+                text = chunk.decode('utf-8', errors='replace')
+                self.append(self.panes[pane], text)
+                if name == 'device.log':
+                    elapsed = re.findall(r'(?:^|\n)elapsed_s=([\d.]+)', text)
+                    if elapsed:
+                        if self.first_elapsed is None:
+                            self.first_elapsed = float(elapsed[0])
+                        self.progress.configure(value=max(0, float(elapsed[-1]) - self.first_elapsed))
+        if self.closing and done:
+            self.root.destroy()
+            return
+        self.root.after(200, self.poll)
+
+    def close(self):
+        if self.worker is not None and self.worker.is_alive():
+            self.closing = True
+            self.stop()
+        else:
+            self.root.destroy()
+
+
+def main():
+    root = tk.Tk()
+    ExperimentApp(root)
+    root.mainloop()
+
+
+if __name__ == '__main__':
+    main()

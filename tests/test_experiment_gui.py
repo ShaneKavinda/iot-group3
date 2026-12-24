@@ -1,0 +1,89 @@
+"""Opt-in desktop smoke checks; no broker or physical Pico is started.
+
+Run with IOT_GUI_TESTS=1 in a desktop session with Tk available.
+"""
+import importlib
+import os
+from pathlib import Path
+import sys
+import tempfile
+import tkinter as tk
+import unittest
+from unittest.mock import Mock, patch
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@unittest.skipUnless(os.environ.get('IOT_GUI_TESTS') == '1', 'opt-in Tk desktop checks')
+class ExperimentGuiTests(unittest.TestCase):
+    def setUp(self):
+        with patch.object(sys, 'path', [str(ROOT / 'pc'), *sys.path]):
+            self.module = importlib.import_module('experiment_gui')
+        self.root = tk.Tk()
+        self.root.withdraw()
+        self.addCleanup(self.destroy)
+        with patch.object(self.module.list_ports, 'comports', return_value=[]):
+            self.app = self.module.ExperimentApp(self.root)
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.output = Path(self.temp.name)
+
+    def destroy(self):
+        try:
+            self.root.destroy()
+        except tk.TclError:
+            pass
+
+    def test_run_controls_and_live_log_progress(self):
+        controller = Mock(output=self.output, finished=False)
+        self.app.controller = controller
+        self.app.set_running(True)
+        self.assertEqual(str(self.app.start_button.cget('state')), 'disabled')
+        self.assertEqual(str(self.app.stop_button.cget('state')), 'normal')
+        (self.output / 'device.log').write_text('elapsed_s=0.01 valid=true\nelapsed_s=12.01 valid=true\n')
+        (self.output / 'broker.log').write_text('broker fixture output\n')
+        self.app.events.put(('output', str(self.output)))
+        self.app.events.put(('running', 'Capture running'))
+        self.app.poll()
+        self.assertEqual(float(self.app.progress.cget('value')), 12)
+        self.assertIn('elapsed_s=12.01', self.app.panes['Device'].get('1.0', 'end'))
+        self.assertIn('broker fixture output', self.app.panes['Broker'].get('1.0', 'end'))
+        self.assertEqual(self.app.folder_text.get(), str(self.output))
+        controller.finished = True
+        self.app.events.put(('done', ''))
+        self.app.poll()
+        self.assertEqual(str(self.app.start_button.cget('state')), 'normal')
+        self.assertEqual(str(self.app.observation_button.cget('state')), 'normal')
+
+    def test_start_dispatches_to_worker_and_resets_led_confirmations(self):
+        controller = Mock(output=self.output, finished=False)
+        self.app.settings = Mock(return_value=self.module.ExperimentSettings())
+        self.app.led_on.set(True)
+        self.app.led_off.set(True)
+        with patch.object(self.module, 'ExperimentController', return_value=controller):
+            self.app.start()
+        self.app.worker.join(timeout=3)
+        self.assertFalse(self.app.worker.is_alive())
+        controller.run.assert_called_once()
+        self.assertFalse(self.app.led_on.get())
+        self.assertFalse(self.app.led_off.get())
+        self.app.poll()
+        self.assertEqual(str(self.app.start_button.cget('state')), 'normal')
+
+    def test_close_requests_cleanup_and_waits_for_done(self):
+        controller = Mock(output=None, finished=False)
+        self.app.controller = controller
+        self.app.worker = Mock()
+        self.app.worker.is_alive.return_value = True
+        self.app.close()
+        controller.stop.assert_called_once()
+        self.assertTrue(self.root.winfo_exists())
+        self.assertTrue(self.app.closing)
+        self.app.events.put(('done', ''))
+        self.app.poll()
+        with self.assertRaises(tk.TclError):
+            self.root.winfo_exists()
+
+
+if __name__ == '__main__':
+    unittest.main()

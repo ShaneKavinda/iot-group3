@@ -23,6 +23,8 @@ def _make_reconnect(mqtt_tls, time_ready=True):
             # Start a non-blocking Wi-Fi join and try MQTT again next slot.
             if not active:
                 wlan.active(True)
+                if not getattr(config, 'WIFI_POWER_SAVE', False):
+                    wlan.config(pm=wlan.PM_NONE)
             now_ms = time.ticks_ms()
             pending = wlan.status() == network.STAT_CONNECTING
             if pending and join_started_ms is None:

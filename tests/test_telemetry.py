@@ -3,6 +3,8 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,6 +32,51 @@ def reading(alarm=False, changed=False):
 	return {"valid": True, "proc_temp_c": 31.25,
 			"proc_pressure_pa": 100123.5, "alarm": alarm,
 			"changed": changed}
+
+
+class CheckedWriteTests(unittest.TestCase):
+    def test_partial_or_missing_count_is_an_error(self):
+        module = load_publisher()
+        for result in (None, 0, 2):
+            with self.subTest(written=result):
+                stream = Mock()
+                stream.write.return_value = result
+                with self.assertRaisesRegex(OSError, 'Incomplete MQTT socket write'):
+                    module.CheckedWrites(stream).write(b'frame')
+
+    def test_size_limited_write_and_other_stream_methods_are_preserved(self):
+        module = load_publisher()
+        stream = Mock()
+        stream.write.return_value = 3
+        checked = module.CheckedWrites(stream)
+        self.assertEqual(checked.write(b'frame', 3), 3)
+        stream.write.assert_called_once_with(b'frame', 3)
+        checked.read(4)
+        stream.read.assert_called_once_with(4)
+        checked.close()
+        stream.close.assert_called_once_with()
+
+    def test_incomplete_frame_fails_and_reconnect_checks_the_new_socket(self):
+        module = load_publisher()
+        broken, healthy = Mock(), Mock()
+        broken.write.return_value = None
+        healthy.write.side_effect = lambda data: len(data)
+
+        def client(stream):
+            result = SimpleNamespace(sock=stream)
+            result.publish = lambda topic, payload, **kwargs: result.sock.write(payload)
+            return result
+
+        publisher = module.TelemetryPublisher(client(broken), 'iot/group3/sensor',
+                                              0, 'test', 'session', reconnect=lambda: client(healthy))
+        self.assertFalse(publisher.publish_telemetry(reading()))
+        self.assertFalse(publisher.connected)
+        broken.close.assert_called_once_with()
+        self.assertTrue(publisher.publish_telemetry(reading()))
+        self.assertTrue(publisher.connected)
+        self.assertEqual(publisher.reconnect_count, 1)
+        self.assertIsInstance(publisher.client.sock, module.CheckedWrites)
+        self.assertEqual(publisher.sequence, 2)
 
 
 class TelemetryPublisherTests(unittest.TestCase):

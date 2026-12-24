@@ -5,6 +5,7 @@ Does not use or change the lab broker's config, passwords or certificates.
 """
 
 import json
+import importlib
 import os
 from pathlib import Path
 import shutil
@@ -14,6 +15,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -139,3 +141,49 @@ class BrokerIntegrationTests(unittest.TestCase):
             self.assertIn(summary["category"], ("timeout", "connection", "tls"))
             self.assertLess(time.monotonic() - start, 3.5)
         self.assertTrue(self.run_client()["ok"])
+
+    def test_gui_managed_broker_and_client_logs(self):
+        # Exercise the actual GUI backend with an isolated broker, without a Pico.
+        with patch.object(sys, 'path', [str(ROOT / 'pc'), *sys.path]):
+            control = importlib.import_module('experiment_control')
+        with socket.socket() as reservation:
+            reservation.bind(('127.0.0.1', 0))
+            port = reservation.getsockname()[1]
+        config = self.directory / 'gui-broker.conf'
+        config.write_text(
+            f'listener {port} 127.0.0.1\nallow_anonymous false\n'
+            f'password_file {(self.directory / "passwd").as_posix()}\n'
+            f'certfile {(self.directory / "server.crt").as_posix()}\n'
+            f'keyfile {(self.directory / "server.key").as_posix()}\n'
+            'tls_version tlsv1.3\npersistence false\nlog_dest file unused.log\n')
+        client = self.directory / 'gui-client.json'
+        client.write_text(json.dumps({'mqtt': {
+            'host': 'localhost', 'port': port, 'username': 'fixture-user',
+            'password': 'fixture-only-password', 'ca_file': str(self.directory / 'ca.crt'),
+            'verify_server_identity': True, 'qos': 0, 'topic': 'iot/group3/sensor'}}))
+        (ROOT / 'data').mkdir(exist_ok=True)
+        temp = tempfile.TemporaryDirectory(prefix='gui-broker-test-', dir=ROOT / 'data')
+        self.addCleanup(temp.cleanup)
+        controller = control.ExperimentController(control.ExperimentSettings(
+            broker_executable=self.tools['mosquitto'], broker_config=config,
+            client_config=client, deploy_sources=False))
+        controller.output = Path(temp.name)
+
+        def cleanup():
+            if controller.broker is not None:
+                if controller.broker.poll() is None:
+                    controller.broker.terminate()
+                controller.broker.wait(timeout=5)
+            if controller.broker_log is not None:
+                controller.broker_log.close()
+
+        self.addCleanup(cleanup)
+        controller.prepare()
+        evidence = json.loads((controller.output / 'broker-check.json').read_text())
+        self.assertTrue(evidence['ok'])
+        self.assertTrue(evidence['tls_peer_verified'])
+        self.assertTrue(evidence['message_received'])
+        self.assertGreater((controller.output / 'broker.log').stat().st_size, 0)
+        self.assertIn('fixture-only-password', client.read_text())
+        self.assertNotIn('fixture-only-password', (controller.output / 'broker-check.log').read_text())
+        self.assertFalse((controller.output / 'device.log').exists())

@@ -11,12 +11,12 @@ Update the counts as milestones are completed. Optional work does not count towa
 | Phase | Milestones | Completed | Exit gate |
 |---|---|---:|---|
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
-| 1. IoT application | M06-M09 | 3/4 | Stable 10-minute telemetry and alarm demonstration |
+| 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **8/27** | All six gates passed |
+| **Core total** | **M01-M27** | **9/27** | Gates 0 and 1 passed; Gates 2–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -164,14 +164,59 @@ M09's ten-minute stability check and Gate 1 remain pending.
 
 ### M09 - Complete a stable application run
 
-- [ ] **Milestone complete**
-- [ ] Run at least 10 minutes of real sensor telemetry over verified TLS.
-- [ ] Trigger and clear a real-demo alarm; verify LED output and subscriber receipt.
-- [ ] Review message delivery, heap, resets, and reconnects; resolve unexplained failures.
+- [x] **Milestone complete**
+- [x] Run at least 10 minutes of real sensor telemetry over verified TLS.
+- [x] Trigger and clear a real-demo alarm; verify LED output and subscriber receipt.
+- [x] Review message delivery, heap, resets, and reconnects; resolve unexplained failures.
 
 **Depends on:** M08.  
 **Done when:** A saved run demonstrates stable telemetry, visible LED behavior, and receiver logs. **Gate 1 passed.**  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex, with Shane observing the real sensor/LED,
+2026-12-24: [M09 procedure and validation record](M09-pi.md).
+**Accepted:** session `5b2fc19f364e41ca`,
+`data/experiments/20261224T124825_253556Z/`; the
+[final audit](../data/experiments/20261224T124825_253556Z/summary.json) passes
+with `ok: true`. Shane's session-specific physical LED confirmation is saved in
+`led-observation.json`. **Gate 1 passed.**
+
+**Historical rejected attempt:** audit of session `537996928c9705b1` under
+`data/m09_validation_20261224/transport-verified/` **did not pass**; see the
+[saved audit](../data/m09_validation_20261224/transport-verified/summary.json).
+All 124 attempts were received (120 telemetry, four alarm transitions), and the
+saved observer statement confirms LED ON then OFF. However, received periodic
+telemetry spans only 594.987315 seconds, with 120 diagnostic records rather than
+the required 121. The saved log ends at sample elapsed time 603.011 seconds,
+without capture-complete or configuration-restoration evidence. Minimum sampled
+free heap was 288 bytes; no runtime failure or reconnect was recorded in the
+saved portion. Gate 1 remains pending. Next action: collect a complete bounded
+run with at least 600 seconds of received telemetry, verify restoration, and
+rerun the audit; retain this incomplete attempt separately.
+
+**Latest GUI run reviewed:** `data/experiments/20261224T124825_253556Z/`,
+session `5b2fc19f364e41ca`. This supersedes the earlier attempt for the current
+assessment: 602 valid sensor samples span 601.001 s, all 130 attempts arrived
+(120 telemetry, ten alarms / five activation-clearing cycles), and capture
+completion plus configuration restoration are recorded. No losses, duplicates,
+sensor errors, resets, or reconnects were detected in the saved run. Minimum
+sampled free heap was 352 bytes and recovered. The requested 600 s capture
+therefore demonstrates over ten minutes of sampling with periodic delivery;
+its first-to-last telemetry receipt span is 594.99354 s because publication
+starts after the first 5 s interval. The stricter current checker still rejects
+that span and the count of 120 diagnostic records (it requires 121), and no
+session-specific independent LED observation is saved. Gate 1 remains pending
+that observation and resolution of the documented duration-audit mismatch;
+these count/span failures do not indicate lost messages. This was the initial
+review; the final sign-off below supersedes its pending status.
+
+**Final sign-off:** Shane subsequently confirmed physical LED OFF/ON observation
+and authorized use of this run for acceptance. The audit now measures the
+required 600 s on the continuous sensor clock, accepts 120 periodic publications
+at t=5,...,600 s, and requires matching healthy diagnostic counts. It retains
+receipt-gap, ID reconciliation, error/reset/reconnect, TLS, alarm, observer, and
+restoration checks. The expected receipt span is 595 s (minimum 592.5 s allows
+2.5 s endpoint variation). The accepted run passes every check; low sampled heap
+is retained as a headroom limitation, with no exhaustion observed. No additional
+physical run was performed for this retrospective sign-off.
 
 ## Phase 2: Capture and baseline attack
 

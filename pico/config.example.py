@@ -6,6 +6,7 @@ settings. Never copy real credentials back into this tracked example.
 
 WIFI_SSID = "REPLACE_WITH_LAB_SSID"
 WIFI_PASSWORD = "REPLACE_WITH_WIFI_PASSWORD"
+WIFI_POWER_SAVE = False  # False selects WLAN.PM_NONE for repeatable bench timing.
 
 MQTT_HOST = "broker.example.invalid"  # Must match the broker certificate SAN.
 MQTT_PORT = 8883

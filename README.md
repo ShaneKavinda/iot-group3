@@ -155,3 +155,29 @@ private evidence paths, and cleanup. Run `pc/check_m08_recovery.py` only against
 a provisioned board with the lab broker running; these checks intentionally
 interrupt Wi-Fi or reset the Pico.
 
+## Stable application run (M09)
+
+For desktop setup, double-click `run_experiments.cmd` on Windows, or run:
+
+```powershell
+.\.venv\Scripts\python.exe pc/experiment_gui.py
+```
+
+The [experiment GUI](docs/experiment_gui.md) starts the broker, checks the PC
+TLS client, uploads the Pico application, and records the experiment. Choose the
+serial port, duration in seconds, and alarm thresholds in degrees C, then select
+**Start experiment**. Logs go automatically into a new UTC timestamp folder under
+`data/experiments/`. **Stop and restore** stops capture and restores the board's
+saved configuration. Record the actual LED observation in the GUI to complete
+the M09 audit. Existing board credentials, CA, and local broker/client configuration
+must already be provisioned as described above.
+
+Use the [M09 run and audit procedure](docs/M09-pi.md) to record a complete physical
+demo. `pc/run_m09.py` verifies deployed source hashes, backs up the board's
+configuration, installs fixed temporary alarm thresholds, captures one hardware
+boot with a TLS subscriber, and restores the exact configuration afterward.
+`pc/check_m09.py` audits delivery, timing, diagnostics, and the independent LED
+observation. Both commands keep raw logs and private backups under `data/`.
+The procedure records the current firmware's soft-reset limitation and the
+bench's Wi-Fi power-management setting.
+
