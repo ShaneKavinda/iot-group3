@@ -12,11 +12,11 @@ Update the counts as milestones are completed. Optional work does not count towa
 |---|---|---:|---|
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
-| 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
+| 2. Capture and baseline attack | M10-M14 | 1/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **9/27** | Gates 0 and 1 passed; Gates 2–5 pending |
+| **Core total** | **M01-M27** | **10/27** | Gates 0 and 1 passed; Gates 2–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -220,16 +220,34 @@ physical run was performed for this retrospective sign-off.
 
 ## Phase 2: Capture and baseline attack
 
+Implementation sequence, proposed files, dataset protocol and acceptance checks:
+[Phase 2 implementation plan](phase2_implementation_plan.md). This is planned
+work; M10–M14 remain unchecked until their evidence passes review.
+
 ### M10 - Generate repeatable events and private ground truth
 
-- [ ] **Milestone complete**
-- [ ] Implement seeded experimental events through the same threshold, LED, and communication paths while continuing real sensor sampling.
-- [ ] Save session/event IDs, event origins, seeds, and trigger references privately; distinguish simulated events from real-demo events.
-- [ ] Align ground truth and capture clocks and measure timing uncertainty.
+- [x] **Milestone complete**
+- [x] Implement seeded experimental events through the same threshold, LED, and communication paths while continuing real sensor sampling.
+- [x] Save session/event IDs, event origins, seeds, and trigger references privately; distinguish simulated events from real-demo events.
+- [x] Align ground truth and capture clocks and measure timing uncertainty.
 
 **Depends on:** M09.  
 **Done when:** A schedule can be replayed and its event onsets aligned without treating Pico ticks as PC timestamps.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex (implementation), 2026-12-24:
+[M10 implementation and validation procedure](M10-pi.md), seeded generator,
+shared-loop scheduled input, GUI replay controls and private USB clock audit.
+Host runtime simulations cover full scheduled runs, actual publisher event IDs,
+replays, tick rollover and failure cleanup. Physical scheduled run
+`20261224T140441_870339Z` / session `516c989f898b7d55` and replay
+`20261224T141929_867316Z` / session `37fd40b2a7e095fa` both pass the rerun audit.
+See the [reviewed acceptance summary](../results/m10_summary.json) and
+[physical validation record](M10-pi.md#accepted-physical-run-and-replay).
+The exact same seed-31 schedule and deployed sources produced matching 30
+transitions; all 161 attempts arrived in each run. Clock uncertainties are
+38.8474 ms and 30.2552 ms, below 500 ms, with at most 5 ms difference between
+corresponding device-relative onsets. Both runs restored configuration. Minimum
+sampled free heap was 160 bytes in each run; no exhaustion was observed, but
+memory headroom remains limited. M11 packet capture and Gate 2 remain pending.
 
 ### M11 - Extract only allowed packet metadata
 

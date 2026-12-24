@@ -36,7 +36,7 @@ server log remains managed externally.
 1. Select **Start experiment**. A new run folder is created automatically.
 2. The GUI starts Mosquitto and checks an authenticated, verified TLS MQTT
    publish/subscribe exchange on the setup topic.
-3. If source upload is selected, the seven application sources are copied from
+3. If source upload is selected, the eight application sources are copied from
    `pico/` to the board. The board's credentials and CA remain provisioned. The
    runner verifies deployed hashes, backs up the board configuration, and stages
    the chosen alarm thresholds for this run.
@@ -60,6 +60,13 @@ The GUI's capture status and the M09 audit are separate: successful capture stil
 needs the independent observer record and every audit criterion. The GUI never
 checks milestone boxes automatically. Starting another run resets the LED
 confirmation boxes and creates a separate folder.
+
+For repeatable M10 runs, select **scheduled**, set seed/episodes and analysis
+duration, or browse to a stored schedule for replay. This adds warm-up/tail time
+and saves private event and clock-alignment evidence. The GUI uses the M10 audit
+for scheduled runs and disables the physical LED observation form; see the
+[M10 procedure](M10-pi.md). A passing software audit is distinct from M10's
+physical replay acceptance. Packet capture remains M11 work.
 
 ## Automatic files
 

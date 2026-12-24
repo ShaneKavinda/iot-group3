@@ -13,6 +13,8 @@ from types import SimpleNamespace
 
 from check_m09 import assess
 from reconcile_m08 import parse_device_log
+from generate_schedule import generate, load, save
+from m10_evidence import write_report
 import run_m09
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,8 +32,14 @@ class ExperimentSettings:
     duration_s: int = 632
     deploy_sources: bool = True
     manage_broker: bool = True
+    workload_mode: str = 'real-demo'
+    seed: int = 31
+    episodes: int = 15
+    schedule_file: Path | None = None
 
     def validate(self):
+        if self.workload_mode not in ('real-demo', 'scheduled'):
+            raise ValueError('Select real-demo or scheduled workload mode')
         if not self.port.strip():
             raise ValueError('Select the Pico serial port.')
         if (type(self.duration_s) is not int or self.duration_s < 10
@@ -40,12 +48,23 @@ class ExperimentSettings:
             raise ValueError('Use duration >= 10 s and -40 < OFF < ON < 85 degrees C.')
         if not Path(self.client_config).is_file():
             raise ValueError('Select the provisioned PC client JSON configuration.')
+        if self.workload_mode == 'scheduled':
+            self.schedule_document()
         if self.manage_broker:
             if not Path(self.broker_config).is_file():
                 raise ValueError('Select the provisioned Mosquitto configuration.')
             if not (Path(self.broker_executable).is_file() or shutil.which(self.broker_executable)):
                 raise ValueError('Locate mosquitto.exe or install Mosquitto on PATH.')
             broker_configuration(Path(self.broker_config))
+
+    def schedule_document(self):
+        document = (load(self.schedule_file) if self.schedule_file is not None else
+                    generate(self.seed, self.duration_s, self.episodes, self.on_c, self.off_c))
+        if document['on_c'] != self.on_c or document['off_c'] != self.off_c:
+            raise ValueError('Use the replay schedule\'s ON/OFF thresholds')
+        if document['analysis_ms'] != self.duration_s * 1000:
+            raise ValueError('Duration must match the replay schedule\'s analysis interval')
+        return document
 
 
 def broker_configuration(source, log_path=None):
@@ -73,6 +92,8 @@ class ExperimentController:
         self.broker = None
         self.broker_log = None
         self.finished = False
+        self.schedule = None
+        self.schedule_document = None
 
     def status(self, stage, message):
         if self.output is not None:
@@ -143,6 +164,11 @@ class ExperimentController:
                      'broker-check.log', 25)
         if self.broker is not None and self.broker.poll() is not None:
             raise RuntimeError('The managed broker exited; inspect broker.log.')
+        if self.settings.workload_mode == 'scheduled':
+            self.schedule_document = self.settings.schedule_document()
+            self.schedule = self.output / 'events_private/schedule.json'
+            save(self.schedule_document, self.schedule)
+            self.status('schedule', 'Stored simulated-event schedule; clocks will be calibrated over USB.')
         if self.settings.deploy_sources:
             self.status('deploying', 'Uploading application sources; keeping board credentials and CA.')
             for name in run_m09.SOURCES:
@@ -163,18 +189,24 @@ class ExperimentController:
                   'alarm_on_c': self.settings.on_c, 'alarm_off_c': self.settings.off_c,
                   'managed_broker': self.settings.manage_broker,
                   'deploy_sources': self.settings.deploy_sources}
+        result['event_origin'] = 'simulated' if self.settings.workload_mode == 'scheduled' else 'real-demo'
         session_file = self.output / 'session.json'
         session_file.write_text(json.dumps(result, indent=2), encoding='utf-8')
         try:
             self.status('preparing', 'Run folder created. All run logs are saved here automatically.')
             self.prepare()
             self.check_cancelled()
-            self.status('running', 'Starting subscriber and fresh Pico boot. Warm the sensor until '
-                        'LED ON, then release to cool until OFF.')
+            instructions = ('The stored schedule controls simulated alarm input; real sensor reads continue.'
+                            if self.schedule is not None else
+                            'Warm the sensor until LED ON, then release to cool until OFF.')
+            self.status('running', 'Starting subscriber and fresh Pico boot. ' + instructions)
             args = SimpleNamespace(port=self.settings.port, output=self.output,
                                    config=Path(self.settings.client_config),
                                    on_c=self.settings.on_c, off_c=self.settings.off_c,
                                    duration_s=self.settings.duration_s)
+            if self.schedule is not None:
+                args.schedule = self.schedule
+                args.duration_s = self.schedule_document['total_ms'] // 1000 + 2
             run_m09.record(args, self.stop_event)
             self.check_cancelled()
             if self.broker is not None and self.broker.poll() is not None:
@@ -210,7 +242,8 @@ class ExperimentController:
                    'failed': 'Experiment failed.'}[result['status']]
         if result.get('error') or result.get('cleanup_error'):
             message += ' ' + result.get('cleanup_error', result.get('error', ''))
-        message += ' M09 audit: ' + ('passed.' if audit['ok'] else 'pending; see summary.json.')
+        label = 'M10' if self.settings.workload_mode == 'scheduled' else 'M09'
+        message += ' ' + label + ' audit: ' + ('passed.' if audit['ok'] else 'pending; see summary.json.')
         self.status(result['status'], message)
         return result
 
@@ -218,13 +251,18 @@ class ExperimentController:
         if self.output is None:
             raise ValueError('Start an experiment first.')
         try:
-            report = assess(self.output)
+            if self.settings.workload_mode == 'scheduled':
+                report = write_report(self.output)
+            else:
+                report = assess(self.output)
         except (OSError, ValueError, KeyError, TypeError) as error:
             report = {'ok': False, 'errors': [str(error)]}
         (self.output / 'summary.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
         return report
 
     def save_observation(self, observer, led_on, led_off_after_on):
+        if self.settings.workload_mode == 'scheduled':
+            raise ValueError('Physical observer records apply to real-demo mode; scheduled events are simulated')
         if not self.finished or self.output is None:
             raise ValueError('Wait for the experiment and cleanup to finish.')
         if not observer.strip() or led_on is not True or led_off_after_on is not True:

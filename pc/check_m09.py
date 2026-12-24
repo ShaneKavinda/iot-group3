@@ -27,6 +27,8 @@ def assess(output):
     samples = fields(lines, 'elapsed_s=')
     diagnostics = fields(lines, 'M08 diag ')
     errors = []
+    if any(line.startswith('M10_READY ') for line in lines):
+        errors.append('Scheduled simulated input is not a real-demo M09 run')
     session = next(iter(sessions), None)
     if len(sessions) != 1 or set(received) != set(sessions):
         errors.append('Require exactly one device and receiver session')

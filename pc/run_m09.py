@@ -19,7 +19,7 @@ import serial
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('main.py', 'sensor_loop.py', 'telemetry.py', 'mqtt_tls.py',
-           'wifi.py', 'events.py', 'bmp280.py')
+           'wifi.py', 'events.py', 'bmp280.py', 'experiment_workload.py')
 
 
 class RunCancelled(RuntimeError):
@@ -40,7 +40,7 @@ def remote(port, *args):
     return result.stdout.strip()
 
 
-def capture(port, output, duration_s, stop_event=None):
+def capture(port, output, duration_s, stop_event=None, protocol=None):
     """Capture a fresh hardware boot; stop after a whole sample span."""
     stream = serial.Serial(port, 115200, timeout=0.1, write_timeout=2)
     first, pending, last_minute = None, '', -1
@@ -56,6 +56,8 @@ def capture(port, output, duration_s, stop_event=None):
         with (output / 'device.log').open('a', encoding='utf-8', newline='') as log:
             while time.monotonic() < deadline:
                 check_cancelled(stop_event)
+                if protocol is not None and stream is not None:
+                    protocol.service(stream)
                 try:
                     if stream is None:
                         stream = serial.Serial(port, 115200, timeout=0.1, write_timeout=2)
@@ -76,6 +78,8 @@ def capture(port, output, duration_s, stop_event=None):
                 pending += text
                 while '\n' in pending:
                     line, pending = pending.split('\n', 1)
+                    if protocol is not None:
+                        protocol.line(line)
                     if any(marker in line for marker in ('Traceback', 'publish_callback=failed',
                                                         'publish_result=failed')):
                         raise RuntimeError('Device runtime error; inspect device.log')
@@ -86,7 +90,9 @@ def capture(port, output, duration_s, stop_event=None):
                     elapsed = float(line.split()[0].split('=')[1])
                     if first is None:
                         first = elapsed
-                        print('Sampling started: warm sensor until LED ON, release to cool.', flush=True)
+                        prompt = ('stored simulated schedule is running.' if protocol is not None else
+                                  'warm sensor until LED ON, release to cool.')
+                        print('Sampling started: ' + prompt, flush=True)
                     minute = int((elapsed - first) // 60)
                     if minute != last_minute:
                         last_minute = minute
@@ -98,17 +104,29 @@ def capture(port, output, duration_s, stop_event=None):
                         return
             raise TimeoutError('No complete sensor run before deadline')
     finally:
-        if stream is not None:
-            try:
-                stream.write(b'\r\x03\x03')
-            finally:
-                stream.close()
+        try:
+            if stream is not None:
+                try:
+                    stream.write(b'\r\x03\x03')
+                finally:
+                    stream.close()
+        finally:
+            if protocol is not None:
+                protocol.close()
 
 
 def provision(args, stop_event=None):
     """Back up config, verify deployed source hashes, and stage fixed thresholds."""
     output = args.output
     check_cancelled(stop_event)
+    schedule_path = getattr(args, 'schedule', None)
+    document = None
+    if schedule_path is not None:
+        from generate_schedule import load
+        document = load(schedule_path)
+        if (document['on_c'] != args.on_c or document['off_c'] != args.off_c
+                or args.duration_s * 1000 < document['total_ms']):
+            raise ValueError('M10 thresholds/duration do not match the stored schedule')
     download = output / 'config.download.private.py'
     remote(args.port, 'fs', 'cp', ':config.py', str(download))
     original_hash = remote(args.port, 'exec', 'import hashlib,binascii; print(binascii.hexlify('
@@ -143,13 +161,42 @@ def provision(args, stop_event=None):
     (output / 'device-environment.txt').write_text(environment, encoding='utf-8')
     before = (output / 'config.before.private.py').read_text(encoding='utf-8-sig')
     staged = output / 'config.run.private.py'
+    experiment_config = '\nEXPERIMENT_SCHEDULE_FILE = None\n'
+    if document is not None:
+        from m10_protocol import Protocol
+        private = output / 'events_private'
+        private.mkdir(exist_ok=True)
+        data = Path(schedule_path).read_bytes()
+        if len(data) > 65536:
+            raise ValueError('M10 schedule exceeds the 64 KiB staging limit')
+        saved = private / 'schedule.json'
+        if saved.resolve() != Path(schedule_path).resolve():
+            saved.write_bytes(data)
+        digest = hashlib.sha256(data).hexdigest()
+        name = 'm10_' + output.name + '_' + digest[:16] + '.json'
+        remote(args.port, 'fs', 'cp', str(saved), ':' + name)
+        args.m10_board_schedule = name
+        actual = remote(args.port, 'exec', 'import hashlib,binascii; print(binascii.hexlify('
+                        f'hashlib.sha256(open({name!r},"rb").read()).digest()).decode())')
+        if actual != digest:
+            raise RuntimeError('Deployed M10 schedule hash mismatch')
+        environment = remote(args.port, 'exec', 'import config; '
+                             'assert config.FILTER_WINDOW == 3; '
+                             f'assert config.TEMP_MIN_C <= {document["low_c"]!r}; '
+                             f'assert {document["high_c"]!r} <= config.TEMP_MAX_C; print("M10 bounds=ok")')
+        experiment_config = f'\nEXPERIMENT_SCHEDULE_FILE = {name!r}\nEXPERIMENT_SCHEDULE_SHA256 = {digest!r}\n'
+        args.m10_protocol = Protocol(output, document, digest)
     staged.write_text(before + f'\nALARM_THRESHOLD_C = {args.on_c!r}\n'
-                      f'ALARM_CLEAR_C = {args.off_c!r}\n', encoding='utf-8')
+                      f'ALARM_CLEAR_C = {args.off_c!r}\n' + experiment_config, encoding='utf-8')
     manifest = {'deployed_sha256': hashes, 'on_c': args.on_c, 'off_c': args.off_c,
                 'requested_duration_s': args.duration_s,
                 'base_revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'],
                                                         cwd=ROOT, text=True).strip(),
                 'started_utc': datetime.now(timezone.utc).isoformat()}
+    manifest['event_origin'] = 'simulated' if document is not None else 'real-demo'
+    if document is not None:
+        manifest.update(schedule_sha256=digest, schedule_seed=document['seed'],
+                        analysis_ms=document['analysis_ms'], warmup_ms=document['warmup_ms'])
     (output / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     (output / 'device.log').write_text(
         f'M09 temporary=true real_sensor=true on_c={args.on_c} off_c={args.off_c} local_only=0\n',
@@ -183,7 +230,10 @@ def record(args, stop_event=None):
                 time.sleep(0.1)
             else:
                 raise TimeoutError('Subscriber not ready; start the provisioned broker first')
-            if stop_event is None:
+            protocol = getattr(args, 'm10_protocol', None)
+            if protocol is not None:
+                capture(args.port, output, args.duration_s, stop_event, protocol)
+            elif stop_event is None:
                 capture(args.port, output, args.duration_s)
             else:
                 capture(args.port, output, args.duration_s, stop_event)
@@ -208,15 +258,23 @@ def record(args, stop_event=None):
                        'machine.Pin(config.LED_PIN,machine.Pin.OUT).value(0)')
                 with (output / 'device.log').open('a', encoding='utf-8') as log:
                     log.write('\nM09 restored_config=true led_commanded=off\n')
+                board_schedule = getattr(args, 'm10_board_schedule', None)
+                if board_schedule is not None:
+                    remote(args.port, 'exec', 'import os; os.remove(' + repr(board_schedule) + ')')
         finally:
-            if subscriber is not None and subscriber.poll() is None:
-                subscriber.terminate()
-                try:
-                    subscriber.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    subscriber.kill()
-                    subscriber.wait(timeout=5)
-                    raise
+            try:
+                protocol = getattr(args, 'm10_protocol', None)
+                if protocol is not None:
+                    protocol.close()
+            finally:
+                if subscriber is not None and subscriber.poll() is None:
+                    subscriber.terminate()
+                    try:
+                        subscriber.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        subscriber.kill()
+                        subscriber.wait(timeout=5)
+                        raise
 
 
 def main(argv=None):
@@ -224,6 +282,7 @@ def main(argv=None):
     parser.add_argument('--port', default='COM8')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--config', type=Path, default=ROOT / 'pc/config.local.json')
+    parser.add_argument('--schedule', type=Path, help='Replay a stored M10 schedule (private)')
     parser.add_argument('--on-c', type=float, required=True, help='Activation threshold, degrees C')
     parser.add_argument('--off-c', type=float, required=True, help='Clearing threshold, degrees C')
     parser.add_argument('--duration-s', type=int, default=632,
@@ -241,7 +300,15 @@ def main(argv=None):
             KeyboardInterrupt) as error:
         (args.output / 'run-error.txt').write_text(str(error), encoding='utf-8')
         print('M09 capture failed; inspect ' + str(args.output), file=sys.stderr)
+        if args.schedule is not None:
+            from m10_evidence import write_report
+            write_report(args.output)
         return 1
+    if args.schedule is not None:
+        from m10_evidence import write_report
+        report = write_report(args.output)
+        print('M10 evidence audit: ' + ('PASS' if report['ok'] else 'FAIL; see events_private/m10-summary.json'))
+        return 0 if report['ok'] else 1
     print('Capture saved. Record the independent LED observation, then run pc/check_m09.py.')
     return 0
 

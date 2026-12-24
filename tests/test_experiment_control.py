@@ -115,6 +115,23 @@ class ExperimentControlTests(unittest.TestCase):
         popen.assert_not_called()
         self.assertTrue(self.controller.finished)
 
+    def test_scheduled_run_stores_schedule_and_passes_total_duration_to_runner(self):
+        import generate_schedule
+        self.controller.settings = replace(self.settings, manage_broker=False,
+            workload_mode='scheduled', duration_s=600, seed=99)
+        with patch.object(generate_schedule, 'ROOT', self.root), \
+                patch.object(self.controller, 'command'), \
+                patch.object(control.run_m09, 'record') as record:
+            result = self.controller.run()
+        self.assertEqual(result['event_origin'], 'simulated')
+        args = record.call_args.args[0]
+        self.assertEqual(args.duration_s, 622)
+        document = generate_schedule.load(args.schedule)
+        self.assertEqual(document['seed'], 99)
+        self.assertEqual(len(document['steps']), 31)
+        self.assertFalse((self.controller.output / 'led-observation.json').exists())
+        self.assertFalse(json.loads((self.controller.output / 'summary.json').read_text())['ok'])
+
     def test_real_child_output_is_logged_and_nonzero_exit_is_reported(self):
         self.controller.output = self.root
         command = [sys.executable, '-u', '-c', 'print("child output")']

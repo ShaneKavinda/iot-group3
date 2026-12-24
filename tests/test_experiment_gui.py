@@ -84,6 +84,22 @@ class ExperimentGuiTests(unittest.TestCase):
         with self.assertRaises(tk.TclError):
             self.root.winfo_exists()
 
+    def test_scheduled_controls_validate_and_disable_real_demo_observation(self):
+        client = self.output / 'client.json'
+        client.write_text('{}')
+        self.app.client_config.set(str(client))
+        self.app.manage_broker.set(False)
+        self.app.workload_mode.set('scheduled')
+        self.app.duration.set('600')
+        self.app.seed.set('99')
+        self.app.episodes.set('15')
+        settings = self.app.settings()
+        self.assertEqual(settings.schedule_document()['seed'], 99)
+        self.assertEqual(settings.schedule_document()['total_ms'], 620000)
+        self.app.controller = Mock(settings=settings, finished=True, output=self.output)
+        self.app.set_running(False)
+        self.assertEqual(str(self.app.observation_button.cget('state')), 'disabled')
+
 
 if __name__ == '__main__':
     unittest.main()

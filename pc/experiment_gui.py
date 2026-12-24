@@ -30,8 +30,8 @@ class ExperimentApp:
 
     def build(self):
         self.root.title('IoT Group 3 | Experiment console')
-        self.root.geometry('1050x850')
-        self.root.minsize(850, 740)
+        self.root.geometry('1050x940')
+        self.root.minsize(850, 830)
         frame = ttk.Frame(self.root, padding=16)
         frame.pack(fill='both', expand=True)
         ttk.Label(frame, text='Experiment console', font=('Segoe UI', 20, 'bold')).pack(anchor='w')
@@ -77,6 +77,25 @@ class ExperimentApp:
             self.inputs.append(checkbox)
         ttk.Label(setup, text='Sampling: 1 s   •   Publication: 5 s   •   M09: use at least 610 s',
                   foreground='#555555').grid(row=7, column=0, columnspan=3, sticky='w', pady=(8, 0))
+        self.workload_mode = tk.StringVar(value='real-demo')
+        self.seed = tk.StringVar(value='31')
+        self.episodes = tk.StringVar(value='15')
+        self.schedule_file = tk.StringVar()
+        workload = ttk.Frame(setup)
+        workload.grid(row=8, column=0, columnspan=3, sticky='w', pady=8)
+        ttk.Label(workload, text='Workload').pack(side='left', padx=(0, 8))
+        mode = ttk.Combobox(workload, textvariable=self.workload_mode,
+                            values=('real-demo', 'scheduled'), width=14, state='readonly')
+        mode.pack(side='left')
+        self.inputs.append(mode)
+        for label, variable in (('Seed', self.seed), ('Episodes', self.episodes)):
+            ttk.Label(workload, text=label).pack(side='left', padx=8)
+            entry = ttk.Entry(workload, textvariable=variable, width=9)
+            entry.pack(side='left')
+            self.inputs.append(entry)
+        self.entry(setup, 9, 'Replay schedule (optional)', self.schedule_file, browse=True)
+        ttk.Label(setup, text='Scheduled mode: duration is analysis time; adds 15 s warm-up and 5 s tail.',
+                  foreground='#555555').grid(row=10, column=0, columnspan=3, sticky='w')
         actions = ttk.Frame(frame, padding=(0, 10))
         actions.pack(fill='x')
         self.start_button = ttk.Button(actions, text='Start experiment', command=self.start)
@@ -141,7 +160,14 @@ class ExperimentApp:
                                       duration_s=int(self.duration.get()),
                                       on_c=float(self.on_c.get()), off_c=float(self.off_c.get()),
                                       manage_broker=self.manage_broker.get(),
-                                      deploy_sources=self.deploy.get())
+                                      deploy_sources=self.deploy.get(),
+                                      workload_mode=self.workload_mode.get(),
+                                      seed=int(self.seed.get()) if self.workload_mode.get() == 'scheduled'
+                                      and not self.schedule_file.get() else 31,
+                                      episodes=int(self.episodes.get()) if self.workload_mode.get() == 'scheduled'
+                                      and not self.schedule_file.get() else 15,
+                                      schedule_file=Path(self.schedule_file.get()).resolve()
+                                      if self.workload_mode.get() == 'scheduled' and self.schedule_file.get() else None)
         settings.validate()
         return settings
 
@@ -158,7 +184,8 @@ class ExperimentApp:
         self.first_elapsed = None
         self.led_on.set(False)
         self.led_off.set(False)
-        self.progress.configure(maximum=settings.duration_s, value=0)
+        extra = 22 if settings.workload_mode == 'scheduled' else 0
+        self.progress.configure(maximum=settings.duration_s + extra, value=0)
         for pane in self.panes.values():
             pane.configure(state='normal')
             pane.delete('1.0', 'end')
@@ -184,6 +211,8 @@ class ExperimentApp:
         self.start_button.configure(state='disabled' if running else 'normal')
         self.stop_button.configure(state='normal' if running else 'disabled')
         can_observe = self.controller is not None and self.controller.finished and not running
+        if can_observe and self.controller.settings.workload_mode == 'scheduled':
+            can_observe = False
         self.observation_button.configure(state='normal' if can_observe else 'disabled')
 
     def stop(self):

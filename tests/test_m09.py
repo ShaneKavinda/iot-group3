@@ -72,6 +72,12 @@ class StabilityEvidenceTests(unittest.TestCase):
     def test_complete_fixture_passes(self):
         self.assertTrue(self.module.assess(self.out)['ok'])
 
+    def test_scheduled_simulated_input_cannot_establish_real_demo_acceptance(self):
+        path = self.out / 'device.log'
+        path.write_text('M10_READY {"origin":"simulated"}\n' + path.read_text())
+        self.assertIn('Scheduled simulated input is not a real-demo M09 run',
+                      self.module.assess(self.out)['errors'])
+
     def test_ten_minute_run_has_120_periodic_publications(self):
         path = self.out / 'device.log'
         kept = []

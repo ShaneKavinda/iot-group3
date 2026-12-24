@@ -30,6 +30,8 @@ I2C_SCL_PIN = None
 
 SAMPLING_MS = 1000  # Sampling interval in milliseconds.
 FILTER_WINDOW = 3  # Samples; choose 1 (off) or 3-5 (moving average).
+EXPERIMENT_SCHEDULE_FILE = None  # M10 runner temporarily enables a stored schedule.
+EXPERIMENT_SCHEDULE_SHA256 = None  # Exact uploaded schedule bytes; never MQTT fields.
 TEMP_MIN_C = -40.0  # Inclusive sensor-validity bounds in degrees Celsius.
 TEMP_MAX_C = 85.0
 PRESSURE_MIN_PA = 30000.0  # Inclusive sensor-validity bounds in pascals.

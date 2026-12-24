@@ -163,6 +163,11 @@ For desktop setup, double-click `run_experiments.cmd` on Windows, or run:
 .\.venv\Scripts\python.exe pc/experiment_gui.py
 ```
 
+For M10, choose **scheduled** workload mode, seed/episode count, and analysis
+duration, or select a saved replay schedule. The [M10 guide](docs/M10-pi.md)
+documents private ground truth, USB clock alignment and pending physical
+acceptance. **real-demo** retains the ordinary physical sensor alarm behavior.
+
 The [experiment GUI](docs/experiment_gui.md) starts the broker, checks the PC
 TLS client, uploads the Pico application, and records the experiment. Choose the
 serial port, duration in seconds, and alarm thresholds in degrees C, then select

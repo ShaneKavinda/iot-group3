@@ -1,8 +1,8 @@
-"""Pico W M06 sensor-processing and on-board LED loop (no networking)."""
+"""Real sensor/LED loop with optional B0 publication and M10 scheduled input."""
 import gc
 import time
 
-from events import SensorProcessor, validate_config
+from events import SensorProcessor, validate_config, is_valid_reading
 
 
 def _format_measurement(value):
@@ -57,13 +57,15 @@ def _print_diagnostics(publisher, tick_ms, free_heap_bytes, led_state):
 
 
 def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
-             publisher=None, publish_ms=None, watchdog=None):
+             publisher=None, publish_ms=None, watchdog=None, workload=None, sync=None):
     """Run sensor processing; optional publisher adds M07 B0 publications.
 
     watchdog: optional object with feed() (machine.WDT on the Pico), fed once
     per sample and before publishing so a hung loop resets the board (M08).
     """
     sampling_ms = settings.SAMPLING_MS
+    if workload is not None and publisher is None:
+        raise ValueError('M10 workload requires a publisher/session ID')
     validate_config(
         sampling_ms, settings.FILTER_WINDOW, settings.TEMP_MIN_C,
         settings.TEMP_MAX_C, settings.PRESSURE_MIN_PA,
@@ -90,6 +92,8 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
     measurement_ready = False
     led.value(0)
     while max_samples is None or sample_count < max_samples:
+        if sync is not None:
+            sync.service()
         if watchdog is not None:
             watchdog.feed()
         error = None
@@ -105,13 +109,25 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
                 "alarm": processor.alarm_detector.alarm, "changed": False,
             }
         else:
-            result = processor.process(raw_temp_c, raw_pressure_pa)
+            input_temp_c = raw_temp_c
+            if workload is not None and is_valid_reading(
+                    raw_temp_c, raw_pressure_pa, settings.TEMP_MIN_C, settings.TEMP_MAX_C,
+                    settings.PRESSURE_MIN_PA, settings.PRESSURE_MAX_PA):
+                input_temp_c = workload.input(raw_temp_c, raw_pressure_pa)
+            result = processor.process(input_temp_c, raw_pressure_pa)
+            if workload is not None:
+                result['input_temp_c'] = input_temp_c
+                result['raw_temp_c'] = raw_temp_c
             if result["valid"] and not measurement_ready:
                 print("measurement_status=ready first_valid_sample=true")
                 measurement_ready = True
 
         led_state = 1 if result["alarm"] else 0
         led.value(led_state)
+        if workload is not None and result['changed']:
+            # Timestamp the LED transition before USB log writes can block.
+            event_id = '{}-e{:06d}'.format(publisher.session_id, publisher.event_sequence + 1)
+            workload.transition(result, event_id)
         tick_ms = clock.ticks_ms()
         # Successive differences stay unambiguous across many tick wraps,
         # provided consecutive samples remain less than half a period apart.
@@ -121,6 +137,8 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
         _print_sample(
             elapsed_s, tick_ms, result, led_state, heap.mem_free(),
             processor.invalid_count, sensor_errors, error)
+        if workload is not None:
+            workload.sample(result, tick_ms)
         if result["changed"]:
             transition = "activated" if result["alarm"] else "cleared"
             print(
@@ -153,7 +171,13 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
             next_sample_ms = clock.ticks_add(next_sample_ms, sampling_ms)
             remaining_ms = clock.ticks_diff(
                 next_sample_ms, clock.ticks_ms())
-        clock.sleep_ms(remaining_ms)
+        if sync is None:
+            clock.sleep_ms(remaining_ms)
+        else:
+            while remaining_ms > 0:
+                sync.service()
+                clock.sleep_ms(min(10, remaining_ms))
+                remaining_ms = clock.ticks_diff(next_sample_ms, clock.ticks_ms())
         next_sample_ms = clock.ticks_add(next_sample_ms, sampling_ms)
 
 
@@ -203,6 +227,27 @@ def main(max_samples=None, publisher=None):
               config.SAMPLING_MS, config.FILTER_WINDOW,
               config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C))
     options = {"max_samples": max_samples}
+    schedule_file = getattr(config, 'EXPERIMENT_SCHEDULE_FILE', None)
+    if schedule_file:
+        import json
+        import hashlib
+        import binascii
+        from experiment_workload import Workload, UsbSync
+        if publisher is None:
+            raise ValueError('M10 scheduled mode requires a publisher/session ID')
+        with open(schedule_file, 'rb') as source:
+            data = source.read()
+        digest = binascii.hexlify(hashlib.sha256(data).digest()).decode()
+        if digest != config.EXPERIMENT_SCHEDULE_SHA256:
+            raise ValueError('M10 schedule hash mismatch')
+        document = json.loads(data)
+        if (document['on_c'] != config.ALARM_THRESHOLD_C or document['off_c'] != config.ALARM_CLEAR_C
+                or document['filter_window'] != config.FILTER_WINDOW
+                or document['sampling_ms'] != config.SAMPLING_MS
+                or not config.TEMP_MIN_C <= document['low_c'] < document['high_c'] <= config.TEMP_MAX_C):
+            raise ValueError('M10 schedule/config mismatch')
+        options['workload'] = Workload(document, time, publisher.session_id, digest)
+        options['sync'] = UsbSync(options['workload'])
     if publisher is not None:
         options["publisher"] = publisher
         options["publish_ms"] = publish_ms
