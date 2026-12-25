@@ -1,4 +1,4 @@
-"""Opt-in desktop smoke checks; no broker or physical Pico is started.
+"""Setup regression tests and opt-in desktop checks; no broker/Pico is started.
 
 Run with IOT_GUI_TESTS=1 in a desktop session with Tk available.
 """
@@ -12,6 +12,49 @@ import unittest
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class ReplaySetupTests(unittest.TestCase):
+    """Exercise GUI setup validation without creating desktop windows."""
+
+    def setUp(self):
+        with patch.object(sys, 'path', [str(ROOT / 'pc'), *sys.path]):
+            self.module = importlib.import_module('experiment_gui')
+            schedules = importlib.import_module('generate_schedule')
+        (ROOT / 'data').mkdir(exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir=ROOT / 'data')
+        self.addCleanup(self.temp.cleanup)
+        output = Path(self.temp.name)
+        client = output / 'client.json'
+        client.write_text('{}')
+        self.schedule = output / 'pilot_01.json'
+        schedules.save(schedules.generate(101, 600), self.schedule)
+        self.app = self.module.ExperimentApp.__new__(self.module.ExperimentApp)
+        values = dict(capture_enabled=False, port='COM8', broker_exe=sys.executable,
+                      broker_config=str(output / 'unused.conf'), client_config=str(client),
+                      duration='600', on_c='22.5', off_c='22.0', manage_broker=False,
+                      deploy=False, workload_mode='real-demo', seed='31', episodes='15',
+                      schedule_file=str(self.schedule))
+        for name, value in values.items():
+            setattr(self.app, name, Mock(get=Mock(return_value=value)))
+        self.app.worker = None
+        self.app.root = Mock()
+
+    def test_replay_in_real_demo_shows_error_without_starting_hardware(self):
+        with patch.object(self.module.messagebox, 'showerror') as error, \
+                patch.object(self.module, 'ExperimentController') as controller:
+            self.app.start()
+        error.assert_called_once()
+        self.assertIn('Select scheduled workload mode', error.call_args.args[1])
+        controller.assert_not_called()
+        self.assertIsNone(self.app.worker)
+
+    def test_scheduled_replay_preserves_the_selected_schedule(self):
+        self.app.workload_mode.get.return_value = 'scheduled'
+        settings = self.app.settings()
+        self.assertEqual(settings.schedule_file, self.schedule.resolve())
+        self.assertEqual(settings.schedule_document()['seed'], 101)
+        self.assertEqual(settings.schedule_document()['total_ms'], 620000)
 
 
 @unittest.skipUnless(os.environ.get('IOT_GUI_TESTS') == '1', 'opt-in Tk desktop checks')

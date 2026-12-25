@@ -43,6 +43,9 @@ class ExperimentSettings:
     def validate(self):
         if self.workload_mode not in ('real-demo', 'scheduled'):
             raise ValueError('Select real-demo or scheduled workload mode')
+        if self.schedule_file is not None and self.workload_mode != 'scheduled':
+            raise ValueError('Select scheduled workload mode to replay a schedule, '
+                             'or clear the replay file for a real-demo run.')
         if not self.port.strip():
             raise ValueError('Select the Pico serial port.')
         if (type(self.duration_s) is not int or self.duration_s < 10

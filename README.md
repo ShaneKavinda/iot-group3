@@ -173,6 +173,16 @@ IPv4 endpoints in **Capture setup**, then start the run. The GUI captures before
 Pico boot and saves raw PCAP/quality evidence in `pcaps/` and approved packet CSV
 in `metadata_only/` after a passing audit. See the [M11 guide](docs/M11-pi.md).
 
+M12 adds offline 5 s windows, private onset labels and independent dataset
+reservations. Follow the [M12 guide](docs/M12-pi.md) to reserve schedules, collect
+and review two pilots, freeze the protocol, then collect the four training,
+two validation and two test sessions. `pc/make_windows.py` produces unlabeled
+metadata features; `pc/build_dataset.py` audits schedules, clocks, artifacts and
+splits before writing separate feature/label files. **M12 is complete:**
+`data/m12_dataset_v1/` passed physical dataset acceptance with ten independent
+sessions, 1,200 windows (960 excluding pilots), 20 model features and separate
+private labels. See the [acceptance evidence](results/m12_summary.json).
+
 The [experiment GUI](docs/experiment_gui.md) starts the broker, checks the PC
 TLS client, uploads the Pico application, and records the experiment. Choose the
 serial port, duration in seconds, and alarm thresholds in degrees C, then select

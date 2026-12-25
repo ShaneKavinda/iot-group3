@@ -43,6 +43,17 @@ class ExperimentControlTests(unittest.TestCase):
         replace(self.settings, duration_s=10).validate()
         replace(self.settings, manage_broker=False, broker_config=self.root / 'missing').validate()
 
+    def test_replay_in_real_demo_is_rejected_before_hardware_or_output(self):
+        self.controller.settings = replace(self.settings, schedule_file=self.root / 'replay.json')
+        with patch.object(control.run_m09, 'record') as record, \
+                patch.object(control.subprocess, 'Popen') as popen:
+            with self.assertRaisesRegex(ValueError, 'Select scheduled workload mode'):
+                self.controller.run()
+        record.assert_not_called()
+        popen.assert_not_called()
+        self.assertIsNone(self.controller.output)
+        self.assertFalse((self.root / 'data/experiments').exists())
+
     def test_runtime_config_preserves_tls_and_redirects_all_broker_output(self):
         original = self.config.read_bytes()
         self.controller.output = self.root

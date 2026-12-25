@@ -12,11 +12,11 @@ Update the counts as milestones are completed. Optional work does not count towa
 |---|---|---:|---|
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
-| 2. Capture and baseline attack | M10-M14 | 2/5 | Measurable held-out baseline event inference |
+| 2. Capture and baseline attack | M10-M14 | 3/5 | Measurable held-out baseline event inference |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **11/27** | Gates 0 and 1 passed; Gates 2–5 pending |
+| **Core total** | **M01-M27** | **12/27** | Gates 0 and 1 passed; Gates 2–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -221,8 +221,8 @@ physical run was performed for this retrospective sign-off.
 ## Phase 2: Capture and baseline attack
 
 Implementation sequence, proposed files, dataset protocol and acceptance checks:
-[Phase 2 implementation plan](phase2_implementation_plan.md). This is planned
-work; M10–M14 remain unchecked until their evidence passes review.
+[Phase 2 implementation plan](phase2_implementation_plan.md). M10/M11/M12 are
+complete, including M12's accepted independent dataset. M13/M14 remain planned.
 
 ### M10 - Generate repeatable events and private ground truth
 
@@ -268,18 +268,41 @@ packets, one TLS 1.3 flow, zero drops/off-flow packets/truncation/missing segmen
 and 557 rows with exactly the approved metadata columns. Capture and CSV hashes
 match; normal readiness/closure and application restoration are recorded.
 See the [physical acceptance record](M11-pi.md#accepted-physical-capture) and
-[reviewed summary](../results/m11_summary.json). M12–M14 and Gate 2 remain pending.
+[reviewed summary](../results/m11_summary.json). M13/M14 and Gate 2 remain pending.
 
 ### M12 - Build labeled windows and independent splits
 
-- [ ] **Milestone complete**
-- [ ] Define the fixed window size, onset labeling rule/tolerance, and behavior for empty windows.
-- [ ] Generate timing/size features from metadata; attach labels separately for training/scoring.
-- [ ] Split whole sessions and event schedules, prevent overlap across splits, and report class prevalence.
+- [x] **Milestone complete**
+- [x] Define the fixed window size, onset labeling rule/tolerance, and behavior for empty windows.
+- [x] Generate timing/size features from metadata; attach labels separately for training/scoring.
+- [x] Split whole sessions and event schedules, prevent overlap across splits, and report class prevalence.
 
 **Depends on:** M10, M11.  
 **Done when:** A split manifest demonstrates no shared sessions or held-out schedules across training and testing.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Shane (physical collection), Codex (implementation/audit),
+2026-12-25:
+[M12 workflow and validation](M12-pi.md), [protocol](../experiments/phase2_protocol.json),
+and [reviewed acceptance evidence](../results/m12_summary.json).
+The physical dataset build passed with `accepted_for_training: true` in
+`data/m12_dataset_v1/events_private/dataset-manifest.json`. Ten distinct device
+sessions/schedules comprise two pilots, four training, two validation and two
+test sessions. All nonpilot captures followed the 2026-12-25 16:01:23 UTC freeze
+in `data/m12_frozen_plan_v1/`; pilot evidence still matches the frozen review.
+
+Each session passed M10/M11 and M12 checks and contributes 120 windows with 20
+allowed model features. Training has 480 windows (120 positive/360 negative),
+validation 240 (60/180), and test 240 (60/180). The two pilots have 240 windows
+(60/180) and are excluded from evaluation. All splits are session/schedule
+disjoint and have 25% positive prevalence, with zero ambiguous windows.
+Maximum clock uncertainty is 0.068324 s (rounded up), below 0.5 s; full observer
+coverage and zero drops/missing segments/reconnects are verified. Raw and derived
+hashes match, and independent window sums match 5,736 packets/758,576 IPv4 bytes.
+These are real Pico/BMP280/TLS captures with scheduled simulated alarm input.
+
+The independent acceptance report is saved privately as
+`data/m12_dataset_v1/events_private/acceptance-verification.json`.
+All 15 M12 tests pass; full host suite: 191 passed, 12 opt-in skips (203 run).
+No model training or preprocessing was performed. M13/M14 and Gate 2 remain pending.
 
 ### M13 - Measure the baseline attacker
 

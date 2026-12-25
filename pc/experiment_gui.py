@@ -224,7 +224,7 @@ class ExperimentApp:
                                       episodes=int(self.episodes.get()) if self.workload_mode.get() == 'scheduled'
                                       and not self.schedule_file.get() else 15,
                                       schedule_file=Path(self.schedule_file.get()).resolve()
-                                      if self.workload_mode.get() == 'scheduled' and self.schedule_file.get() else None,
+                                      if self.schedule_file.get() else None,
                                       capture_config=capture_config)
         settings.validate()
         return settings

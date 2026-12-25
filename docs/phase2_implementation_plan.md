@@ -1,6 +1,7 @@
 # Phase 2 implementation plan: capture and baseline event inference
 
-Status: planned; M10–M14 remain incomplete. Entry gates: M05 verified TLS and
+Status: M10/M11/M12 complete, including the accepted independent labeled dataset;
+M13/M14 planned. Entry gates: M05 verified TLS and
 M09 stable real-sensor application are complete. This plan implements the
 [Phase 2 milestones](implementation_milestones.md#phase-2-capture-and-baseline-attack)
 and source-plan sections [5.2, 7–9 and 10](iot_inference_defense_implementation_plan.md).
@@ -247,6 +248,10 @@ training/scoring boundary; the learner should not traverse raw session folders.
 Run relevant syntax and behavior checks after each implementation increment.
 Use the two pilot runs to freeze proposed timing, schedule and dataset choices;
 record changes explicitly. Owners should be assigned when each milestone starts.
-The next concrete implementation is M10's schedule schema/generator and the
-shared sensor-loop adapter, followed by its runtime tests; M11 can proceed
-independently against synthetic capture fixtures before the first live pilot.
+M12 is complete: both pilots passed, the protocol was frozen on 2026-12-25 at
+16:01:23 UTC, and all eight nonpilot sessions were collected after that freeze.
+`data/m12_dataset_v1/events_private/dataset-manifest.json` reports
+`accepted_for_training: true`, session/schedule disjointness and both classes in
+every split. The [M12 workflow](M12-pi.md) records the source bindings and
+acceptance evidence. M13 can now consume the fixed training/validation/test
+splits; pilots remain excluded and preprocessing must be fitted on training only.

@@ -69,12 +69,25 @@ for scheduled runs and disables the physical LED observation form; see the
 physical replay acceptance. Scheduled-workload acceptance is independent of the
 M11 packet-capture audit.
 
+The **Workload** dropdown starts in **real-demo** on each launch. Select
+**scheduled** explicitly for replay: selecting a file alone does not change the
+mode. A replay file with real-demo mode now produces a setup error before any
+broker or device operation; clear the file to run a physical warming/cooling demo.
+
 M11 capture is now available through **Capture Pico/broker packets** and the
 **Capture setup** tab. Select the Wireshark interface and explicit Pico/broker
 IPv4 addresses; the broker endpoint must match the PC configuration. The GUI
 checks readiness before boot, keeps capture through drain/cleanup, and reports
 M11 acceptance separately from the M09/M10 application audit. See the
 [capture/export guide](M11-pi.md) for private files, whitelist and quality checks.
+
+For M12, follow the [GUI collection checklist](M12-pi.md#gui-collection-checklist).
+Use **scheduled**, a **600 s** analysis duration, each reserved replay schedule,
+and M11 capture together. Collect and review two pilots, freeze the protocol,
+then collect four training, two validation and two test sessions from the frozen
+plan. Record each assignment's new run folder in the private bindings JSON.
+Both M10 and M11 must pass per run; final M12 acceptance comes from the audited
+dataset build, rather than a GUI status or the synthetic host tests.
 
 ## Automatic files
 
