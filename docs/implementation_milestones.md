@@ -12,11 +12,11 @@ Update the counts as milestones are completed. Optional work does not count towa
 |---|---|---:|---|
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
-| 2. Capture and baseline attack | M10-M14 | 3/5 | Measurable held-out baseline event inference |
+| 2. Capture and baseline attack | M10-M14 | 4/5 | Measurable held-out baseline event inference; M14 review pending |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **12/27** | Gates 0 and 1 passed; Gates 2–5 pending |
+| **Core total** | **M01-M27** | **13/27** | Gates 0 and 1 passed; Gates 2–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -222,7 +222,8 @@ physical run was performed for this retrospective sign-off.
 
 Implementation sequence, proposed files, dataset protocol and acceptance checks:
 [Phase 2 implementation plan](phase2_implementation_plan.md). M10/M11/M12 are
-complete, including M12's accepted independent dataset. M13/M14 remain planned.
+complete, including M12's accepted independent dataset. M13 is measured and
+complete; M14 and Gate 2 remain pending.
 
 ### M10 - Generate repeatable events and private ground truth
 
@@ -268,7 +269,8 @@ packets, one TLS 1.3 flow, zero drops/off-flow packets/truncation/missing segmen
 and 557 rows with exactly the approved metadata columns. Capture and CSV hashes
 match; normal readiness/closure and application restoration are recorded.
 See the [physical acceptance record](M11-pi.md#accepted-physical-capture) and
-[reviewed summary](../results/m11_summary.json). M13/M14 and Gate 2 remain pending.
+[reviewed summary](../results/m11_summary.json). At M11 acceptance, M13/M14
+and Gate 2 remained pending; see their current status below.
 
 ### M12 - Build labeled windows and independent splits
 
@@ -302,18 +304,34 @@ These are real Pico/BMP280/TLS captures with scheduled simulated alarm input.
 The independent acceptance report is saved privately as
 `data/m12_dataset_v1/events_private/acceptance-verification.json`.
 All 15 M12 tests pass; full host suite: 191 passed, 12 opt-in skips (203 run).
-No model training or preprocessing was performed. M13/M14 and Gate 2 remain pending.
+No model training or preprocessing was performed during M12. At that acceptance,
+M13/M14 and Gate 2 remained pending; see their current status below.
 
 ### M13 - Measure the baseline attacker
 
-- [ ] **Milestone complete**
-- [ ] Implement a transparent count/size/burst detector and one simple learned classifier.
-- [ ] Evaluate on held-out B0 sessions against majority-class/random reference performance.
-- [ ] Save precision, recall, F1, false-positive rate, balanced accuracy, and confusion matrices.
+- [x] **Milestone complete**
+- [x] Implement a transparent count/size/burst detector and one simple learned classifier.
+- [x] Evaluate on held-out B0 sessions against majority-class/random reference performance.
+- [x] Save precision, recall, F1, false-positive rate, balanced accuracy, and confusion matrices.
 
 **Depends on:** M12.  
 **Done when:** Baseline performance is measured without tuning on held-out test labels.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex, 2026-12-26:
+[M13 baseline](M13-baseline.md), [aggregate evidence](../results/m13_summary.json)
+and [implementation plan](M13-implementation-plan.md). Run `data/m13_v1` froze
+all choices before first test-label access. The primary rule (largest IPv4
+packet length >= 407 bytes) scored 240 held-out windows across two independent
+sessions: TN=180, FP=0, FN=0, TP=60; precision/recall/F1/balanced accuracy=1,
+FPR=0. Both references, all three logistic projections and 20 validation-only
+permutation fits are saved. Reproduction and an independent 3,015-report audit
+passed. All 28 M13 tests passed; host suite: 224 passed, 12 skipped (236 run).
+The numerical comparison passes; M14 signal/timeline review and Gate 2 remain pending.
+
+A separate [physical alarm-delivery proof of concept](natural_alarm_delivery_poc.md)
+has measured transfer from scheduled training to the archived physical run:
+8/8 delivery windows detected with zero false positives, using only encrypted
+traffic metadata. Its receipt-time target, diagrams and limits are documented
+separately from the now-measured M13 onset-target protocol.
 
 ### M14 - Validate that the baseline leaks event information
 

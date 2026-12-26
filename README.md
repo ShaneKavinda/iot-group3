@@ -182,6 +182,14 @@ splits before writing separate feature/label files. **M12 is complete:**
 `data/m12_dataset_v1/` passed physical dataset acceptance with ten independent
 sessions, 1,200 windows (960 excluding pilots), 20 model features and separate
 private labels. See the [acceptance evidence](results/m12_summary.json).
+**M13 is complete:** the frozen primary size rule detected all 60 onset windows
+across two held-out B0 sessions with zero false positives (240 windows total).
+The [M13 baseline guide](docs/M13-baseline.md) documents selection, freezing,
+scoring and reproduction; [aggregate evidence](results/m13_summary.json)
+includes references, ablations and the independent audit. M14 and Gate 2 remain pending.
+The [physical alarm-delivery proof of concept](docs/natural_alarm_delivery_poc.md)
+includes the measured eight-event result, prediction timeline, confusion matrices
+and reproduction commands using the archived physical capture.
 
 The [experiment GUI](docs/experiment_gui.md) starts the broker, checks the PC
 TLS client, uploads the Pico application, and records the experiment. Choose the

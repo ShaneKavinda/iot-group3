@@ -1,7 +1,7 @@
 # Phase 2 implementation plan: capture and baseline event inference
 
-Status: M10/M11/M12 complete, including the accepted independent labeled dataset;
-M13/M14 planned. Entry gates: M05 verified TLS and
+Status: M10–M13 complete, including the accepted independent labeled dataset
+and measured held-out baseline; M14 and Gate 2 pending. Entry gates: M05 verified TLS and
 M09 stable real-sensor application are complete. This plan implements the
 [Phase 2 milestones](implementation_milestones.md#phase-2-capture-and-baseline-attack)
 and source-plan sections [5.2, 7–9 and 10](iot_inference_defense_implementation_plan.md).
@@ -144,6 +144,18 @@ declared extension rule instead of moving test sessions into training.
 
 ## M13 — Baseline inference and reference models
 
+The detailed [M13 implementation plan](M13-implementation-plan.md) specifies
+the modules, bounded model search, test-isolation stages, metrics and acceptance
+tests against the accepted M12 dataset. M13 is implemented and measured; use
+the runnable commands in [M13 baseline](M13-baseline.md) and its
+[aggregate evidence](../results/m13_summary.json). The sequence below records
+the design overview.
+
+The separate [physical alarm-delivery proof of concept](natural_alarm_delivery_poc.md)
+now demonstrates eight correctly detected delivery windows on one archived
+physical run. Its host receipt labels differ from the now-measured M13
+device-onset protocol. M14's signal review and gate decision remain pending.
+
 1. Add `pc/train_attacker.py` with two candidates: a transparent rule using
    packet count, maximum packet size and/or burst size, and a logistic-regression
    pipeline using the installed scikit-learn library. Keep model families small;
@@ -253,5 +265,7 @@ M12 is complete: both pilots passed, the protocol was frozen on 2026-12-25 at
 `data/m12_dataset_v1/events_private/dataset-manifest.json` reports
 `accepted_for_training: true`, session/schedule disjointness and both classes in
 every split. The [M12 workflow](M12-pi.md) records the source bindings and
-acceptance evidence. M13 can now consume the fixed training/validation/test
-splits; pilots remain excluded and preprocessing must be fitted on training only.
+acceptance evidence. M13 used the fixed training/validation/test splits with
+pilots excluded and preprocessing fitted on training only. Its frozen primary
+detector achieved F1/balanced accuracy 1.0 and zero false positives across 240
+held-out windows. M14 must review signal validity and timelines before Gate 2.
