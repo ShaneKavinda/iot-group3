@@ -395,7 +395,9 @@ restoration and LED output 0 were checked. See the M15 guide and aggregate
 
 **Depends on:** M14.  
 **Done when:** Logs and capture confirm slot behavior and explain event delivery under bursts and recovery.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Claude (implementation), Rubina (owner), 2026-12-27:
+[M16 fixed-rate sending](M16-pi.md). Code, host tests and a loopback simulation are
+done. The boxes stay open until a Pico run with packet capture passes `pc/check_m16.py`.
 
 ### M17 - Implement D3 combined mode
 

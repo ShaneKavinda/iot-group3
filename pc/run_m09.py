@@ -21,6 +21,7 @@ import serial
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('main.py', 'sensor_loop.py', 'telemetry.py', 'defense.py', 'mqtt_tls.py',
            'wifi.py', 'events.py', 'bmp280.py', 'experiment_workload.py')
+DEFENSE_MODES = ('B0', 'D1', 'D2')  # Baseline, padding, fixed-rate slots.
 
 
 def defense_options(mode='B0', padding_target_bytes=320):
@@ -324,7 +325,8 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--config', type=Path, default=ROOT / 'pc/config.local.json')
     parser.add_argument('--schedule', type=Path, help='Replay a stored M10 schedule (private)')
-    parser.add_argument('--defense-mode', choices=('B0', 'D1'), default='B0')
+    parser.add_argument('--defense-mode', choices=DEFENSE_MODES, default='B0',
+                        help='B0 baseline (default), D1 padding, or D2 fixed-rate slots')
     parser.add_argument('--padding-target-bytes', type=int, default=320,
                         help='D1 MQTT application payload size, bytes (default 320)')
     parser.add_argument('--on-c', type=float, required=True, help='Activation threshold, degrees C')

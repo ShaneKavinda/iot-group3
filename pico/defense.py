@@ -1,8 +1,8 @@
-"""Shared defense helpers for B0 baseline and D1 payload padding.
+"""Shared defense modes: B0 baseline, D1 payload padding, D2 fixed-rate slots.
 
-D2/D3 scheduling belongs in later milestones; this module only encodes the
-MQTT application payload. Equal application sizes do not imply equal wire
-sizes under TCP/TLS.
+This module encodes the MQTT application payload and says which modes use
+fixed slots; sensor_loop.py keeps the slot schedule. Equal application sizes do
+not imply equal wire sizes under TCP/TLS.
 """
 
 try:
@@ -12,7 +12,8 @@ except ImportError:
 
 MODES = ("B0", "D1", "D2", "D3")
 PADDING_MODES = ("D1", "D3")
-IMPLEMENTED_MODES = ("B0", "D1")
+FIXED_RATE_MODES = ("D2", "D3")
+IMPLEMENTED_MODES = ("B0", "D1", "D2")
 PAD_FIELD = "pad"
 PAD_CHAR = b"x"
 # Selected for M15 from measured B0 alarm payloads (241-247 B) plus pad-field
@@ -48,6 +49,11 @@ def validate_mode(mode):
 def mode_uses_padding(mode):
     """True when the mode must emit fixed-length application payloads."""
     return normalize_mode(mode) in PADDING_MODES
+
+
+def mode_uses_fixed_rate(mode):
+    """True when the mode must send exactly one message per publish slot."""
+    return normalize_mode(mode) in FIXED_RATE_MODES
 
 
 def _padding_prefix(message, dumps=None):

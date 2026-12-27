@@ -29,7 +29,7 @@ remain historical rejected attempts; no new physical capture was needed.
 
 Use the provisioned Pico W/BMP280, MicroPython 1.29.0 TLS 1.3 build, trusted CA,
 Wi-Fi/MQTT credentials, and authenticated broker from M05/M08. Deploy the current
-seven application sources in `pico/` first. The runner verifies their hashes
+nine application sources in `pico/` first. The runner verifies their hashes
 against the board before changing thresholds. Require 1000 ms sampling,
 5000 ms publication, QoS 0, publication/reconnect enabled,
 `WIFI_POWER_SAVE = False` (the default), and persistent `WATCHDOG_MS = None`.

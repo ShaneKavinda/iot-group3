@@ -70,7 +70,7 @@ the exact original configuration afterward.
 
 The CLI invocation below is illustrative; the accepted physical runs above used
 the GUI. Start the provisioned broker and deploy all current `run_m09.SOURCES`
-(eight files, including `experiment_workload.py`) first, or use GUI source upload.
+(nine files, including `experiment_workload.py` and `defense.py`) first, or use GUI source upload.
 
 ```powershell
 $m10Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'

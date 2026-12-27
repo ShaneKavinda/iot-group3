@@ -9,6 +9,8 @@ except ImportError:
 
 import defense
 
+MAX_QUEUED_ALARMS = 8  # D2: at one alarm per slot, 8 alarms need 8 slots (40 s).
+
 
 class CheckedWrites:
     """Preserve the MQTT client while rejecting incomplete stream writes.
@@ -75,6 +77,10 @@ class TelemetryPublisher:
                 padding_target_bytes)
         else:
             self.padding_target_bytes = None
+        # M16: alarms wait here for the next slot, oldest first.
+        self.fixed_rate = defense.mode_uses_fixed_rate(self.defense_mode)
+        self.alarm_queue = []
+        self.slot = 0
 
     def _drop_connection(self):
         """Close the broken socket so the next publish slot reconnects."""
@@ -111,7 +117,63 @@ class TelemetryPublisher:
         self.event_sequence += 1
         event_state = "active" if result["alarm"] else "cleared"
         event_id = "{}-e{:06d}".format(self.session_id, self.event_sequence)
+        if self.fixed_rate:
+            return self._queue_alarm(result, event_state, event_id)
         return self._publish("alarm", result, event_state, event_id)
+
+    @property
+    def queued_events(self):
+        return len(self.alarm_queue)
+
+    def _queue_alarm(self, result, event_state, event_id):
+        """Keep the reading that caused the alarm until a slot can carry it."""
+        if len(self.alarm_queue) >= MAX_QUEUED_ALARMS:
+            # Keep the newest alarms, so the receiver ends with the right state.
+            print("M16 event=dropped session_id={} event_id={} reason=queue_full".format(
+                self.session_id, self.alarm_queue.pop(0)[2]))
+        reading = {key: result[key] for key in (
+            "valid", "proc_temp_c", "proc_pressure_pa", "alarm")}
+        self.alarm_queue.append((reading, event_state, event_id, self.slot))
+        print("M16 event=queued session_id={} event_id={} after_slot={} queued_events={}".format(
+            self.session_id, event_id, self.slot, len(self.alarm_queue)))
+        return True
+
+    def skip_slots(self, count):
+        """Count slots that passed while the loop was busy; never catch up."""
+        print("M16 slots_missed session_id={} first_slot={} count={}".format(
+            self.session_id, self.slot + 1, count))
+        self.slot += count
+
+    def publish_slot(self, result, fresh=True):
+        """M16: send one message for this slot: the oldest alarm, else telemetry.
+
+        result is the latest valid reading or None; fresh is False when newer
+        sensor reads failed. A slot that has to reconnect sends no message, so
+        the next message is on a slot again. A failed alarm stays queued.
+        """
+        self.slot += 1
+        content, event_id, waited, sent = "none", "none", 0, False
+        if not self.connected:
+            reconnected = self.reconnect is not None and self._try_reconnect()
+            outcome = "reconnected" if reconnected else "disconnected"
+        elif self.alarm_queue:
+            reading, event_state, event_id, queued_slot = self.alarm_queue[0]
+            content, waited = "alarm", self.slot - queued_slot
+            sent = self._publish("alarm", reading, event_state, event_id)
+            if sent:
+                self.alarm_queue.pop(0)
+            outcome = "sent" if sent else "failed"
+        elif result is None:
+            outcome = "no_reading"
+        else:
+            content = "telemetry" if fresh else "last_valid_telemetry"
+            sent = self._publish("telemetry", result)
+            outcome = "sent" if sent else "failed"
+        print("M16 slot={} session_id={} outcome={} content={} event_id={} "
+              "waited_slots={} queued_events={}".format(
+                  self.slot, self.session_id, outcome, content, event_id, waited,
+                  len(self.alarm_queue)))
+        return sent
 
     def _publish(self, kind, result, event_state=None, event_id=None):
         if not result.get("valid"):

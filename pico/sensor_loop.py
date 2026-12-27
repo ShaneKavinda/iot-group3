@@ -1,4 +1,4 @@
-"""Real sensor/LED loop with optional B0 publication and M10 scheduled input."""
+"""Real sensor/LED loop with optional publication and M10 scheduled input."""
 import gc
 import time
 
@@ -37,10 +37,10 @@ def _print_sample(elapsed_s, tick_ms, result, led_state, free_heap_bytes,
             invalid_count, sensor_errors, error))
 
 
-def _publish_safely(publisher, method_name, result):
+def _publish_safely(publisher, method_name, *args):
     """Keep telemetry errors from interrupting sensor processing or LED state."""
     try:
-        getattr(publisher, method_name)(result)
+        getattr(publisher, method_name)(*args)
     except Exception as error:
         print("M07 publish_callback=failed kind={} error={}".format(
             method_name.replace("publish_", ""),
@@ -50,10 +50,39 @@ def _publish_safely(publisher, method_name, result):
 def _print_diagnostics(publisher, tick_ms, free_heap_bytes, led_state):
     """M08 device-debug line; private diagnostics, never attacker features."""
     print("M08 diag session_id={} pico_ticks_ms={} free_heap_bytes={} "
-          "queued_events=0 reconnect_count={} connected={} led_state={}".format(
+          "queued_events={} reconnect_count={} connected={} led_state={}".format(
               getattr(publisher, "session_id", "none"), tick_ms, free_heap_bytes,
+              getattr(publisher, "queued_events", 0),
               getattr(publisher, "reconnect_count", 0),
               int(bool(getattr(publisher, "connected", True))), led_state))
+
+
+def _run_due_slot(publisher, next_slot_ms, publish_ms, sampling_ms, latest,
+                  fresh, clock, watchdog):
+    """M16: use the slot that is due, if any; return (next slot in ms, slot due).
+
+    Runs before the sensor read, so a slot starts at the same point whether or
+    not this sample raises an alarm. A slot reached more than half a sample late
+    is missed instead of sent off schedule or as a burst.
+    """
+    early_ms = clock.ticks_diff(next_slot_ms, clock.ticks_ms())
+    if 0 < early_ms < sampling_ms // 2:
+        clock.sleep_ms(early_ms)  # A sleep that ended early must not lose the slot.
+    late_ms = clock.ticks_diff(clock.ticks_ms(), next_slot_ms)
+    if late_ms < 0:
+        return next_slot_ms, False
+    missed = late_ms // publish_ms
+    on_time = late_ms % publish_ms <= sampling_ms // 2
+    if not on_time:
+        missed += 1
+    if missed:
+        publisher.skip_slots(missed)
+    if on_time:
+        if watchdog is not None:
+            watchdog.feed()  # A reconnect inside the slot can take seconds.
+        _publish_safely(publisher, "publish_slot", latest, fresh)
+    slots = missed + int(on_time)
+    return clock.ticks_add(next_slot_ms, slots * publish_ms), True
 
 
 def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
@@ -76,6 +105,9 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
             publish_ms = getattr(settings, "PUBLISH_MS", 5000)
         if type(publish_ms) is not int or publish_ms <= 0:
             raise ValueError("PUBLISH_MS must be a positive integer in ms")
+    fixed_rate = getattr(publisher, "fixed_rate", False) is True
+    if fixed_rate and publish_ms % sampling_ms:
+        raise ValueError("Fixed-rate modes need PUBLISH_MS as a multiple of SAMPLING_MS")
     processor = SensorProcessor(
         settings.TEMP_MIN_C, settings.TEMP_MAX_C,
         settings.PRESSURE_MIN_PA, settings.PRESSURE_MAX_PA,
@@ -90,12 +122,20 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
     sample_count = 0
     sensor_errors = 0
     measurement_ready = False
+    latest, fresh = None, False  # Newest valid result, and whether it is the last one.
     led.value(0)
     while max_samples is None or sample_count < max_samples:
         if sync is not None:
             sync.service()
         if watchdog is not None:
             watchdog.feed()
+        slot_due = False
+        if fixed_rate:
+            next_publish_ms, slot_due = _run_due_slot(
+                publisher, next_publish_ms, publish_ms, sampling_ms, latest,
+                fresh, clock, watchdog)
+            if watchdog is not None:
+                watchdog.feed()
         error = None
         try:
             raw_temp_c, raw_pressure_pa = bmp.read()
@@ -149,7 +189,16 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
                     str(result["alarm"]).lower(), led_state))
         sample_count += 1
 
-        if publisher is not None:
+        if fixed_rate:
+            fresh = result["valid"]
+            if fresh:
+                latest = result
+            if result["changed"]:
+                _publish_safely(publisher, "publish_alarm", result)  # Only queues it.
+            if slot_due:
+                _print_diagnostics(publisher, clock.ticks_ms(), heap.mem_free(),
+                                   led_state)
+        elif publisher is not None:
             now_ms = clock.ticks_ms()
             periodic_due = clock.ticks_diff(now_ms, next_publish_ms) >= 0
             while clock.ticks_diff(now_ms, next_publish_ms) >= 0:

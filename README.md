@@ -8,6 +8,9 @@ the default. M15 is complete: physical B0/D1 heap, delivery and capture evidence
 passed acceptance. A tested TCP-gap review verifies recovered stream coverage
 while preserving retransmission flags, raw captures and historical audit reports.
 
+[M16 D2 fixed-rate sending](docs/M16-pi.md) sends one message per 5 s slot, alarms
+included. It is host-tested and simulated; the Pico run is pending.
+
 ## Repository layout
 
 | Folder | Responsibility |

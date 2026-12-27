@@ -42,10 +42,12 @@ ALARM_CLEAR_C = 28.0  # Alarm clears below this temperature in degrees Celsius.
 LED_PIN = "LED"  # Pico W on-board LED board pin name.
 CHECK_BROKER_AT_BOOT = False  # Optional plain-TCP diagnostic; not TLS verification.
 PUBLISH_ENABLED = True  # Enable M07 B0 telemetry after M05 TLS provisioning.
-PUBLISH_MS = 5000
+PUBLISH_MS = 5000  # Publish interval; the slot length in D2.
 RECONNECT_ENABLED = True  # M08: reconnect after a failed publish (one try per publish slot).
 WATCHDOG_MS = None  # M08: e.g. 8000 to reset a hung board; RP2040 max is about 8388 ms.
-DEFENSE_MODE = "B0"  # B0 natural sizes; D1 pads MQTT application payloads.
+# B0 natural sizes and extra alarm messages; D1 pads MQTT application payloads;
+# D2 sends one message every PUBLISH_MS (a multiple of SAMPLING_MS), alarms included.
+DEFENSE_MODE = "B0"
 # M15: fits measured B0 alarms (241-247 B) plus pad-field overhead and headroom.
 # Overflow refuses the publish; raise this shared target instead of truncating.
 PADDING_TARGET_BYTES = 320
