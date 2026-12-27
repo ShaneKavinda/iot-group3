@@ -42,6 +42,10 @@ def decode_message(payload):
             raise ValueError("alarm message requires a matching event_id and event_state")
     elif "event_id" in message or "event_state" in message:
         raise ValueError("telemetry messages must not contain alarm event fields")
+    if "pad" in message:
+        # M15 D1: optional fixed-length filler; must be a string when present.
+        if not isinstance(message["pad"], str):
+            raise ValueError("pad must be a string when present")
     return message
 
 

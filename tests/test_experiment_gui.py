@@ -7,11 +7,18 @@ import os
 from pathlib import Path
 import sys
 import tempfile
-import tkinter as tk
 import unittest
 from unittest.mock import Mock, patch
 
+try:
+    import tkinter as tk
+except ModuleNotFoundError:  # Host Python without Tk bindings.
+    tk = None
+
 ROOT = Path(__file__).resolve().parents[1]
+
+if tk is None:
+    raise unittest.SkipTest('Tkinter is not available on this Python build')
 
 
 class ReplaySetupTests(unittest.TestCase):

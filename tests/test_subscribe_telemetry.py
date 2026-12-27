@@ -58,6 +58,15 @@ class SubscriberSchemaTests(unittest.TestCase):
 		self.assertEqual(telemetry["kind"], "telemetry")
 		self.assertEqual(alarm["event_state"], "cleared")
 
+	def test_accepts_optional_m15_pad_field(self):
+		padded = self.payload(pad="x" * 40)
+		message = self.subscriber.decode_message(padded)
+		self.assertEqual(message["pad"], "x" * 40)
+		receipt = self.subscriber.receipt_record(
+			"t0", "iot/group3/sensor", padded, False)
+		self.assertTrue(receipt["valid"])
+		self.assertEqual(receipt["payload_bytes"], len(padded))
+
 	def test_rejects_malformed_and_invalid_schema_messages(self):
 		cases = (
 			b"not json", b"[]", self.payload(schema_version=True),
@@ -65,6 +74,7 @@ class SubscriberSchemaTests(unittest.TestCase):
 			self.payload("alarm", alarm=True),
 			self.payload("alarm", event_id=""),
 			self.payload(event_id="unexpected"),
+			self.payload(pad=12),
 		)
 		for payload in cases:
 			with self.subTest(payload=payload), self.assertRaises(ValueError):

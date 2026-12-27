@@ -1,0 +1,45 @@
+{
+  "defense_mode": "D1",
+  "heap_note": "D1 allocates one UTF-8 payload of exactly padding_target_bytes per publish. Existing M08 free_heap_bytes diagnostics remain the on-device measurement path; no new hardware heap claim is made here.",
+  "host_encoded_application_bytes": {
+    "b0_natural": {
+      "alarm": 238,
+      "telemetry": 178
+    },
+    "d1_padded": {
+      "alarm": 320,
+      "telemetry": 320
+    }
+  },
+  "interpretation": "D1 equalizes MQTT application payload length. Equal application sizes do not guarantee identical IP/TCP/TLS frame lengths; M14 already measured ~160 B of non-application overhead on B0.",
+  "milestone": "M15",
+  "overflow_policy": "Refuse the publish when the empty-pad encoding already exceeds PADDING_TARGET_BYTES; increase the shared target instead of truncating.",
+  "padding_target_bytes": 320,
+  "publication_timing": "Unchanged B0 schedule: periodic telemetry plus immediate alarm publishes.",
+  "published_b0_wire_vs_application": {
+    "application_payload_bytes": {
+      "alarm_range": [
+        241,
+        247
+      ],
+      "source": "docs/M07-pi.md and docs/phase2_validation.md",
+      "telemetry_range": [
+        175,
+        185
+      ]
+    },
+    "observed_ipv4_length_bytes": {
+      "alarm_typical": 407,
+      "merged_telemetry_plus_alarm": 747,
+      "source": "docs/phase2_validation.md",
+      "telemetry_typical": 343
+    }
+  },
+  "sources": {
+    "pc/subscribe_telemetry.py": "2de59f09c65f2e95ef06cb8eab1a0b497abd0126908dad9d5c296cb8c8cf6f1a",
+    "pico/config.example.py": "f2315a9ab534c8ff693c08dd59ddebfc20ee6abbc0b65495831bbe4104602c19",
+    "pico/defense.py": "e2d6e25c108b8c11a22182f504cd1c8faea7b83e4ecc567df571dbfc13e69035",
+    "pico/telemetry.py": "2394d067c65091c33f0b6f0ed5685978e257938fc25327a3dfe9b52b6a455b03"
+  },
+  "subscriber_parsing": "Optional string field pad is accepted; B0 messages without pad remain valid."
+}

@@ -66,7 +66,9 @@ class ExperimentControlTests(unittest.TestCase):
         generated = (self.root / 'broker.runtime.private.conf').read_text()
         self.assertIn('tls_version tlsv1.3', generated)
         self.assertEqual(generated.count('log_dest'), 1)
-        self.assertIn('log_dest file ' + (self.root / 'broker.log').as_posix(), generated)
+        self.assertIn(
+            'log_dest file ' + (self.root / 'broker.log').resolve().as_posix(),
+            generated)
         self.assertEqual(self.config.read_bytes(), original)
         self.assertIn('-v', popen.call_args.args[0])
         self.assertEqual(popen.call_args.kwargs['cwd'], self.root)

@@ -52,9 +52,15 @@ class M10Tests(unittest.TestCase):
         clock = Clock()
         receipts, markers = [], []
         loop = load_loop()
-        spec = importlib.util.spec_from_file_location('m10_test_telemetry', ROOT / 'pico/telemetry.py')
-        telemetry = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(telemetry)
+        defense_spec = importlib.util.spec_from_file_location(
+            'defense', ROOT / 'pico/defense.py')
+        defense = importlib.util.module_from_spec(defense_spec)
+        defense_spec.loader.exec_module(defense)
+        with patch.dict(sys.modules, {'defense': defense}):
+            spec = importlib.util.spec_from_file_location(
+                'm10_test_telemetry', ROOT / 'pico/telemetry.py')
+            telemetry = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(telemetry)
 
         def publish(topic, payload, **kwargs):
             message = json.loads(payload)
