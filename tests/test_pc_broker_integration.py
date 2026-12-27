@@ -132,6 +132,80 @@ class BrokerIntegrationTests(unittest.TestCase):
             with self.subTest(qos=qos):
                 self.assertTrue(self.run_client({"qos": qos})["ok"])
 
+    def test_m15_publisher_delivery_and_subscriber_parsing_over_tls(self):
+        """Use actual firmware encoding and subscriber validation through Mosquitto."""
+        import ssl
+        import threading
+        import paho.mqtt.client as mqtt
+
+        def load(name, path):
+            spec = importlib.util.spec_from_file_location(name, ROOT / path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+
+        defense = load('defense', 'pico/defense.py')
+        with patch.dict(sys.modules, {'defense': defense}):
+            telemetry = load('m15_telemetry', 'pico/telemetry.py')
+        subscriber = load('m15_subscriber', 'pc/subscribe_telemetry.py')
+        ready, arrived = threading.Event(), threading.Event()
+        received = []
+        client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+        context = ssl.create_default_context(cafile=str(self.directory / 'ca.crt'))
+        context.minimum_version = ssl.TLSVersion.TLSv1_3
+        client.tls_set_context(context)
+        client.username_pw_set('fixture-user', 'fixture-only-password')
+        topic = 'iot/group3/m15'
+
+        def connected(client, userdata, flags, reason, properties):
+            if not reason.is_failure:
+                client.subscribe(topic, qos=1)
+
+        def subscribed(client, userdata, mid, reasons, properties):
+            if reasons and not any(reason.is_failure for reason in reasons):
+                ready.set()
+
+        def on_message(client, userdata, message):
+            received.append((message.topic, message.payload, message.retain))
+            arrived.set()
+
+        def publish(topic_bytes, payload, qos, retain):
+            info = client.publish(topic_bytes.decode('utf-8'), payload, qos=qos, retain=retain)
+            info.wait_for_publish(timeout=5)
+            self.assertTrue(info.is_published())
+
+        client.on_connect, client.on_subscribe = connected, subscribed
+        client.on_message = on_message
+        client.connect('localhost', self.port)
+        try:
+            client.loop_start()
+            self.assertTrue(ready.wait(5), 'TLS subscriber did not become ready')
+            for mode in ('B0', 'D1'):
+                for qos in (0, 1):
+                    with self.subTest(mode=mode, qos=qos):
+                        publisher = telemetry.TelemetryPublisher(
+                            type('Bridge', (), {'publish': staticmethod(publish)})(),
+                            topic, qos, 'pico-host-test', 'session', defense_mode=mode)
+                        for kind, alarm in (('telemetry', False), ('alarm', True), ('alarm', False)):
+                            arrived.clear()
+                            result = dict(valid=True, proc_temp_c=23.5, proc_pressure_pa=100000,
+                                          alarm=alarm, changed=kind == 'alarm')
+                            self.assertTrue(getattr(publisher, 'publish_' + kind)(result))
+                            self.assertTrue(arrived.wait(5), 'MQTT receipt timed out')
+                            received_topic, payload, retained = received[-1]
+                            decoded = subscriber.decode_message(payload)
+                            self.assertEqual(received_topic, topic)
+                            self.assertFalse(retained)
+                            self.assertEqual(decoded['kind'], kind)
+                            self.assertEqual(decoded['alarm'], alarm)
+                            self.assertEqual('pad' in decoded, mode == 'D1')
+                            if mode == 'D1':
+                                self.assertEqual(len(payload), 320)
+            self.assertEqual(len(received), 12)
+        finally:
+            client.disconnect()
+            client.loop_stop()
+
     def test_unresponsive_tls_peer_is_bounded(self):
         # A listening socket that never completes TLS exercises the hard deadline.
         with socket.socket() as listener:

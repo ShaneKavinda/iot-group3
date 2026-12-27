@@ -43,6 +43,16 @@ class ExperimentControlTests(unittest.TestCase):
         replace(self.settings, duration_s=10).validate()
         replace(self.settings, manage_broker=False, broker_config=self.root / 'missing').validate()
 
+    def test_d1_settings_are_recorded_and_forwarded_to_runner(self):
+        self.controller.settings = replace(self.settings, defense_mode='D1', padding_target_bytes=384)
+        with patch.object(self.controller, 'prepare'), \
+                patch.object(control.run_m09, 'record') as record:
+            result = self.controller.run()
+        self.assertEqual(result['defense_mode'], 'D1')
+        self.assertEqual(result['padding_target_bytes'], 384)
+        self.assertEqual(record.call_args.args[0].defense_mode, 'D1')
+        self.assertEqual(record.call_args.args[0].padding_target_bytes, 384)
+
     def test_replay_in_real_demo_is_rejected_before_hardware_or_output(self):
         self.controller.settings = replace(self.settings, schedule_file=self.root / 'replay.json')
         with patch.object(control.run_m09, 'record') as record, \

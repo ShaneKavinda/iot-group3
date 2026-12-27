@@ -89,7 +89,7 @@ def main():
             import mqtt_tls
             import defense
             from telemetry import TelemetryPublisher
-            defense_mode = defense.normalize_mode(
+            defense_mode = defense.validate_mode(
                 getattr(config, "DEFENSE_MODE", "B0"))
             padding_target_bytes = getattr(
                 config, "PADDING_TARGET_BYTES",

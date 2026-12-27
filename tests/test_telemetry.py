@@ -163,6 +163,31 @@ class TelemetryPublisherTests(unittest.TestCase):
 		self.assertEqual(self.client.calls, [])
 		self.assertEqual(publisher.sequence, 1)
 
+	def test_unsupported_modes_fail_during_publisher_initialization(self):
+		for mode in ('D2', 'D3'):
+			with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, 'not implemented'):
+				self.module.TelemetryPublisher(self.client, 'iot/group3/sensor', 0,
+					'pico-test', 'session', defense_mode=mode)
+
+	def test_overflow_keeps_connection_and_next_valid_alarm_is_deliverable(self):
+		reconnect = Mock()
+		publisher = self.module.TelemetryPublisher(
+			self.client, 'iot/group3/sensor', 1, 'pico-\u00b0C', 'session',
+			reconnect=reconnect, defense_mode='D1', padding_target_bytes=16)
+		self.assertFalse(publisher.publish_alarm(reading(alarm=True, changed=True)))
+		self.assertTrue(publisher.connected)
+		self.assertEqual(self.client.calls, [])
+		reconnect.assert_not_called()
+		publisher.padding_target_bytes = 320
+		self.assertTrue(publisher.publish_alarm(reading(alarm=False, changed=True)))
+		_, payload, qos, retain = self.client.calls[0]
+		self.assertEqual((len(payload), qos, retain), (320, 1, False))
+		message = json.loads(payload)
+		self.assertEqual(message['seq'], 1)
+		self.assertEqual(message['event_id'], 'session-e000002')
+		self.assertEqual(message['device_id'], 'pico-\u00b0C')
+		self.assertEqual(message['event_state'], 'cleared')
+
 
 class ReconnectTests(unittest.TestCase):
 	"""M08: a failed publish drops the connection; the next slot reconnects."""

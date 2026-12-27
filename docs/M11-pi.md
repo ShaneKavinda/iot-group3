@@ -136,6 +136,32 @@ Retransmission indicators are reported without claiming they prove capture
 loss. A failed audit removes stale `packets.csv` and leaves the quality report
 and raw evidence for diagnosis.
 
+### Recovered TCP-gap review, 2026-12-27
+
+`tcp.analysis.lost_segment` is an observation at a point in packet order, not
+proof that bytes remain absent at the end of the trace. M15 exposed this
+distinction: two D1 traces each contain a later 37-byte retransmission that
+fills the observed gap. Their raw loss flags remain counted in
+`missing_segments`; the acceptance gate now checks `unexplained_tcp_gaps`.
+
+When loss flags occur, the `wireshark-contiguity-and-unseen-ack-v1` policy uses
+the existing two-pass dissector's `tcp.stream.client.contiguity_count` and
+`tcp.stream.server.contiguity_count`. Every stream must finish with count 1 in
+both directions. Any `tcp.analysis.ack_lost_segment` or
+`tcp.analysis.spurious_retransmission` indication prevents explaining the gap.
+Absent or unsupported fields fail closed; this review needs Wireshark 4.6+.
+Installed Wireshark 5.0.0 was verified against its actual field output and the
+official [analysis guide](https://www.wireshark.org/docs/wsug_html_chunked/ChAdvTCPAnalysis.html)
+and [TCP field reference](https://www.wireshark.org/docs/dfref/t/tcp.html).
+
+Other acceptance gates remain in force. Actual TShark regression traces cover
+fully recovered data, a persistent hole, and bytes ACKed before a later
+retransmission; incomplete traces still fail. The seven-column CSV schema is
+unchanged. Coverage fields stay in private quality analysis, and retransmission
+packets remain in exported metadata. Reports record the policy and analyzer
+source SHA-256. Coverage establishes observed byte continuity, not capture of
+every original lost transmission or identical per-message wire sizes.
+
 The analyzer runs with an isolated Wireshark configuration and an empty TLS
 keylog preference. `editcap --discard-all-secrets` creates a temporary analysis
 copy, so embedded secrets cannot enable decryption. Original captures are not

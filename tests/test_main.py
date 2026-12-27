@@ -316,3 +316,24 @@ class MainFailureTests(unittest.TestCase):
             client, "iot/group3/sensor", 0, "pico-test",
             defense_mode="D1", padding_target_bytes=320)
         sensor_loop.main.assert_called_once_with(publisher=publisher)
+
+    def test_unimplemented_defense_modes_preserve_local_processing_without_connecting(self):
+        for mode in ('D2', 'D3'):
+            sensor_loop = types.SimpleNamespace(main=Mock())
+            wifi = types.SimpleNamespace(connect_to_lab_wifi=Mock())
+            broker = types.SimpleNamespace(check_broker_reachability=Mock())
+            tls = types.SimpleNamespace(sync_time=Mock(), make_client=Mock())
+            telemetry = types.SimpleNamespace(TelemetryPublisher=Mock())
+            config = types.SimpleNamespace(
+                CHECK_BROKER_AT_BOOT=False, PUBLISH_ENABLED=True, PUBLISH_MS=5000,
+                MQTT_TOPIC='iot/group3/sensor', MQTT_QOS=0,
+                MQTT_CLIENT_ID='pico-test', DEFENSE_MODE=mode)
+            with self.subTest(mode=mode), patch.dict(sys.modules, {
+                'wifi': wifi, 'mqtt_tls': tls, 'telemetry': telemetry,
+                'defense': load_defense()}):
+                main = load_main(config, sensor_loop, wifi, broker)
+                main.main()
+            wifi.connect_to_lab_wifi.assert_not_called()
+            tls.make_client.assert_not_called()
+            telemetry.TelemetryPublisher.assert_not_called()
+            sensor_loop.main.assert_called_once_with()

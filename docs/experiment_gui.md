@@ -7,12 +7,18 @@ Launch `run_experiments.cmd` on Windows, or run this from the repository root:
 ```
 
 The desktop application uses Python's bundled Tkinter and the existing project
-dependencies. It currently runs B0 with a real Pico W/BMP280, 1000 ms sampling,
+dependencies. It runs B0 or D1 with a real Pico W/BMP280, 1000 ms sampling,
 5000 ms publication, and MQTT QoS 0. Select the serial port, Mosquitto executable,
 broker configuration, PC configuration, duration in seconds, and alarm activation
 and clearing thresholds in degrees C. The default 632 s capture allows more than
 600 s between the first and last periodic receipt. Short setup trials down to
 10 s are allowed, but do not pass the M09 duration requirement.
+
+Select **Defense** independently of **Workload**. B0 is the default; D1 pads each
+MQTT application payload to **D1 payload target (bytes)**, default 320 bytes,
+while retaining the periodic and immediate-alarm schedule. The selected mode
+and target are recorded in the session and deployment manifest and temporarily
+override the saved board settings. See [M15](M15-pi.md) for paired-run validation.
 
 ## First use
 
@@ -36,10 +42,10 @@ server log remains managed externally.
 1. Select **Start experiment**. A new run folder is created automatically.
 2. The GUI starts Mosquitto and checks an authenticated, verified TLS MQTT
    publish/subscribe exchange on the setup topic.
-3. If source upload is selected, the eight application sources are copied from
+3. If source upload is selected, the nine application sources are copied from
    `pico/` to the board. The board's credentials and CA remain provisioned. The
    runner verifies deployed hashes, backs up the board configuration, and stages
-   the chosen alarm thresholds for this run.
+   the chosen alarm thresholds, defense mode and padding target for this run.
 4. The PC subscriber starts before the Pico's fresh hardware boot. Observe live
    device, subscriber, broker, and setup logs in their tabs. Warm the sensor until
    the LED turns ON, then release it to cool until OFF.

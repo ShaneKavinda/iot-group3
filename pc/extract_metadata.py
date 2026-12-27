@@ -20,10 +20,14 @@ READ_FIELDS = ('frame.time_epoch', 'ip.src', 'ip.dst', 'tcp.srcport', 'tcp.dstpo
                'ip.flags.mf', 'ip.frag_offset')
 TLS_FIELDS = ('tcp.stream', 'tcp.flags', 'tls.handshake.type',
               'tls.handshake.extensions.supported_version', 'tls.record.content_type', 'tls.record.opaque_type')
+GAP_FIELDS = ('tcp.stream', 'tcp.stream.client.contiguity_count',
+              'tcp.stream.server.contiguity_count', 'tcp.analysis.ack_lost_segment',
+              'tcp.analysis.spurious_retransmission')
+GAP_POLICY = 'wireshark-contiguity-and-unseen-ack-v1'
 
 
 def field_rows(tool, capture, config, fields, env, display_filter=None):
-    if not fields or not set(fields) <= set(READ_FIELDS + TLS_FIELDS + ('frame.number',)):
+    if not fields or not set(fields) <= set(READ_FIELDS + TLS_FIELDS + GAP_FIELDS + ('frame.number',)):
         raise CaptureError('Unknown or forbidden TShark export field')
     command = [tool, '-n', '-2', '-o', 'tls.keylog_file:', '-o', 'tcp.analyze_sequence_numbers:TRUE',
                '-d', f'tcp.port=={config.broker_port},tls', '-r', str(capture),
@@ -107,6 +111,33 @@ def tls_quality(tool, capture, config, env):
             'decoded_mqtt_packets': len(mqtt)}
 
 
+def tcp_gap_quality(tool, capture, config, env):
+    """Review final byte coverage using Wireshark 4.6+ private analysis fields."""
+    rows = field_rows(tool, capture, config, GAP_FIELDS, env)
+    streams, acked_unseen, spurious = {}, 0, 0
+    for row in rows:
+        if set(row) != set(GAP_FIELDS) or not row['tcp.stream'].isdigit():
+            raise CaptureError('Malformed TCP gap-review row')
+        stream = streams.setdefault(row['tcp.stream'], {})
+        for field, key in zip(GAP_FIELDS[1:3], ('client_contiguity_count', 'server_contiguity_count')):
+            value = row[field]
+            if not isinstance(value, str) or not value.isdigit():
+                raise CaptureError('Missing TCP stream contiguity evidence; Wireshark 4.6+ required')
+            stream[key] = int(value)
+        acked_unseen += bool(row['tcp.analysis.ack_lost_segment'])
+        spurious += bool(row['tcp.analysis.spurious_retransmission'])
+    # The two-pass dissector supplies final stream coverage. Keep the upstream
+    # loss flags and every retransmission; only fully covered gaps are explained.
+    ok = bool(streams) and not acked_unseen and not spurious and all(
+        row['client_contiguity_count'] == row['server_contiguity_count'] == 1
+        for row in streams.values())
+    return {'ok': ok, 'policy': GAP_POLICY, 'acked_unseen_segments': acked_unseen,
+            'spurious_retransmissions': spurious,
+            'streams': {'flow_' + str(index).zfill(4): value
+                        for index, value in enumerate(streams.values(), 1)},
+            'scope': 'Observed TCP byte coverage; original lost transmissions are not reconstructed'}
+
+
 def extract(capture, output, config, lifecycle=None):
     capture, output = Path(capture).resolve(), Path(output).resolve()
     private, metadata = output / 'pcaps', output / 'metadata_only'
@@ -120,6 +151,8 @@ def extract(capture, output, config, lifecycle=None):
     if lifecycle is not None and not isinstance(lifecycle, dict):
         lifecycle = {'state': 'invalid', 'error': 'Lifecycle must be a JSON object'}
     report = {'ok': False, 'errors': [], 'byte_layer': 'IPv4 total length',
+              'tcp_gap_policy': GAP_POLICY,
+              'analyzer_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'capture_file': str(capture), 'schema': list(COLUMNS),
               'config': {'pico_ip': config.pico_ip, 'broker_ip': config.broker_ip,
                          'broker_port': config.broker_port},
@@ -149,10 +182,15 @@ def extract(capture, output, config, lifecycle=None):
             packets, quality = normalize(raw, config)
             report.update(quality, captured_frames=total, selected_frames=len(packets),
                           excluded_frames=total - len(packets), tls=tls_quality(tool, sanitized, config, env))
+            report['unexplained_tcp_gaps'] = report['missing_segments']
+            if report['missing_segments']:
+                report['tcp_gap_review'] = tcp_gap_quality(tool, sanitized, config, env)
+                if report['tcp_gap_review']['ok']:
+                    report['unexplained_tcp_gaps'] = 0
         errors = report['errors']
         if not report['tls']['ok']:
             errors.append('Incomplete TCP/TLS 1.3 flow, no encrypted records, or decoded MQTT')
-        if any(report[key] for key in ('truncated_frames', 'missing_segments', 'fragmented_packets')):
+        if any(report[key] for key in ('truncated_frames', 'unexplained_tcp_gaps', 'fragmented_packets')):
             errors.append('Truncation, unexplained TCP gaps, or unsupported IPv4 fragmentation')
         if report['excluded_frames']:
             errors.append('Raw capture contains off-flow traffic; filtered rows are not released')

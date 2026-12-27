@@ -2,6 +2,12 @@
 
 This course project evaluates how MQTT payload padding and constant-rate publication affect event inference from encrypted Pico W traffic. A PC hosts the broker, subscriber, capture tools, and analysis. Implementation is tracked in [the milestones](docs/implementation_milestones.md); the [implementation plan](docs/iot_inference_defense_implementation_plan.md) defines the experiment and acceptance gates.
 
+[M15 D1 padding](docs/M15-pi.md) is available in the experiment console and runner.
+Select D1 for 320-byte MQTT payloads with baseline publication timing; B0 remains
+the default. M15 is complete: physical B0/D1 heap, delivery and capture evidence
+passed acceptance. A tested TCP-gap review verifies recovered stream coverage
+while preserving retransmission flags, raw captures and historical audit reports.
+
 ## Repository layout
 
 | Folder | Responsibility |

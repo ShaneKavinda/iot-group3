@@ -44,8 +44,9 @@ def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_summary(defense):
-    target = defense.DEFAULT_PADDING_TARGET_BYTES
+def build_summary(defense, target=None):
+    target = defense.validate_padding_target(
+        defense.DEFAULT_PADDING_TARGET_BYTES if target is None else target)
     natural = {
         kind: len(defense.encode_payload(sample(kind), mode="B0"))
         for kind in ("telemetry", "alarm")}
@@ -70,6 +71,8 @@ def build_summary(defense):
     return {
         "milestone": "M15",
         "defense_mode": "D1",
+        "recorded_run_evidence": None,
+        "validation_scope": "Host encoding only; D1 device heap and wire measurements pending.",
         "padding_target_bytes": target,
         "overflow_policy": (
             "Refuse the publish when the empty-pad encoding already exceeds "
@@ -86,14 +89,18 @@ def build_summary(defense):
             "already measured ~160 B of non-application overhead on B0."),
         "subscriber_parsing": "Optional string field pad is accepted; B0 messages without pad remain valid.",
         "heap_note": (
-            "D1 allocates one UTF-8 payload of exactly padding_target_bytes per "
-            "publish. Existing M08 free_heap_bytes diagnostics remain the "
-            "on-device measurement path; no new hardware heap claim is made here."),
+            "The final payload is exactly padding_target_bytes; serialization, "
+            "UTF-8 prefix, filler and concatenation also allocate temporary buffers. "
+            "M08 free_heap_bytes samples do not measure transient allocation peaks. "
+            "No new hardware heap claim is made by host encoding checks."),
         "sources": {
             "pico/defense.py": file_sha256(ROOT / "pico" / "defense.py"),
             "pico/telemetry.py": file_sha256(ROOT / "pico" / "telemetry.py"),
             "pico/config.example.py": file_sha256(ROOT / "pico" / "config.example.py"),
             "pc/subscribe_telemetry.py": file_sha256(ROOT / "pc" / "subscribe_telemetry.py"),
+            "pc/run_m09.py": file_sha256(ROOT / "pc" / "run_m09.py"),
+            "pc/m15_evidence.py": file_sha256(ROOT / "pc" / "m15_evidence.py"),
+            "pc/extract_metadata.py": file_sha256(ROOT / "pc" / "extract_metadata.py"),
         },
     }
 
@@ -103,9 +110,27 @@ def main(argv=None):
     parser.add_argument(
         "--output", type=Path,
         default=ROOT / "results" / "m15_summary.json")
+    parser.add_argument('--b0-run', type=Path, help='Recorded B0 run directory with M11 export')
+    parser.add_argument('--d1-run', type=Path, help='Recorded D1 run directory with M11 export')
+    parser.add_argument('--padding-target-bytes', type=int, default=None)
     args = parser.parse_args(argv)
+    if (args.b0_run is None) != (args.d1_run is None):
+        parser.error('Supply both --b0-run and --d1-run')
     defense = load_defense()
-    summary = build_summary(defense)
+    try:
+        summary = build_summary(defense, args.padding_target_bytes)
+        if args.b0_run is not None:
+            from m15_evidence import compare_runs
+            from capture_tools import CaptureError
+            try:
+                summary['recorded_run_evidence'] = compare_runs(
+                    args.b0_run, args.d1_run, summary['padding_target_bytes'])
+            except CaptureError as error:
+                raise ValueError(str(error)) from error
+            summary['validation_scope'] = 'Host encoding and supplied recorded-run evidence audited.'
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print('M15 evidence failed: ' + str(error), file=sys.stderr)
+        return 1
     if summary["host_encoded_application_bytes"]["d1_padded"]["telemetry"] != summary[
             "padding_target_bytes"]:
         raise SystemExit("D1 telemetry payload did not meet the padding target")

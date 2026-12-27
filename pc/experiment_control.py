@@ -39,8 +39,11 @@ class ExperimentSettings:
     episodes: int = 15
     schedule_file: Path | None = None
     capture_config: CaptureConfig | None = None
+    defense_mode: str = 'B0'
+    padding_target_bytes: int = 320
 
     def validate(self):
+        run_m09.defense_options(self.defense_mode, self.padding_target_bytes)
         if self.workload_mode not in ('real-demo', 'scheduled'):
             raise ValueError('Select real-demo or scheduled workload mode')
         if self.schedule_file is not None and self.workload_mode != 'scheduled':
@@ -201,6 +204,9 @@ class ExperimentController:
                   'deploy_sources': self.settings.deploy_sources}
         result['event_origin'] = 'simulated' if self.settings.workload_mode == 'scheduled' else 'real-demo'
         result['capture_enabled'] = self.settings.capture_config is not None
+        mode, target = run_m09.defense_options(self.settings.defense_mode,
+                                              self.settings.padding_target_bytes)
+        result.update(defense_mode=mode, padding_target_bytes=target)
         session_file = self.output / 'session.json'
         session_file.write_text(json.dumps(result, indent=2), encoding='utf-8')
         try:
@@ -214,7 +220,8 @@ class ExperimentController:
             args = SimpleNamespace(port=self.settings.port, output=self.output,
                                    config=Path(self.settings.client_config),
                                    on_c=self.settings.on_c, off_c=self.settings.off_c,
-                                   duration_s=self.settings.duration_s)
+                                   duration_s=self.settings.duration_s,
+                                   defense_mode=mode, padding_target_bytes=target)
             if self.schedule is not None:
                 args.schedule = self.schedule
                 args.duration_s = self.schedule_document['total_ms'] // 1000 + 2

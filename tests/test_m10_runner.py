@@ -2,6 +2,7 @@
 import ast
 import hashlib
 import importlib
+import json
 from pathlib import Path
 import re
 import sys
@@ -82,6 +83,36 @@ class M10RunnerTests(unittest.TestCase):
         popen.assert_not_called()
         self.assertEqual(self.board['config.py'], self.original)
         self.assertFalse(any(name.startswith('m10_') for name in self.board))
+
+    def test_d1_stages_settings_and_verifies_defense_dependency(self):
+        self.args.defense_mode = 'D1'
+        self.args.padding_target_bytes = 384
+        with patch.object(runner, 'remote', side_effect=self.remote), \
+                patch.object(runner.subprocess, 'check_output', return_value='revision'):
+            runner.provision(self.args)
+        staged = self.board['config.py'].decode()
+        self.assertIn("DEFENSE_MODE = 'D1'", staged)
+        self.assertIn('PADDING_TARGET_BYTES = 384', staged)
+        manifest = json.loads((self.output / 'manifest.json').read_text())
+        self.assertEqual(manifest['defense_mode'], 'D1')
+        self.assertEqual(manifest['padding_target_bytes'], 384)
+        self.assertEqual(manifest['deployed_sha256']['defense.py'],
+                         hashlib.sha256(self.board['defense.py']).hexdigest())
+
+    def test_invalid_defense_settings_fail_before_board_access(self):
+        for mode, target in (('D2', 320), ('D3', 320), ('D1', 0), ('D1', True)):
+            self.args.defense_mode, self.args.padding_target_bytes = mode, target
+            with self.subTest(mode=mode, target=target), \
+                    patch.object(runner, 'remote') as remote, self.assertRaises(ValueError):
+                runner.provision(self.args)
+            remote.assert_not_called()
+
+    def test_stale_defense_dependency_prevents_config_change(self):
+        self.board['defense.py'] = b'old firmware'
+        with patch.object(runner, 'remote', side_effect=self.remote), \
+                self.assertRaisesRegex(RuntimeError, 'defense.py'):
+            runner.provision(self.args)
+        self.assertEqual(self.board['config.py'], self.original)
 
     def test_capture_protocol_uses_existing_serial_stream_and_closes(self):
         stream = Mock()
