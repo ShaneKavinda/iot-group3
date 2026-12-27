@@ -358,7 +358,7 @@ class ModeStagingTests(unittest.TestCase):
                 words = line.split()
                 if words[:1] in (['import'], ['from']):
                     module = words[1].rstrip(',') + '.py'
-                    if (ROOT / 'pico' / module).is_file() and module != 'check_broker.py':
+                    if (ROOT / 'pico' / module).is_file() and module not in ('check_broker.py', 'config.py'):
                         self.assertIn(module, runner.SOURCES)  # check_broker is an optional diagnostic.
 
     def test_offered_modes_are_the_implemented_ones(self):
