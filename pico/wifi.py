@@ -13,6 +13,9 @@ def connect_to_lab_wifi():
     """
     net = network.WLAN()
     net.active(True)
+    if not getattr(config, 'WIFI_POWER_SAVE', False):
+        net.config(pm=net.PM_NONE)
+        print('Wi-Fi power_management=none')
     if net.isconnected():
         print("Already connected to Wi-Fi.")
     else:

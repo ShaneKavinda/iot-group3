@@ -1,0 +1,56 @@
+{
+  "milestone": "M10",
+  "status": "complete",
+  "review_date": "2026-12-24",
+  "event_origin": "simulated",
+  "physical_hardware": "Pico W / BMP280",
+  "schedule_sha256": "3229b58ce2e84dd06dbc7bce4364a8835afb258e6d72cbb0c05bb66ef6170049",
+  "seed": 31,
+  "analysis_s": 632,
+  "warmup_s": 15,
+  "scheduled_total_s": 652,
+  "alarm_on_c": 23.5,
+  "alarm_off_c": 22.5,
+  "identical_schedule_bytes": true,
+  "identical_deployed_source_hashes": true,
+  "matching_transition_steps_and_states": true,
+  "max_actual_onset_replay_difference_ms": 5,
+  "runs": [
+    {
+      "directory": "data/experiments/20261224T140441_870339Z",
+      "session_id": "516c989f898b7d55",
+      "audit_ok": true,
+      "sample_count": 656,
+      "sample_span_s": 655.992,
+      "attempted": 161,
+      "received": 161,
+      "actual_transitions": 30,
+      "paired_clock_markers": 130,
+      "clock_uncertainty_ms": 38.847404068292235,
+      "drift_ppm": -17.480254137280937,
+      "configuration_restored": true,
+      "min_sampled_free_heap_bytes": 160
+    },
+    {
+      "directory": "data/experiments/20261224T141929_867316Z",
+      "session_id": "37fd40b2a7e095fa",
+      "audit_ok": true,
+      "sample_count": 656,
+      "sample_span_s": 655.992,
+      "attempted": 161,
+      "received": 161,
+      "actual_transitions": 30,
+      "paired_clock_markers": 131,
+      "clock_uncertainty_ms": 30.25520122901071,
+      "drift_ppm": -16.441067444583624,
+      "configuration_restored": true,
+      "min_sampled_free_heap_bytes": 160
+    }
+  ],
+  "limitations": [
+    "Alarm inputs were simulated while real sensor sampling continued.",
+    "Minimum sampled heap was 160 bytes; no memory exhaustion was observed.",
+    "Physical tick rollover was not observed; host tests cover rollover.",
+    "M11 packet capture and Gate 2 remain pending."
+  ]
+}

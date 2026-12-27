@@ -7,7 +7,7 @@ This course project evaluates how MQTT payload padding and constant-rate publica
 | Folder | Responsibility |
 |---|---|
 | `pico/` | MicroPython sensor, LED, MQTT/TLS, and defense firmware |
-| `pc/` | Host setup checks; future subscriber, capture extraction, and analysis |
+| `pc/` | Host setup checks, M07 telemetry subscriber, capture, and analysis tools |
 | `broker/` | Mosquitto example configuration; ignored local TLS/authentication files |
 | `experiments/` | Experiment definitions; ignored local run artifacts |
 | `docs/` | Plan, milestones, and toolchain/version record |
@@ -129,4 +129,84 @@ git rev-parse HEAD
 
 Save the Git revision with each later run manifest. Current observed versions, remaining hardware/tool checks, and M01 validation are recorded in [toolchain.md](docs/toolchain.md).
 
+## Baseline telemetry (M07)
+
+The M07 B0 publisher and PC receiver are documented in the [M07 device checklist](docs/M07-pi.md). The receiver is `pc/subscribe_telemetry.py`; it uses the local TLS/MQTT configuration and reports message sequence and event IDs.
+
+Choose demo alarm thresholds relative to room temperature, without changing
+saved configuration:
+
+```powershell
+.\.venv\Scripts\python.exe pc/run_alarm_demo.py --ambient-offset-c 1.0 --hysteresis-c 0.5
+```
+
+Keep the sensor untouched for the five calibration readings. Use
+`--on-c 23.5 --off-c 23.0` for explicit thresholds, or add `--local-only` for a
+sensor/LED demo without the broker. The default run is 180 samples; saved
+thresholds are restored afterward. See the [threshold setup instructions](docs/M07-pi.md#choose-thresholds-for-the-room)
+for persistent defaults, run length, and cleanup.
+
+## Diagnostics and recovery (M08)
+
+See the [M08 validation record](docs/M08-pi.md) for receipt logging and
+sent/received reconciliation. The [watchdog and Wi-Fi recovery procedure](docs/M08-recovery.md)
+documents firmware backup/deployment, physical fault checks, expected results,
+private evidence paths, and cleanup. Run `pc/check_m08_recovery.py` only against
+a provisioned board with the lab broker running; these checks intentionally
+interrupt Wi-Fi or reset the Pico.
+
+## Stable application run (M09)
+
+For desktop setup, double-click `run_experiments.cmd` on Windows, or run:
+
+```powershell
+.\.venv\Scripts\python.exe pc/experiment_gui.py
+```
+
+For M10, choose **scheduled** workload mode, seed/episode count, and analysis
+duration, or select a saved replay schedule. The [M10 guide](docs/M10-pi.md)
+documents private ground truth, USB clock alignment and pending physical
+acceptance. **real-demo** retains the ordinary physical sensor alarm behavior.
+
+For M11, enable **Capture Pico/broker packets**, configure the interface and
+IPv4 endpoints in **Capture setup**, then start the run. The GUI captures before
+Pico boot and saves raw PCAP/quality evidence in `pcaps/` and approved packet CSV
+in `metadata_only/` after a passing audit. See the [M11 guide](docs/M11-pi.md).
+
+M12 adds offline 5 s windows, private onset labels and independent dataset
+reservations. Follow the [M12 guide](docs/M12-pi.md) to reserve schedules, collect
+and review two pilots, freeze the protocol, then collect the four training,
+two validation and two test sessions. `pc/make_windows.py` produces unlabeled
+metadata features; `pc/build_dataset.py` audits schedules, clocks, artifacts and
+splits before writing separate feature/label files. **M12 is complete:**
+`data/m12_dataset_v1/` passed physical dataset acceptance with ten independent
+sessions, 1,200 windows (960 excluding pilots), 20 model features and separate
+private labels. See the [acceptance evidence](results/m12_summary.json).
+**M13 is complete:** the frozen primary size rule detected all 60 onset windows
+across two held-out B0 sessions with zero false positives (240 windows total).
+The [M13 baseline guide](docs/M13-baseline.md) documents selection, freezing,
+scoring and reproduction; [aggregate evidence](results/m13_summary.json)
+includes references, ablations and the independent audit.
+**M14 is complete and Gate 2 passed:** see the [baseline validation](docs/phase2_validation.md).
+The [physical alarm-delivery proof of concept](docs/natural_alarm_delivery_poc.md)
+includes the measured eight-event result, prediction timeline, confusion matrices
+and reproduction commands using the archived physical capture.
+
+The [experiment GUI](docs/experiment_gui.md) starts the broker, checks the PC
+TLS client, uploads the Pico application, and records the experiment. Choose the
+serial port, duration in seconds, and alarm thresholds in degrees C, then select
+**Start experiment**. Logs go automatically into a new UTC timestamp folder under
+`data/experiments/`. **Stop and restore** stops capture and restores the board's
+saved configuration. Record the actual LED observation in the GUI to complete
+the M09 audit. Existing board credentials, CA, and local broker/client configuration
+must already be provisioned as described above.
+
+Use the [M09 run and audit procedure](docs/M09-pi.md) to record a complete physical
+demo. `pc/run_m09.py` verifies deployed source hashes, backs up the board's
+configuration, installs fixed temporary alarm thresholds, captures one hardware
+boot with a TLS subscriber, and restores the exact configuration afterward.
+`pc/check_m09.py` audits delivery, timing, diagnostics, and the independent LED
+observation. Both commands keep raw logs and private backups under `data/`.
+The procedure records the current firmware's soft-reset limitation and the
+bench's Wi-Fi power-management setting.
 

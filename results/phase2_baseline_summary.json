@@ -1,0 +1,287 @@
+{
+  "milestone": "M14",
+  "mode": "B0",
+  "primary": "rule",
+  "threshold_ip_bytes": 407.0,
+  "dataset_manifest_sha256": "313213c1712ef271aac79ec1b3f719c465da472d060f4db85aaadd17c2119794",
+  "m13_report_sha256": "a56fc89fa4726845bcb886319f11268f5b0fe19785bde8b1c4b4fbd089bce6b8",
+  "source_sha256": {
+    "pc/review_baseline.py": "fe451ebd3d43b5dd90a892c014ec75dcec951fdd3b2ccf54f9c3c4abf36311ed",
+    "pc/plot_baseline.py": "c99389ec4d718d931a199ebb3809393d8a07c8f4247819ab31ba2427d3852949"
+  },
+  "integrity": {
+    "sessions_rebuilt": 10,
+    "pcap_reextracted": true,
+    "problems": []
+  },
+  "signal": {
+    "pilot": {
+      "onsets": 60,
+      "matched_large_packets": 60,
+      "onsets_without_large_packet": 0,
+      "large_packets_without_onset": 0,
+      "delay_median_s": 0.09,
+      "delay_max_s": 0.119,
+      "max_clock_uncertainty_s": 0.068,
+      "windows_disagreeing_with_label": 0,
+      "pico_ip_length_counts": {
+        "77": 286,
+        "327": 3,
+        "343": 223,
+        "407": 46,
+        "747": 14
+      }
+    },
+    "train": {
+      "onsets": 120,
+      "matched_large_packets": 120,
+      "onsets_without_large_packet": 0,
+      "large_packets_without_onset": 0,
+      "delay_median_s": 0.089,
+      "delay_max_s": 4.527,
+      "max_clock_uncertainty_s": 0.043,
+      "windows_disagreeing_with_label": 2,
+      "pico_ip_length_counts": {
+        "77": 570,
+        "343": 450,
+        "407": 90,
+        "747": 30
+      }
+    },
+    "validation": {
+      "onsets": 60,
+      "matched_large_packets": 60,
+      "onsets_without_large_packet": 0,
+      "large_packets_without_onset": 0,
+      "delay_median_s": 0.088,
+      "delay_max_s": 0.308,
+      "max_clock_uncertainty_s": 0.047,
+      "windows_disagreeing_with_label": 0,
+      "pico_ip_length_counts": {
+        "77": 291,
+        "327": 1,
+        "343": 230,
+        "407": 51,
+        "747": 9
+      }
+    },
+    "test": {
+      "onsets": 60,
+      "matched_large_packets": 60,
+      "onsets_without_large_packet": 0,
+      "large_packets_without_onset": 0,
+      "delay_median_s": 0.088,
+      "delay_max_s": 0.112,
+      "max_clock_uncertainty_s": 0.046,
+      "windows_disagreeing_with_label": 0,
+      "pico_ip_length_counts": {
+        "77": 287,
+        "343": 227,
+        "407": 47,
+        "747": 13
+      }
+    }
+  },
+  "test_models": {
+    "rule": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "balanced_accuracy": 1.0,
+      "confusion_matrix": [
+        [
+          180,
+          0
+        ],
+        [
+          0,
+          60
+        ]
+      ]
+    },
+    "logistic_count_timing": {
+      "precision": 1.0,
+      "recall": 0.7833333333333333,
+      "f1": 0.8785046728971962,
+      "false_positive_rate": 0.0,
+      "balanced_accuracy": 0.8916666666666666,
+      "confusion_matrix": [
+        [
+          180,
+          0
+        ],
+        [
+          13,
+          47
+        ]
+      ]
+    },
+    "logistic_size": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "balanced_accuracy": 1.0,
+      "confusion_matrix": [
+        [
+          180,
+          0
+        ],
+        [
+          0,
+          60
+        ]
+      ]
+    },
+    "logistic_combined": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "balanced_accuracy": 1.0,
+      "confusion_matrix": [
+        [
+          180,
+          0
+        ],
+        [
+          0,
+          60
+        ]
+      ]
+    },
+    "majority": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "balanced_accuracy": 0.5,
+      "confusion_matrix": [
+        [
+          180,
+          0
+        ],
+        [
+          60,
+          0
+        ]
+      ]
+    }
+  },
+  "random_reference_f1": {
+    "mean": 0.25120734759146535,
+    "median": 0.25,
+    "p05": 0.17391304347826086,
+    "p95": 0.3333333333333333,
+    "defined": 1000
+  },
+  "post_hoc_controls": {
+    "schedule_position_reference": {
+      "cutoff": 0.25,
+      "pooled": {
+        "precision": 0.5612244897959183,
+        "recall": 0.9166666666666666,
+        "f1": 0.6962025316455697,
+        "false_positive_rate": 0.2388888888888889,
+        "balanced_accuracy": 0.8388888888888888,
+        "confusion_matrix": [
+          [
+            137,
+            43
+          ],
+          [
+            5,
+            55
+          ]
+        ]
+      },
+      "per_session": {
+        "test_01": {
+          "precision": 0.5510204081632653,
+          "recall": 0.9,
+          "f1": 0.6835443037974683,
+          "false_positive_rate": 0.24444444444444444,
+          "balanced_accuracy": 0.8277777777777777,
+          "confusion_matrix": [
+            [
+              68,
+              22
+            ],
+            [
+              3,
+              27
+            ]
+          ]
+        },
+        "test_02": {
+          "precision": 0.5714285714285714,
+          "recall": 0.9333333333333333,
+          "f1": 0.7088607594936709,
+          "false_positive_rate": 0.23333333333333334,
+          "balanced_accuracy": 0.8500000000000001,
+          "confusion_matrix": [
+            [
+              69,
+              21
+            ],
+            [
+              2,
+              28
+            ]
+          ]
+        }
+      }
+    },
+    "rotated_labels": {
+      "unshifted_f1": 1.0,
+      "mean_shifted_f1": 0.2436974789915966,
+      "max_shifted_f1": 0.7,
+      "max_shift_windows": 24,
+      "mean_f1_at_whole_40s_episodes": 0.6523809523809524
+    },
+    "same_position_windows": {
+      "mixed_phases": {
+        "0": {
+          "positive": 6,
+          "negative": 24,
+          "errors": 0
+        },
+        "1": {
+          "positive": 24,
+          "negative": 6,
+          "errors": 0
+        },
+        "2": {
+          "positive": 7,
+          "negative": 23,
+          "errors": 0
+        },
+        "3": {
+          "positive": 23,
+          "negative": 7,
+          "errors": 0
+        }
+      },
+      "windows": 120,
+      "errors": 0
+    },
+    "timing_only_misses": {
+      "missed_event_windows": 13,
+      "usual_event_free_packet_count": 2.0,
+      "missed_with_usual_packet_count": 13,
+      "detected_with_usual_packet_count": 0
+    }
+  },
+  "gate_2": {
+    "checks": {
+      "evidence_rebuilt_without_differences": true,
+      "pcap_reextraction_performed": true,
+      "frozen_numerical_rule": true,
+      "beats_schedule_position_reference_pooled_and_per_session": true,
+      "every_test_onset_followed_by_large_packet": true,
+      "no_unexplained_large_packet_in_test": true
+    },
+    "passed": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "revision": "phase2-m12-v1",
+  "status": "provisional_pending_two_pilots",
+  "mode": "B0",
+  "window_s": 5,
+  "warmup_s": 15,
+  "analysis_s": 600,
+  "anchor": "first_pico_syn",
+  "burst_gap_s": 0.25,
+  "max_uncertainty_s": 0.5,
+  "label_rule": "actual_activation_or_clearing_onset",
+  "ambiguity_rule": "exclude_all_windows_touched_by_edge_crossing_closed_uncertainty_interval",
+  "empty_policy": "zero_counts_bytes_bursts_blank_undefined_statistics",
+  "preprocessing": "fit_imputation_scaling_on_training_only",
+  "keep_ack_only_packets": true,
+  "keep_retransmissions": true,
+  "split_counts": {"pilot": 2, "train": 4, "validation": 2, "test": 2},
+  "episodes": 15,
+  "extension_rule": "reserve_additional_fresh_schedules_in_the_deficient_split_before_collection_never_reassign_existing_sessions"
+}

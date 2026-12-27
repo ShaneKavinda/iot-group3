@@ -45,6 +45,17 @@ class WifiTests(unittest.TestCase):
         self.net.connect.assert_not_called()
         self.assertEqual(self.elapsed, 0)
 
+    def test_bench_default_disables_power_save_on_existing_connection(self):
+        self.net.isconnected.return_value = True
+        self.wifi.connect_to_lab_wifi()
+        self.net.config.assert_called_once_with(pm=self.net.PM_NONE)
+
+    def test_power_save_opt_in_keeps_driver_setting(self):
+        self.wifi.config.WIFI_POWER_SAVE = True
+        self.net.isconnected.return_value = True
+        self.wifi.connect_to_lab_wifi()
+        self.net.config.assert_not_called()
+
     def test_delayed_connection_across_tick_wrap(self):
         self.net.isconnected.side_effect = lambda: self.elapsed >= 7000
         self.assertIs(self.wifi.connect_to_lab_wifi(), self.net)

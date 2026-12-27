@@ -155,6 +155,99 @@ class SensorLoopTests(unittest.TestCase):
         self.assertEqual(led.values, [0, 1, 1])
         self.assertEqual(clock.now, 34)
 
+    def test_m07_publishes_immediate_alarm_before_due_telemetry(self):
+        loop = load_loop()
+        clock = FakeClock()
+        readings = iter([(25, 100000), (31, 100000), (31, 100000),
+                         (27, 100000), (27, 100000)])
+        calls = []
+
+        class Publisher:
+            def publish_alarm(self, result):
+                calls.append(("alarm", result["alarm"]))
+
+            def publish_telemetry(self, result):
+                calls.append(("telemetry", result["alarm"]))
+
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1, PUBLISH_MS=40,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        with contextlib.redirect_stdout(io.StringIO()):
+            loop.run_loop(
+                types.SimpleNamespace(read=lambda: next(readings)),
+                types.SimpleNamespace(value=lambda state: None), settings,
+                max_samples=5, clock=clock,
+                heap=types.SimpleNamespace(mem_free=lambda: 4096),
+                publisher=Publisher(), publish_ms=40)
+
+        self.assertEqual(calls, [
+            ("alarm", True), ("telemetry", True),
+            ("alarm", False), ("telemetry", False),
+        ])
+
+    def test_m07_skips_invalid_sample_publication_but_keeps_slot_schedule(self):
+        loop = load_loop()
+        clock = FakeClock()
+        readings = iter([(90, 100000), (25, 100000), (26, 100000)])
+        calls = []
+
+        class Publisher:
+            def publish_alarm(self, result):
+                calls.append("alarm")
+
+            def publish_telemetry(self, result):
+                calls.append(result["proc_temp_c"])
+
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1, PUBLISH_MS=40,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        with contextlib.redirect_stdout(io.StringIO()):
+            loop.run_loop(
+                types.SimpleNamespace(read=lambda: next(readings)),
+                types.SimpleNamespace(value=lambda state: None), settings,
+                max_samples=3, clock=clock,
+                heap=types.SimpleNamespace(mem_free=lambda: 4096),
+                publisher=Publisher(), publish_ms=40)
+
+        self.assertEqual(calls, [26])
+
+    def test_m07_callback_errors_do_not_stop_sensor_or_led_processing(self):
+        loop = load_loop()
+        clock = FakeClock()
+
+        class BrokenPublisher:
+            def publish_alarm(self, result):
+                raise OSError("alarm publish failed")
+
+            def publish_telemetry(self, result):
+                raise OSError("telemetry publish failed")
+
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1, PUBLISH_MS=20,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        led = Mock()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            loop.run_loop(
+                types.SimpleNamespace(read=lambda: (31, 100000)), led, settings,
+                max_samples=3, clock=clock,
+                heap=types.SimpleNamespace(mem_free=lambda: 4096),
+                publisher=BrokenPublisher(), publish_ms=20)
+
+        sample_lines = [line for line in output.getvalue().splitlines()
+                if line.startswith("elapsed_s=")]
+        self.assertEqual(len(sample_lines), 3)
+        self.assertIn("publish_callback=failed kind=alarm", output.getvalue())
+        self.assertIn("publish_callback=failed kind=telemetry", output.getvalue())
+        self.assertEqual([call.args[0] for call in led.value.call_args_list],
+                         [0, 1, 1, 1])
+
 
 class SensorStartupTests(unittest.TestCase):
     def setUp(self):
@@ -191,6 +284,29 @@ class SensorStartupTests(unittest.TestCase):
             self.i2c.assert_not_called()
             self.bmp280.assert_not_called()
 
+    def test_invalid_m07_publish_interval_does_not_initialize_hardware(self):
+        with patch.object(self.config, "PUBLISH_MS", 0, create=True):
+            with self.assertRaisesRegex(ValueError, "PUBLISH_MS"):
+                self.loop.main(max_samples=1, publisher=object())
+        self.pin.assert_not_called()
+        self.i2c.assert_not_called()
+        self.bmp280.assert_not_called()
+
+    def test_invalid_watchdog_settings_fail_before_hardware_initialization(self):
+        for timeout in (True, 0, -1, 8389, 8000.0, 1000):
+            with self.subTest(timeout=timeout):
+                with patch.object(self.config, "WATCHDOG_MS", timeout, create=True):
+                    with self.assertRaisesRegex(ValueError, "WATCHDOG_MS"):
+                        self.loop.main(max_samples=1)
+        self.pin.assert_not_called()
+
+    def test_watchdog_shorter_than_reconnect_is_rejected(self):
+        with patch.object(self.config, "WATCHDOG_MS", 5000, create=True):
+            with patch.object(self.config, "PUBLISH_MS", 5000, create=True):
+                with self.assertRaisesRegex(ValueError, "reconnect timeout"):
+                    self.loop.main(max_samples=1, publisher=object())
+        self.pin.assert_not_called()
+
     def test_startup_initializes_led_off_and_reports_calibration(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
@@ -226,3 +342,64 @@ class SensorStartupTests(unittest.TestCase):
                               output.getvalue())
                 self.assertNotIn("sensor_init=ok", output.getvalue())
                 self.assertNotIn("measurement_status=ready", output.getvalue())
+
+
+class M08DiagnosticsTests(unittest.TestCase):
+    def test_watchdog_is_fed_between_slow_alarm_and_telemetry(self):
+        loop, clock = load_loop(), FakeClock()
+        actions, last_feed = [], [clock.ticks_ms()]
+
+        def feed():
+            self.assertLess(clock.ticks_diff(clock.ticks_ms(), last_feed[0]), 50)
+            last_feed[0] = clock.ticks_ms()
+            actions.append("feed")
+
+        def publish(kind):
+            self.assertLess(clock.ticks_diff(clock.ticks_ms(), last_feed[0]), 50)
+            actions.append(kind)
+            clock.sleep_ms(40)
+
+        readings = iter([(25, 100000), (31, 100000)])
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1, PUBLISH_MS=20,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85, PRESSURE_MIN_PA=30000,
+            PRESSURE_MAX_PA=110000, ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        publisher = types.SimpleNamespace(
+            publish_alarm=lambda result: publish("alarm"),
+            publish_telemetry=lambda result: publish("telemetry"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            loop.run_loop(types.SimpleNamespace(read=lambda: next(readings)), Mock(),
+                          settings, max_samples=2, clock=clock,
+                          heap=types.SimpleNamespace(mem_free=lambda: 4096),
+                          publisher=publisher, watchdog=types.SimpleNamespace(feed=feed))
+        index = actions.index("alarm")
+        self.assertEqual(actions[index:index + 3], ["alarm", "feed", "telemetry"])
+
+    def test_watchdog_fed_and_diag_line_printed_each_publish_slot(self):
+        loop = load_loop()
+        clock = FakeClock()
+        feeds = []
+        watchdog = types.SimpleNamespace(feed=lambda: feeds.append(1))
+        publisher = types.SimpleNamespace(
+            session_id="s1", reconnect_count=2, connected=False,
+            publish_alarm=lambda result: None, publish_telemetry=lambda result: None)
+        settings = types.SimpleNamespace(
+            SAMPLING_MS=20, FILTER_WINDOW=1, PUBLISH_MS=20,
+            TEMP_MIN_C=-40, TEMP_MAX_C=85,
+            PRESSURE_MIN_PA=30000, PRESSURE_MAX_PA=110000,
+            ALARM_THRESHOLD_C=30, ALARM_CLEAR_C=28)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            loop.run_loop(
+                types.SimpleNamespace(read=lambda: (25, 100000)), Mock(), settings,
+                max_samples=3, clock=clock,
+                heap=types.SimpleNamespace(mem_free=lambda: 4096),
+                publisher=publisher, publish_ms=20, watchdog=watchdog)
+
+        diag = [line for line in output.getvalue().splitlines()
+                if line.startswith("M08 diag")]
+        self.assertTrue(diag)
+        self.assertIn("session_id=s1", diag[0])
+        self.assertIn("reconnect_count=2 connected=0 led_state=0", diag[0])
+        self.assertIn("free_heap_bytes=4096 queued_events=0", diag[0])
+        self.assertGreaterEqual(len(feeds), 3)  # At least once per sample.

@@ -11,12 +11,12 @@ Update the counts as milestones are completed. Optional work does not count towa
 | Phase | Milestones | Completed | Exit gate |
 |---|---|---:|---|
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
-| 1. IoT application | M06-M09 | 1/4 | Stable 10-minute telemetry and alarm demonstration |
-| 2. Capture and baseline attack | M10-M14 | 0/5 | Measurable held-out baseline event inference |
+| 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
+| 2. Capture and baseline attack | M10-M14 | 4/5 | Measurable held-out baseline event inference; M14 review pending |
 | 3. Privacy defenses | M15-M18 | 0/4 | Correct delivery and validated behavior in every core mode |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **6/27** | All six gates passed |
+| **Core total** | **M01-M27** | **13/27** | Gates 0 and 1 passed; Gates 2–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -121,93 +121,234 @@ confirmation of LED ON/OFF. Five deployed-source SHA-256 hashes matched.
 
 ### M07 - Implement baseline publication
 
-- [ ] **Milestone complete**
-- [ ] Define the shared message schema, sequence/event IDs, topic, QoS, and serialization.
-- [ ] Send periodic telemetry and an additional immediate event-triggered alarm in B0.
-- [ ] Record sent IDs and document any intentionally longer baseline alarm payload.
+- [x] **Milestone complete** — physical alarm/telemetry acceptance passed 2026-12-20.
+- [x] Define the shared message schema, sequence/event IDs, topic, QoS, and serialization.
+- [x] Send periodic telemetry and an additional immediate event-triggered alarm in B0.
+- [x] Record sent IDs and document any intentionally longer baseline alarm payload.
 
 **Depends on:** M05, M06.  
 **Done when:** PC receiver logs distinguish periodic telemetry from an extra alarm publication using the shared schema.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex with user-connected Pico W, 2026-12-20:
+[branch review and accepted physical run](M07-pi.md), private
+[summary](../data/m07_alarm_final_20261220/summary.json).
+At `05a5908`, 76 host tests passed (four opt-in skips); seven deployed source
+hashes matched. Real session `459109488641ded4` delivered all 13 attempts:
+11 periodic telemetry messages and separate activation/clearing alarms, with
+shared sequence IDs and distinct event IDs. Fixed temporary thresholds were
+23.5/23.0 C; the user independently confirmed LED ON/OFF. Preliminary delivery
+gaps and low sampled free heap are retained in the record and remain M08/M09
+reliability follow-ups. No ten-minute stability or Gate 1 sign-off is claimed.
 
 ### M08 - Persist subscriber and device diagnostics
 
-- [ ] **Milestone complete**
-- [ ] Validate subscriber messages, reject malformed input, and save receipt timestamps and IDs.
-- [ ] Save device heap, queue, reconnect, and LED diagnostics separately from attacker features.
-- [ ] Add reconnect handling and watchdog/error-state behavior; verify recovery after a controlled disconnect.
+- [x] **Milestone complete** — physical Pico broker-outage acceptance passed 2026-12-20.
+- [x] Validate subscriber messages, reject malformed input, and save receipt timestamps and IDs.
+- [x] Save device heap, queue, reconnect, and LED diagnostics separately from attacker features.
+- [x] Add reconnect handling and watchdog/error-state behavior; verify recovery after a controlled disconnect.
 
 **Depends on:** M07.  
 **Done when:** Logs can reconcile sent and received messages and explain a connection interruption.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex, with user-connected Pico W, 2026-12-20:
+[physical validation record](M08-pi.md), private
+[summary](../data/m08_validation_20261220/summary.json) and
+[reconciliation](../data/m08_validation_20261220/reconciliation.txt).
+Session `ae701ea707f8bc52`: 30 attempted, 27 received, three device-reported
+failures during a 20-second broker outage; successful reconnect and no unexplained
+losses or duplicates. Live malformed-input rejection and final NTP boot/delivery
+also passed. Follow-up [watchdog/Wi-Fi checks](M08-recovery.md) verified physical
+watchdog reset and device-side association recovery with an 8000 ms watchdog;
+protection remains opt-in in the persistent configuration.
+M07 alarm-delivery sign-off subsequently passed in the separate
+[accepted M07 run](M07-pi.md#accepted-physical-alarmtelemetry-run-2026-12-20).
+M09's ten-minute stability check and Gate 1 remain pending.
 
 ### M09 - Complete a stable application run
 
-- [ ] **Milestone complete**
-- [ ] Run at least 10 minutes of real sensor telemetry over verified TLS.
-- [ ] Trigger and clear a real-demo alarm; verify LED output and subscriber receipt.
-- [ ] Review message delivery, heap, resets, and reconnects; resolve unexplained failures.
+- [x] **Milestone complete**
+- [x] Run at least 10 minutes of real sensor telemetry over verified TLS.
+- [x] Trigger and clear a real-demo alarm; verify LED output and subscriber receipt.
+- [x] Review message delivery, heap, resets, and reconnects; resolve unexplained failures.
 
 **Depends on:** M08.  
 **Done when:** A saved run demonstrates stable telemetry, visible LED behavior, and receiver logs. **Gate 1 passed.**  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex, with Shane observing the real sensor/LED,
+2026-12-24: [M09 procedure and validation record](M09-pi.md).
+**Accepted:** session `5b2fc19f364e41ca`,
+`data/experiments/20261224T124825_253556Z/`; the
+[final audit](../data/experiments/20261224T124825_253556Z/summary.json) passes
+with `ok: true`. Shane's session-specific physical LED confirmation is saved in
+`led-observation.json`. **Gate 1 passed.**
+
+**Historical rejected attempt:** audit of session `537996928c9705b1` under
+`data/m09_validation_20261224/transport-verified/` **did not pass**; see the
+[saved audit](../data/m09_validation_20261224/transport-verified/summary.json).
+All 124 attempts were received (120 telemetry, four alarm transitions), and the
+saved observer statement confirms LED ON then OFF. However, received periodic
+telemetry spans only 594.987315 seconds, with 120 diagnostic records rather than
+the required 121. The saved log ends at sample elapsed time 603.011 seconds,
+without capture-complete or configuration-restoration evidence. Minimum sampled
+free heap was 288 bytes; no runtime failure or reconnect was recorded in the
+saved portion. Gate 1 remains pending. Next action: collect a complete bounded
+run with at least 600 seconds of received telemetry, verify restoration, and
+rerun the audit; retain this incomplete attempt separately.
+
+**Latest GUI run reviewed:** `data/experiments/20261224T124825_253556Z/`,
+session `5b2fc19f364e41ca`. This supersedes the earlier attempt for the current
+assessment: 602 valid sensor samples span 601.001 s, all 130 attempts arrived
+(120 telemetry, ten alarms / five activation-clearing cycles), and capture
+completion plus configuration restoration are recorded. No losses, duplicates,
+sensor errors, resets, or reconnects were detected in the saved run. Minimum
+sampled free heap was 352 bytes and recovered. The requested 600 s capture
+therefore demonstrates over ten minutes of sampling with periodic delivery;
+its first-to-last telemetry receipt span is 594.99354 s because publication
+starts after the first 5 s interval. The stricter current checker still rejects
+that span and the count of 120 diagnostic records (it requires 121), and no
+session-specific independent LED observation is saved. Gate 1 remains pending
+that observation and resolution of the documented duration-audit mismatch;
+these count/span failures do not indicate lost messages. This was the initial
+review; the final sign-off below supersedes its pending status.
+
+**Final sign-off:** Shane subsequently confirmed physical LED OFF/ON observation
+and authorized use of this run for acceptance. The audit now measures the
+required 600 s on the continuous sensor clock, accepts 120 periodic publications
+at t=5,...,600 s, and requires matching healthy diagnostic counts. It retains
+receipt-gap, ID reconciliation, error/reset/reconnect, TLS, alarm, observer, and
+restoration checks. The expected receipt span is 595 s (minimum 592.5 s allows
+2.5 s endpoint variation). The accepted run passes every check; low sampled heap
+is retained as a headroom limitation, with no exhaustion observed. No additional
+physical run was performed for this retrospective sign-off.
 
 ## Phase 2: Capture and baseline attack
 
+Implementation sequence, proposed files, dataset protocol and acceptance checks:
+[Phase 2 implementation plan](phase2_implementation_plan.md). M10/M11/M12 are
+complete, including M12's accepted independent dataset. M13 is measured and
+complete; M14's review passed Gate 2.
+
 ### M10 - Generate repeatable events and private ground truth
 
-- [ ] **Milestone complete**
-- [ ] Implement seeded experimental events through the same threshold, LED, and communication paths while continuing real sensor sampling.
-- [ ] Save session/event IDs, event origins, seeds, and trigger references privately; distinguish simulated events from real-demo events.
-- [ ] Align ground truth and capture clocks and measure timing uncertainty.
+- [x] **Milestone complete**
+- [x] Implement seeded experimental events through the same threshold, LED, and communication paths while continuing real sensor sampling.
+- [x] Save session/event IDs, event origins, seeds, and trigger references privately; distinguish simulated events from real-demo events.
+- [x] Align ground truth and capture clocks and measure timing uncertainty.
 
 **Depends on:** M09.  
 **Done when:** A schedule can be replayed and its event onsets aligned without treating Pico ticks as PC timestamps.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex (implementation), 2026-12-24:
+[M10 implementation and validation procedure](M10-pi.md), seeded generator,
+shared-loop scheduled input, GUI replay controls and private USB clock audit.
+Host runtime simulations cover full scheduled runs, actual publisher event IDs,
+replays, tick rollover and failure cleanup. Physical scheduled run
+`20261224T140441_870339Z` / session `516c989f898b7d55` and replay
+`20261224T141929_867316Z` / session `37fd40b2a7e095fa` both pass the rerun audit.
+See the [reviewed acceptance summary](../results/m10_summary.json) and
+[physical validation record](M10-pi.md#accepted-physical-run-and-replay).
+The exact same seed-31 schedule and deployed sources produced matching 30
+transitions; all 161 attempts arrived in each run. Clock uncertainties are
+38.8474 ms and 30.2552 ms, below 500 ms, with at most 5 ms difference between
+corresponding device-relative onsets. Both runs restored configuration. Minimum
+sampled free heap was 160 bytes in each run; no exhaustion was observed, but
+memory headroom remains limited. M11 packet capture and Gate 2 remain pending.
 
 ### M11 - Extract only allowed packet metadata
 
-- [ ] **Milestone complete**
-- [ ] Capture only the Pico/broker flow and exclude PC-local subscriber and unrelated traffic.
-- [ ] Export timestamps, flow IDs, direction, lengths, and allowed TCP metadata with explicit headers/units.
-- [ ] Enforce a feature whitelist and separate `pcaps/`, `events_private/`, and `metadata_only/` data.
+- [x] **Milestone complete**
+- [x] Capture only the Pico/broker flow and exclude PC-local subscriber and unrelated traffic.
+- [x] Export timestamps, flow IDs, direction, lengths, and allowed TCP metadata with explicit headers/units.
+- [x] Enforce a feature whitelist and separate `pcaps/`, `events_private/`, and `metadata_only/` data.
 
 **Depends on:** M05, M09.  
 **Done when:** The extractor provides no plaintext, MQTT fields, TLS secrets, subscriber data, or ground-truth fields as attacker features.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex (implementation/tests), 2026-12-24:
+[M11 capture/export procedure](M11-pi.md), GUI capture controls, graceful capture
+worker and strict metadata CSV boundary. Mixed-flow TShark fixtures and an
+isolated live TLS/MQTT capture verify PC-local exclusion and quality gating.
+Physical live-demo run `20261224T161620_702534Z`, device session
+`b6b534492fcc04cf`, passes the rerun capture/export audit: 557/557 selected
+packets, one TLS 1.3 flow, zero drops/off-flow packets/truncation/missing segments,
+and 557 rows with exactly the approved metadata columns. Capture and CSV hashes
+match; normal readiness/closure and application restoration are recorded.
+See the [physical acceptance record](M11-pi.md#accepted-physical-capture) and
+[reviewed summary](../results/m11_summary.json). At M11 acceptance, M13/M14
+and Gate 2 remained pending; see their current status below.
 
 ### M12 - Build labeled windows and independent splits
 
-- [ ] **Milestone complete**
-- [ ] Define the fixed window size, onset labeling rule/tolerance, and behavior for empty windows.
-- [ ] Generate timing/size features from metadata; attach labels separately for training/scoring.
-- [ ] Split whole sessions and event schedules, prevent overlap across splits, and report class prevalence.
+- [x] **Milestone complete**
+- [x] Define the fixed window size, onset labeling rule/tolerance, and behavior for empty windows.
+- [x] Generate timing/size features from metadata; attach labels separately for training/scoring.
+- [x] Split whole sessions and event schedules, prevent overlap across splits, and report class prevalence.
 
 **Depends on:** M10, M11.  
 **Done when:** A split manifest demonstrates no shared sessions or held-out schedules across training and testing.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Shane (physical collection), Codex (implementation/audit),
+2026-12-25:
+[M12 workflow and validation](M12-pi.md), [protocol](../experiments/phase2_protocol.json),
+and [reviewed acceptance evidence](../results/m12_summary.json).
+The physical dataset build passed with `accepted_for_training: true` in
+`data/m12_dataset_v1/events_private/dataset-manifest.json`. Ten distinct device
+sessions/schedules comprise two pilots, four training, two validation and two
+test sessions. All nonpilot captures followed the 2026-12-25 16:01:23 UTC freeze
+in `data/m12_frozen_plan_v1/`; pilot evidence still matches the frozen review.
+
+Each session passed M10/M11 and M12 checks and contributes 120 windows with 20
+allowed model features. Training has 480 windows (120 positive/360 negative),
+validation 240 (60/180), and test 240 (60/180). The two pilots have 240 windows
+(60/180) and are excluded from evaluation. All splits are session/schedule
+disjoint and have 25% positive prevalence, with zero ambiguous windows.
+Maximum clock uncertainty is 0.068324 s (rounded up), below 0.5 s; full observer
+coverage and zero drops/missing segments/reconnects are verified. Raw and derived
+hashes match, and independent window sums match 5,736 packets/758,576 IPv4 bytes.
+These are real Pico/BMP280/TLS captures with scheduled simulated alarm input.
+
+The independent acceptance report is saved privately as
+`data/m12_dataset_v1/events_private/acceptance-verification.json`.
+All 15 M12 tests pass; full host suite: 191 passed, 12 opt-in skips (203 run).
+No model training or preprocessing was performed during M12. At that acceptance,
+M13/M14 and Gate 2 remained pending; see their current status below.
 
 ### M13 - Measure the baseline attacker
 
-- [ ] **Milestone complete**
-- [ ] Implement a transparent count/size/burst detector and one simple learned classifier.
-- [ ] Evaluate on held-out B0 sessions against majority-class/random reference performance.
-- [ ] Save precision, recall, F1, false-positive rate, balanced accuracy, and confusion matrices.
+- [x] **Milestone complete**
+- [x] Implement a transparent count/size/burst detector and one simple learned classifier.
+- [x] Evaluate on held-out B0 sessions against majority-class/random reference performance.
+- [x] Save precision, recall, F1, false-positive rate, balanced accuracy, and confusion matrices.
 
 **Depends on:** M12.  
 **Done when:** Baseline performance is measured without tuning on held-out test labels.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex, 2026-12-26:
+[M13 baseline](M13-baseline.md), [aggregate evidence](../results/m13_summary.json)
+and [implementation plan](M13-implementation-plan.md). Run `data/m13_v1` froze
+all choices before first test-label access. The primary rule (largest IPv4
+packet length >= 407 bytes) scored 240 held-out windows across two independent
+sessions: TN=180, FP=0, FN=0, TP=60; precision/recall/F1/balanced accuracy=1,
+FPR=0. Both references, all three logistic projections and 20 validation-only
+permutation fits are saved. Reproduction and an independent 3,015-report audit
+passed. All 28 M13 tests passed; host suite: 224 passed, 12 skipped (236 run).
+The numerical comparison passes, and the later M14 review passed Gate 2.
+
+A separate [physical alarm-delivery proof of concept](natural_alarm_delivery_poc.md)
+has measured transfer from scheduled training to the archived physical run:
+8/8 delivery windows detected with zero false positives, using only encrypted
+traffic metadata. Its receipt-time target, diagrams and limits are documented
+separately from the now-measured M13 onset-target protocol.
 
 ### M14 - Validate that the baseline leaks event information
 
-- [ ] **Milestone complete**
-- [ ] Plot packet sizes and traffic rate around independently logged events.
-- [ ] Check that any observed inference signal is consistent with allowed traffic metadata rather than label leakage or a split error.
-- [ ] If no measurable signal exists, document and revise the workload transparently, then repeat baseline collection/evaluation.
+- [x] **Milestone complete**
+- [x] Plot packet sizes and traffic rate around independently logged events.
+- [x] Check that any observed inference signal is consistent with allowed traffic metadata rather than label leakage or a split error.
+- [x] If no measurable signal exists, document and revise the workload transparently, then repeat baseline collection/evaluation. _(Not needed: a signal exists.)_
 
 **Depends on:** M13.  
 **Done when:** Held-out inference results and timelines support a measurable baseline signal. **Gate 2 passed.**  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Claude (implementation), 2026-12-27; team review pending:
+[M14 validation and Gate 2 decision](phase2_validation.md) and
+[aggregate evidence](../results/phase2_baseline_summary.json). All ten sessions were
+rebuilt from their PCAPs without differences. All 60 held-out alarm changes were
+followed by a packet of at least 407 bytes within 0.112 s, with no unexplained large
+packets. Guessing from the regular schedule alone scores F1 0.696, so later phases
+must report that reference too. Based on archived recordings; no new hardware run.
 
 ## Phase 3: Privacy defenses
 

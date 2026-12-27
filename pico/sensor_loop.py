@@ -1,8 +1,8 @@
-"""Pico W M06 sensor-processing and on-board LED loop (no networking)."""
+"""Real sensor/LED loop with optional B0 publication and M10 scheduled input."""
 import gc
 import time
 
-from events import SensorProcessor, validate_config
+from events import SensorProcessor, validate_config, is_valid_reading
 
 
 def _format_measurement(value):
@@ -37,14 +37,45 @@ def _print_sample(elapsed_s, tick_ms, result, led_state, free_heap_bytes,
             invalid_count, sensor_errors, error))
 
 
-def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
-    """Run the sampling pipeline; optional max_samples supports simulation."""
+def _publish_safely(publisher, method_name, result):
+    """Keep telemetry errors from interrupting sensor processing or LED state."""
+    try:
+        getattr(publisher, method_name)(result)
+    except Exception as error:
+        print("M07 publish_callback=failed kind={} error={}".format(
+            method_name.replace("publish_", ""),
+            str(error).replace("\n", " ").replace("\r", " ")))
+
+
+def _print_diagnostics(publisher, tick_ms, free_heap_bytes, led_state):
+    """M08 device-debug line; private diagnostics, never attacker features."""
+    print("M08 diag session_id={} pico_ticks_ms={} free_heap_bytes={} "
+          "queued_events=0 reconnect_count={} connected={} led_state={}".format(
+              getattr(publisher, "session_id", "none"), tick_ms, free_heap_bytes,
+              getattr(publisher, "reconnect_count", 0),
+              int(bool(getattr(publisher, "connected", True))), led_state))
+
+
+def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
+             publisher=None, publish_ms=None, watchdog=None, workload=None, sync=None):
+    """Run sensor processing; optional publisher adds M07 B0 publications.
+
+    watchdog: optional object with feed() (machine.WDT on the Pico), fed once
+    per sample and before publishing so a hung loop resets the board (M08).
+    """
     sampling_ms = settings.SAMPLING_MS
+    if workload is not None and publisher is None:
+        raise ValueError('M10 workload requires a publisher/session ID')
     validate_config(
         sampling_ms, settings.FILTER_WINDOW, settings.TEMP_MIN_C,
         settings.TEMP_MAX_C, settings.PRESSURE_MIN_PA,
         settings.PRESSURE_MAX_PA, settings.ALARM_THRESHOLD_C,
         settings.ALARM_CLEAR_C)
+    if publisher is not None:
+        if publish_ms is None:
+            publish_ms = getattr(settings, "PUBLISH_MS", 5000)
+        if type(publish_ms) is not int or publish_ms <= 0:
+            raise ValueError("PUBLISH_MS must be a positive integer in ms")
     processor = SensorProcessor(
         settings.TEMP_MIN_C, settings.TEMP_MAX_C,
         settings.PRESSURE_MIN_PA, settings.PRESSURE_MAX_PA,
@@ -54,11 +85,17 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
     previous_ms = clock.ticks_ms()
     elapsed_ms = 0
     next_sample_ms = clock.ticks_add(previous_ms, sampling_ms)
+    next_publish_ms = (clock.ticks_add(previous_ms, publish_ms)
+                       if publisher is not None else None)
     sample_count = 0
     sensor_errors = 0
     measurement_ready = False
     led.value(0)
     while max_samples is None or sample_count < max_samples:
+        if sync is not None:
+            sync.service()
+        if watchdog is not None:
+            watchdog.feed()
         error = None
         try:
             raw_temp_c, raw_pressure_pa = bmp.read()
@@ -72,13 +109,25 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
                 "alarm": processor.alarm_detector.alarm, "changed": False,
             }
         else:
-            result = processor.process(raw_temp_c, raw_pressure_pa)
+            input_temp_c = raw_temp_c
+            if workload is not None and is_valid_reading(
+                    raw_temp_c, raw_pressure_pa, settings.TEMP_MIN_C, settings.TEMP_MAX_C,
+                    settings.PRESSURE_MIN_PA, settings.PRESSURE_MAX_PA):
+                input_temp_c = workload.input(raw_temp_c, raw_pressure_pa)
+            result = processor.process(input_temp_c, raw_pressure_pa)
+            if workload is not None:
+                result['input_temp_c'] = input_temp_c
+                result['raw_temp_c'] = raw_temp_c
             if result["valid"] and not measurement_ready:
                 print("measurement_status=ready first_valid_sample=true")
                 measurement_ready = True
 
         led_state = 1 if result["alarm"] else 0
         led.value(led_state)
+        if workload is not None and result['changed']:
+            # Timestamp the LED transition before USB log writes can block.
+            event_id = '{}-e{:06d}'.format(publisher.session_id, publisher.event_sequence + 1)
+            workload.transition(result, event_id)
         tick_ms = clock.ticks_ms()
         # Successive differences stay unambiguous across many tick wraps,
         # provided consecutive samples remain less than half a period apart.
@@ -88,6 +137,8 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
         _print_sample(
             elapsed_s, tick_ms, result, led_state, heap.mem_free(),
             processor.invalid_count, sensor_errors, error)
+        if workload is not None:
+            workload.sample(result, tick_ms)
         if result["changed"]:
             transition = "activated" if result["alarm"] else "cleared"
             print(
@@ -98,17 +149,40 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc):
                     str(result["alarm"]).lower(), led_state))
         sample_count += 1
 
+        if publisher is not None:
+            now_ms = clock.ticks_ms()
+            periodic_due = clock.ticks_diff(now_ms, next_publish_ms) >= 0
+            while clock.ticks_diff(now_ms, next_publish_ms) >= 0:
+                next_publish_ms = clock.ticks_add(next_publish_ms, publish_ms)
+            if watchdog is not None:
+                watchdog.feed()  # A reconnect inside publish can take seconds.
+            if result["valid"] and result["changed"]:
+                _publish_safely(publisher, "publish_alarm", result)
+            if result["valid"] and periodic_due:
+                if watchdog is not None:
+                    watchdog.feed()  # Alarm and telemetry may each reconnect.
+                _publish_safely(publisher, "publish_telemetry", result)
+            if periodic_due:
+                _print_diagnostics(publisher, clock.ticks_ms(), heap.mem_free(),
+                                   led_state)
+
         remaining_ms = clock.ticks_diff(next_sample_ms, clock.ticks_ms())
         while remaining_ms <= 0:
             next_sample_ms = clock.ticks_add(next_sample_ms, sampling_ms)
             remaining_ms = clock.ticks_diff(
                 next_sample_ms, clock.ticks_ms())
-        clock.sleep_ms(remaining_ms)
+        if sync is None:
+            clock.sleep_ms(remaining_ms)
+        else:
+            while remaining_ms > 0:
+                sync.service()
+                clock.sleep_ms(min(10, remaining_ms))
+                remaining_ms = clock.ticks_diff(next_sample_ms, clock.ticks_ms())
         next_sample_ms = clock.ticks_add(next_sample_ms, sampling_ms)
 
 
-def main(max_samples=None):
-    """Validate config, read the BMP280 periodically, and drive the LED."""
+def main(max_samples=None, publisher=None):
+    """Validate config, read the BMP280, drive the LED, and optionally publish."""
     # These are supplied by the device (config.py is intentionally ignored).
     import config  # pyright: ignore[reportMissingImports]
     from machine import I2C, Pin  # pyright: ignore[reportMissingImports]
@@ -121,6 +195,18 @@ def main(max_samples=None):
         config.TEMP_MIN_C, config.TEMP_MAX_C,
         config.PRESSURE_MIN_PA, config.PRESSURE_MAX_PA,
         config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C)
+    watchdog_ms = getattr(config, "WATCHDOG_MS", None)
+    if watchdog_ms is not None:
+        if type(watchdog_ms) is not int or not 1 <= watchdog_ms <= 8388:
+            raise ValueError("WATCHDOG_MS must be an integer from 1 to 8388 ms")
+        if config.SAMPLING_MS >= watchdog_ms:
+            raise ValueError("SAMPLING_MS must be less than WATCHDOG_MS")
+        if publisher is not None and watchdog_ms <= 5000:
+            raise ValueError("WATCHDOG_MS must exceed the 5000 ms reconnect timeout")
+    if publisher is not None:
+        publish_ms = getattr(config, "PUBLISH_MS", None)
+        if type(publish_ms) is not int or publish_ms <= 0:
+            raise ValueError("PUBLISH_MS must be a positive integer in ms")
     led = Pin(config.LED_PIN, Pin.OUT, value=0)
     try:
         bus = I2C(config.I2C_ID, scl=Pin(config.I2C_SCL_PIN),
@@ -140,4 +226,33 @@ def main(max_samples=None):
           "alarm_clear_c={}".format(
               config.SAMPLING_MS, config.FILTER_WINDOW,
               config.ALARM_THRESHOLD_C, config.ALARM_CLEAR_C))
-    run_loop(bmp, led, config, max_samples=max_samples)
+    options = {"max_samples": max_samples}
+    schedule_file = getattr(config, 'EXPERIMENT_SCHEDULE_FILE', None)
+    if schedule_file:
+        import json
+        import hashlib
+        import binascii
+        from experiment_workload import Workload, UsbSync
+        if publisher is None:
+            raise ValueError('M10 scheduled mode requires a publisher/session ID')
+        with open(schedule_file, 'rb') as source:
+            data = source.read()
+        digest = binascii.hexlify(hashlib.sha256(data).digest()).decode()
+        if digest != config.EXPERIMENT_SCHEDULE_SHA256:
+            raise ValueError('M10 schedule hash mismatch')
+        document = json.loads(data)
+        if (document['on_c'] != config.ALARM_THRESHOLD_C or document['off_c'] != config.ALARM_CLEAR_C
+                or document['filter_window'] != config.FILTER_WINDOW
+                or document['sampling_ms'] != config.SAMPLING_MS
+                or not config.TEMP_MIN_C <= document['low_c'] < document['high_c'] <= config.TEMP_MAX_C):
+            raise ValueError('M10 schedule/config mismatch')
+        options['workload'] = Workload(document, time, publisher.session_id, digest)
+        options['sync'] = UsbSync(options['workload'])
+    if publisher is not None:
+        options["publisher"] = publisher
+        options["publish_ms"] = publish_ms
+    if watchdog_ms is not None:  # M08 opt-in; off keeps the M06/M07 call unchanged.
+        from machine import WDT  # pyright: ignore[reportMissingImports]
+        options["watchdog"] = WDT(timeout=watchdog_ms)  # RP2040 maximum is about 8388 ms.
+        print("M08 watchdog=enabled timeout_ms={}".format(watchdog_ms))
+    run_loop(bmp, led, config, **options)

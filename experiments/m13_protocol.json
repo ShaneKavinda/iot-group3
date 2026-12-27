@@ -1,0 +1,78 @@
+{
+  "revision": "m13-onset-v1",
+  "label_target": "actual_activation_or_clearing_onset",
+  "dataset_manifest_sha256": "313213c1712ef271aac79ec1b3f719c465da472d060f4db85aaadd17c2119794",
+  "m12_protocol_sha256": "cd0693bc8752f5ea48b6dcdcc69dadf3cf70112bd21286703b0932a05330232f",
+  "feature_schema_sha256": "247ebce196e683d2e55f38fb95f72c67901398a0c7a0e23bbc1e8c0738404077",
+  "split_assignments": {
+    "pilot": ["pilot_01", "pilot_02"],
+    "train": ["train_01", "train_02", "train_03", "train_04"],
+    "validation": ["validation_01", "validation_02"],
+    "test": ["test_01", "test_02"]
+  },
+  "feature_groups": {
+    "count_timing": [
+      "pico_to_broker_packet_count", "pico_to_broker_interarrival_mean_s",
+      "pico_to_broker_interarrival_std_s", "pico_to_broker_burst_count",
+      "pico_to_broker_burst_max_packets", "broker_to_pico_packet_count",
+      "broker_to_pico_interarrival_mean_s", "broker_to_pico_interarrival_std_s",
+      "broker_to_pico_burst_count", "broker_to_pico_burst_max_packets"
+    ],
+    "size": [
+      "pico_to_broker_ip_bytes", "pico_to_broker_tcp_payload_bytes",
+      "pico_to_broker_ip_length_mean_bytes", "pico_to_broker_ip_length_std_bytes",
+      "pico_to_broker_ip_length_max_bytes", "broker_to_pico_ip_bytes",
+      "broker_to_pico_tcp_payload_bytes", "broker_to_pico_ip_length_mean_bytes",
+      "broker_to_pico_ip_length_std_bytes", "broker_to_pico_ip_length_max_bytes"
+    ],
+    "combined": [
+      "pico_to_broker_packet_count", "pico_to_broker_ip_bytes",
+      "pico_to_broker_tcp_payload_bytes", "pico_to_broker_ip_length_mean_bytes",
+      "pico_to_broker_ip_length_std_bytes", "pico_to_broker_ip_length_max_bytes",
+      "pico_to_broker_interarrival_mean_s", "pico_to_broker_interarrival_std_s",
+      "pico_to_broker_burst_count", "pico_to_broker_burst_max_packets",
+      "broker_to_pico_packet_count", "broker_to_pico_ip_bytes",
+      "broker_to_pico_tcp_payload_bytes", "broker_to_pico_ip_length_mean_bytes",
+      "broker_to_pico_ip_length_std_bytes", "broker_to_pico_ip_length_max_bytes",
+      "broker_to_pico_interarrival_mean_s", "broker_to_pico_interarrival_std_s",
+      "broker_to_pico_burst_count", "broker_to_pico_burst_max_packets"
+    ]
+  },
+  "units": {"packet_count": "packets/window", "ip_bytes": "bytes/window",
+    "tcp_payload_bytes": "bytes/window", "ip_length_mean_bytes": "bytes",
+    "ip_length_std_bytes": "bytes", "ip_length_max_bytes": "bytes",
+    "interarrival_mean_s": "seconds", "interarrival_std_s": "seconds",
+    "burst_count": "bursts/window", "burst_max_packets": "packets"},
+  "window_s": 5,
+  "rule_order": ["count", "length", "burst"],
+  "rule_cuts": "distinct_training_scores_descending_then_constant_positive_then_constant_negative",
+  "rule_missing_maximum": "zero_only_for_directional_maxima",
+  "C": [0.01, 0.1, 1.0, 10.0],
+  "cutoffs": [0.75, 0.5, 0.25],
+  "positive_boundary": "greater_than_or_equal",
+  "pipeline": {"imputer": "median", "keep_empty_features": true,
+    "add_indicator": false, "scaler": "StandardScaler", "solver": "lbfgs",
+    "max_iter": 2000, "tol": 0.0001, "class_weight": null,
+    "penalty": "installed_default_L2"},
+  "ranking": ["pooled_f1_desc", "pooled_balanced_accuracy_desc", "pooled_fpr_asc", "candidate_order"],
+  "primary_candidates": ["rule", "logistic_combined"],
+  "primary_tie": "prefer_rule",
+  "random_seeds": {"start": 13000, "stop_exclusive": 14000},
+  "permutation_seeds": {"start": 14000, "stop_exclusive": 14020},
+  "random_generator": "numpy.default_rng_PCG64_independent_Bernoulli_training_prior",
+  "canonical_order": "assignment_id_ascending_then_window_id_ascending",
+  "random_exclusion_order": "validation_eligible_rows_test_all_feature_rows_then_scorer_excludes_ambiguous",
+  "permutation": "within_training_session_fixed_selected_combined_configuration",
+  "permutation_review": "flag_if_observed_validation_f1_or_balanced_accuracy_not_above_permutation_p95",
+  "metric_conventions": {"class_order": [0, 1], "confusion": [["TN", "FP"], ["FN", "TP"]],
+    "undefined_precision": 0, "undefined_f1": 0, "no_positive_recall": null,
+    "no_negative_fpr": null, "single_class_balanced_accuracy": null,
+    "pooling": "sum_confusion_counts", "quantile_method": "linear"},
+  "m14_rule": {
+    "pooled": "primary_f1_and_balanced_accuracy_strictly_exceed_majority_and_random_means",
+    "each_test_session": "primary_f1_and_balanced_accuracy_strictly_exceed_majority_and_random_means",
+    "random_tail": "primary_pooled_f1_strictly_exceeds_random_p95",
+    "gate": "pending_M14_metadata_signal_and_timeline_review",
+    "uncertainty": "two_independent_test_sessions_no_window_bootstrap"
+  }
+}
