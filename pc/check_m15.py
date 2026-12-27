@@ -100,6 +100,7 @@ def build_summary(defense, target=None):
             "pc/subscribe_telemetry.py": file_sha256(ROOT / "pc" / "subscribe_telemetry.py"),
             "pc/run_m09.py": file_sha256(ROOT / "pc" / "run_m09.py"),
             "pc/m15_evidence.py": file_sha256(ROOT / "pc" / "m15_evidence.py"),
+            "pc/extract_metadata.py": file_sha256(ROOT / "pc" / "extract_metadata.py"),
         },
     }
 

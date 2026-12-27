@@ -96,6 +96,11 @@ def audit_run(directory, mode, target):
         'publication_contract': {'topic': topic, 'qos': qos},
         'deployed_sha256': manifest.get('deployed_sha256', {}),
         'metadata_sha256': quality['metadata_sha256'],
+        'capture_sha256': quality.get('capture_sha256'),
+        'capture_quality': {key: quality.get(key) for key in (
+            'ok', 'selected_frames', 'packets_dropped', 'missing_segments',
+            'unexplained_tcp_gaps', 'retransmitted_packets', 'tcp_gap_policy',
+            'tcp_gap_review', 'analyzer_sha256')},
     }
 
 

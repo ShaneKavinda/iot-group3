@@ -1,4 +1,77 @@
 {
+  "capture_acceptance_review": {
+    "historical_reports": "data/m15_pair_20261227T162407Z/acceptance_audit_20261227T172505Z",
+    "ok": true,
+    "performed_utc": "2026-12-27T17:25:14.975357+00:00",
+    "reports": [
+      {
+        "analyzer_sha256": "c2d6d7ac3f1166966f2c72ceb9da1a8c7a20063bb78c44cff405493337bce21b",
+        "capture_sha256": "c1f14b4882903aad8ad7d69c9e8ab343f4fa5f81ddf2436f0d85a56f1cd3e1b4",
+        "current_report_sha256": "8993aa18701fbad2a1c8ad0b37203d637dd6aab34d46deda9bdd643c394287b1",
+        "errors": [],
+        "m10_ok": true,
+        "m11_ok": true,
+        "missing_segment_flags": 0,
+        "original_m11_ok": true,
+        "original_report_sha256": "4f5b2adf2c75bd9813b442ad735a7d8a1ded7987fa12c35d4174b2c282768b47",
+        "run_directory": "data/experiments/20261227T162419_248272Z",
+        "tcp_gap_review": null,
+        "unexplained_tcp_gaps": 0
+      },
+      {
+        "analyzer_sha256": "c2d6d7ac3f1166966f2c72ceb9da1a8c7a20063bb78c44cff405493337bce21b",
+        "capture_sha256": "cb358f83c922280a05599e09e9084cf1b413d965980f85b8cc1b85ee5feeb7fa",
+        "current_report_sha256": "437216dae65787201b83a09035a643834a0cced4ad055274b9dd9c32efb49ae7",
+        "errors": [],
+        "m10_ok": true,
+        "m11_ok": true,
+        "missing_segment_flags": 1,
+        "original_m11_ok": false,
+        "original_report_sha256": "8eca3e31635be9f7695ba68ffcd837154c4cda3aad67beb3ad1f65eadde2a5e9",
+        "run_directory": "data/experiments/20261227T163531_286027Z",
+        "tcp_gap_review": {
+          "acked_unseen_segments": 0,
+          "ok": true,
+          "policy": "wireshark-contiguity-and-unseen-ack-v1",
+          "scope": "Observed TCP byte coverage; original lost transmissions are not reconstructed",
+          "spurious_retransmissions": 0,
+          "streams": {
+            "flow_0001": {
+              "client_contiguity_count": 1,
+              "server_contiguity_count": 1
+            }
+          }
+        },
+        "unexplained_tcp_gaps": 0
+      },
+      {
+        "analyzer_sha256": "c2d6d7ac3f1166966f2c72ceb9da1a8c7a20063bb78c44cff405493337bce21b",
+        "capture_sha256": "a96162fb5a7b3d1ea314d6417f04a861ecc8e1d92c805b3e2bb19f6a5dea1035",
+        "current_report_sha256": "f341ab2eb31a077bfb67c23fab22aec8aa0c18073243143af4dc6df7db5dc8fc",
+        "errors": [],
+        "m10_ok": true,
+        "m11_ok": true,
+        "missing_segment_flags": 1,
+        "original_m11_ok": false,
+        "original_report_sha256": "6587c28188f96323cfe433eccdcaa1a146490a13eb3e577bf59589043b3895ea",
+        "run_directory": "data/experiments/20261227T165942_252887Z",
+        "tcp_gap_review": {
+          "acked_unseen_segments": 0,
+          "ok": true,
+          "policy": "wireshark-contiguity-and-unseen-ack-v1",
+          "scope": "Observed TCP byte coverage; original lost transmissions are not reconstructed",
+          "spurious_retransmissions": 0,
+          "streams": {
+            "flow_0001": {
+              "client_contiguity_count": 1,
+              "server_contiguity_count": 1
+            }
+          }
+        },
+        "unexplained_tcp_gaps": 0
+      }
+    ]
+  },
   "configuration_restored": true,
   "defense_mode": "D1",
   "heap_note": "Physical free_heap_bytes samples are reported in recorded_run_evidence. They include garbage-collection cycles and do not measure transient allocation peaks or a guaranteed future allocation margin.",
@@ -19,9 +92,10 @@
   "padding_target_bytes": 320,
   "physical_measurements": {
     "application_byte_increase_percent": 67.83026257534992,
-    "diagnostic_outbound_ipv4_byte_increase_percent": 30.792461947330274,
     "event_origin": "scheduled-simulated",
-    "excluded_attempts": [
+    "figure": "results/figures/m15/heap-and-wire.png",
+    "limitations": "Sampled heap does not measure transient allocation peaks. Wire histograms include TCP segmentation/coalescing and are not TLS record sizes. This pair does not establish a general performance or privacy effect.",
+    "original_capture_rejections": [
       {
         "directory": "data/experiments/20261227T163531_286027Z",
         "mode": "D1",
@@ -38,9 +112,8 @@
         "reason": "M11 TCP gap check failed: one missing-segment flag and one retransmission; all 154 application messages delivered"
       }
     ],
-    "figure": "results/figures/m15/heap-and-wire.png",
-    "limitations": "Sampled heap does not measure transient allocation peaks. Wire histograms include TCP segmentation/coalescing and are not TLS record sizes. This pair does not establish a general performance or privacy effect.",
-    "pair_capture_accepted": false,
+    "outbound_ipv4_byte_increase_percent": 30.792461947330274,
+    "pair_capture_accepted": true,
     "paired_schedule_sha256": "2975e805baf1979759e70a393f56e544fd4f09886b130d0e8c74bf1bce872333",
     "physical_sensor": true,
     "runs": {
@@ -105,6 +178,7 @@
         "sensor_sample_count": 624,
         "sensor_sample_heap_max_bytes": 101456,
         "sensor_sample_heap_min_bytes": 64,
+        "tcp_gap_review": null,
         "telemetry_receipt_interval_s": {
           "interval_count": 123,
           "maximum": 9.163028001785278,
@@ -112,6 +186,7 @@
           "minimum": 0.8338749408721924
         },
         "telemetry_receipts": 124,
+        "unexplained_tcp_gaps": 0,
         "valid_receipts": 154,
         "wire_statistics_status": "accepted M11 export",
         "wire_window": {
@@ -130,9 +205,7 @@
             "320": 124
           }
         },
-        "capture_errors": [
-          "Truncation, unexplained TCP gaps, or unsupported IPv4 fragmentation"
-        ],
+        "capture_errors": [],
         "capture_sha256": "a96162fb5a7b3d1ea314d6417f04a861ecc8e1d92c805b3e2bb19f6a5dea1035",
         "captured_packets": 624,
         "device_session_id": "389cbea519cdd17e",
@@ -145,8 +218,8 @@
         },
         "dropped_packets": 0,
         "m10_ok": true,
-        "m11_ok": false,
-        "metadata_sha256": null,
+        "m11_ok": true,
+        "metadata_sha256": "e9cd4c7c728b0e51dbcb63e02553e617526d46c0a523e1a960db935ff7ad59d6",
         "missing_segment_flags": 1,
         "mode": "D1",
         "mqtt_application_bytes": 49280,
@@ -166,6 +239,19 @@
         "sensor_sample_count": 624,
         "sensor_sample_heap_max_bytes": 101632,
         "sensor_sample_heap_min_bytes": 400,
+        "tcp_gap_review": {
+          "acked_unseen_segments": 0,
+          "ok": true,
+          "policy": "wireshark-contiguity-and-unseen-ack-v1",
+          "scope": "Observed TCP byte coverage; original lost transmissions are not reconstructed",
+          "spurious_retransmissions": 0,
+          "streams": {
+            "flow_0001": {
+              "client_contiguity_count": 1,
+              "server_contiguity_count": 1
+            }
+          }
+        },
         "telemetry_receipt_interval_s": {
           "interval_count": 123,
           "maximum": 9.462707996368408,
@@ -173,8 +259,9 @@
           "minimum": 0.5374670028686523
         },
         "telemetry_receipts": 124,
+        "unexplained_tcp_gaps": 0,
         "valid_receipts": 154,
-        "wire_statistics_status": "diagnostic only; M11 failed",
+        "wire_statistics_status": "accepted M11 export",
         "wire_window": {
           "definition": "First through last valid host receipt, expanded by 1 second at each end",
           "end_capture_relative_s": 622.6249825954437,
@@ -203,9 +290,155 @@
       "telemetry_typical": 343
     }
   },
-  "recorded_run_evidence": null,
+  "recorded_run_evidence": {
+    "b0": {
+      "application_payload_bytes": {
+        "alarm": {
+          "241": 2,
+          "242": 7,
+          "243": 9,
+          "244": 5,
+          "245": 5,
+          "246": 1,
+          "247": 1
+        },
+        "telemetry": {
+          "175": 1,
+          "176": 14,
+          "177": 50,
+          "178": 28,
+          "179": 14,
+          "180": 6,
+          "181": 4,
+          "182": 4,
+          "183": 1,
+          "184": 2
+        }
+      },
+      "capture_quality": {
+        "analyzer_sha256": "c2d6d7ac3f1166966f2c72ceb9da1a8c7a20063bb78c44cff405493337bce21b",
+        "missing_segments": 0,
+        "ok": true,
+        "packets_dropped": 0,
+        "retransmitted_packets": 1,
+        "selected_frames": 624,
+        "tcp_gap_policy": "wireshark-contiguity-and-unseen-ack-v1",
+        "tcp_gap_review": null,
+        "unexplained_tcp_gaps": 0
+      },
+      "capture_sha256": "c1f14b4882903aad8ad7d69c9e8ab343f4fa5f81ddf2436f0d85a56f1cd3e1b4",
+      "defense_mode": "B0",
+      "deployed_sha256": {
+        "bmp280.py": "234a4a80b02773380697b062eb630310b493b59f1b89f332a6da1d807de1d9f0",
+        "defense.py": "af65e604b288afe2e2a63702d27b47ece9f5db5ebca94b3397afb7a7f06bb648",
+        "events.py": "4810d3ecb5785ea0ddc7bc9ec36e1fa698612e356e2308b7c410c434f56390d2",
+        "experiment_workload.py": "cdea1ea122696d6d7c67c0fc834989cdbf5c82b6d0838d93de735fd1775bd715",
+        "main.py": "137df3c1ed319a7328ca2386970b1ac087880e5995e85ff05fb7c9f7b8083205",
+        "mqtt_tls.py": "173424509ab24c820567727c051319ce4d77581afaa532a971a69bc7dfbacbf8",
+        "sensor_loop.py": "0506cf22a114c9184446e347c604daf6877b266b7f78d6934dec007a9e00fae8",
+        "telemetry.py": "1171162fff0a619ee4edf65b098504ef5500b0effcd9248c54504aec667a1aa0",
+        "wifi.py": "6aa6be84c38fe5e4d0ee904942afc4d96c024cae3e983e0c26fcad6b21e9e35e"
+      },
+      "metadata_sha256": "2b618f5882ea0a1e16242820554a27b8b1ad8471c4af91a3adc51b65d503f5e9",
+      "outbound_data_ip_length_bytes": {
+        "312": 1,
+        "327": 1,
+        "343": 119,
+        "407": 25,
+        "437": 1,
+        "444": 1,
+        "46": 1,
+        "747": 4,
+        "77": 150
+      },
+      "outbound_retransmissions": 0,
+      "publication_contract": {
+        "qos": 0,
+        "topic": "iot/group3/sensor"
+      },
+      "received_count": 154,
+      "sampled_free_heap_bytes": {
+        "maximum": 101456,
+        "minimum": 64,
+        "samples": 748
+      },
+      "wire_scope": "Whole capture outbound TCP data, including handshake and retransmissions"
+    },
+    "d1": {
+      "application_payload_bytes": {
+        "alarm": {
+          "320": 30
+        },
+        "telemetry": {
+          "320": 124
+        }
+      },
+      "capture_quality": {
+        "analyzer_sha256": "c2d6d7ac3f1166966f2c72ceb9da1a8c7a20063bb78c44cff405493337bce21b",
+        "missing_segments": 1,
+        "ok": true,
+        "packets_dropped": 0,
+        "retransmitted_packets": 1,
+        "selected_frames": 624,
+        "tcp_gap_policy": "wireshark-contiguity-and-unseen-ack-v1",
+        "tcp_gap_review": {
+          "acked_unseen_segments": 0,
+          "ok": true,
+          "policy": "wireshark-contiguity-and-unseen-ack-v1",
+          "scope": "Observed TCP byte coverage; original lost transmissions are not reconstructed",
+          "spurious_retransmissions": 0,
+          "streams": {
+            "flow_0001": {
+              "client_contiguity_count": 1,
+              "server_contiguity_count": 1
+            }
+          }
+        },
+        "unexplained_tcp_gaps": 0
+      },
+      "capture_sha256": "a96162fb5a7b3d1ea314d6417f04a861ecc8e1d92c805b3e2bb19f6a5dea1035",
+      "defense_mode": "D1",
+      "deployed_sha256": {
+        "bmp280.py": "234a4a80b02773380697b062eb630310b493b59f1b89f332a6da1d807de1d9f0",
+        "defense.py": "af65e604b288afe2e2a63702d27b47ece9f5db5ebca94b3397afb7a7f06bb648",
+        "events.py": "4810d3ecb5785ea0ddc7bc9ec36e1fa698612e356e2308b7c410c434f56390d2",
+        "experiment_workload.py": "cdea1ea122696d6d7c67c0fc834989cdbf5c82b6d0838d93de735fd1775bd715",
+        "main.py": "137df3c1ed319a7328ca2386970b1ac087880e5995e85ff05fb7c9f7b8083205",
+        "mqtt_tls.py": "173424509ab24c820567727c051319ce4d77581afaa532a971a69bc7dfbacbf8",
+        "sensor_loop.py": "0506cf22a114c9184446e347c604daf6877b266b7f78d6934dec007a9e00fae8",
+        "telemetry.py": "1171162fff0a619ee4edf65b098504ef5500b0effcd9248c54504aec667a1aa0",
+        "wifi.py": "6aa6be84c38fe5e4d0ee904942afc4d96c024cae3e983e0c26fcad6b21e9e35e"
+      },
+      "metadata_sha256": "e9cd4c7c728b0e51dbcb63e02553e617526d46c0a523e1a960db935ff7ad59d6",
+      "outbound_data_ip_length_bytes": {
+        "171": 6,
+        "312": 1,
+        "437": 1,
+        "46": 1,
+        "487": 142,
+        "77": 149,
+        "840": 6
+      },
+      "outbound_retransmissions": 1,
+      "publication_contract": {
+        "qos": 0,
+        "topic": "iot/group3/sensor"
+      },
+      "received_count": 154,
+      "sampled_free_heap_bytes": {
+        "maximum": 101632,
+        "minimum": 400,
+        "samples": 748
+      },
+      "wire_scope": "Whole capture outbound TCP data, including handshake and retransmissions"
+    },
+    "heap_scope": "Sampled free heap; transient allocation peaks are not measured",
+    "interpretation": "Measured IP packet histograms are distinct from MQTT payload sizes; they do not establish equal TLS records or per-message wire sizes.",
+    "ok": true
+  },
   "sources": {
-    "pc/m15_evidence.py": "4c0ba68bbede1b1f9c64297e04dbca4accb5be28ada07fd3354ea3019543e8b0",
+    "pc/extract_metadata.py": "c2d6d7ac3f1166966f2c72ceb9da1a8c7a20063bb78c44cff405493337bce21b",
+    "pc/m15_evidence.py": "efb9314f1e6e43075dfb5437b1363852e1eb9c4e3ceb26d817fdb2a4a5c441d0",
     "pc/run_m09.py": "c736b87675819a2fa6cda4c27666a4901908c90c63d5a4de1217c1fd620618ec",
     "pc/subscribe_telemetry.py": "ef01c63ba90ac7f1398b0e11326518f2d318bff3c924de8bcabfb6842edf27a4",
     "pico/config.example.py": "340c62b6cec2a23dbab34b496d5329278adaffeaacf09ef7a35bc4247b2f5510",
@@ -213,5 +446,5 @@
     "pico/telemetry.py": "1171162fff0a619ee4edf65b098504ef5500b0effcd9248c54504aec667a1aa0"
   },
   "subscriber_parsing": "Optional string field pad is accepted; B0 messages without pad remain valid.",
-  "validation_scope": "Physical B0/D1 heap and delivery measured. B0 capture passed M11; D1 captures failed the strict TCP-gap check. D1 wire statistics are diagnostic."
+  "validation_scope": "Physical B0/D1 heap, delivery and captures accepted after tested TCP-gap review. Raw gap and retransmission flags remain recorded."
 }

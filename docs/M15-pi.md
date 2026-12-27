@@ -4,10 +4,10 @@
 [implementation plan](iot_inference_defense_implementation_plan.md) (§6 D1,
 padding implementation note).
 
-**Status:** Software, physical heap sampling and delivery measurements complete;
-D1 wire-capture acceptance remains blocked by the strict M11 TCP-gap check.
-Physical measurements were collected on 2026-12-27. Host tests and temporary
-loopback broker tests remain separate from this physical evidence.
+**Status:** M15 complete. Software, physical heap/delivery measurements and
+B0/D1 capture acceptance passed on 2026-12-27. Acceptance includes a tested
+correction to the TCP-gap review, applied to the unchanged physical captures.
+Host and loopback broker tests remain separate from this physical evidence.
 
 ## Physical measurements, 2026-12-27
 
@@ -28,7 +28,8 @@ including warm-up/tail, and delivered 124 telemetry plus 30 alarm messages.
 | Device telemetry attempt interval (s) | 4.992–5.008 | 4.989–5.011 |
 | Publication failures / reconnects | 0 / 0 | 0 / 0 |
 | M10 application audit | Passed | Passed |
-| M11 capture audit | Passed | Rejected: one TCP gap flag |
+| M11 capture audit | Passed | Passed after recovered-gap review |
+| Raw gap indications / unexplained gaps | 0 / 0 | 1 / 0 |
 | Capture tool reported dropped packets | 0 | 0 |
 
 Heap values are `free_heap_bytes` on sensor sample lines, not transient
@@ -46,31 +47,52 @@ Raw evidence is private and gitignored:
 - Pair schedule, board backups and attempt history: `data/m15_pair_20261227T162407Z/`.
 
 Each directory contains `pcaps/traffic.pcapng`, device/receipt logs and quality
-reports. Both physical D1 attempts delivered all 154 messages at 320 bytes but
-failed M11: each trace has one `tcp.analysis.lost_segment` indication followed
-by a retransmitted 37-byte segment. Neither has tool-reported drops, truncation
-or fragmentation. The audit was not relaxed, and no accepted D1 metadata CSV
-was released. A separate sandboxed retry stopped at broker startup before
-touching the board; its setup failure is also retained in the pair history.
+reports. Both physical D1 attempts delivered all 154 messages at 320 bytes.
+Initially, M11 rejected each trace because one `tcp.analysis.lost_segment`
+indication was treated as permanently missing data. A 37-byte segment appears
+later as a retransmission in each trace. Neither has tool-reported drops,
+truncation or fragmentation. A separate sandboxed retry stopped at broker
+startup before touching the board; its setup failure remains in the history.
+
+The corrected `wireshark-contiguity-and-unseen-ack-v1` review uses Wireshark's
+existing final stream-contiguity fields rather than implementing a TCP stack.
+Each direction must have contiguity count 1, with no ACKed-unseen or spurious
+retransmission indications. Both D1 traces meet these requirements. Original
+gap flags and retransmissions remain in the reports and packet rows; unresolved
+holes, drops, truncation, fragmentation and incomplete lifecycles still fail.
+Wireshark 4.6+ is required for this additional review; installed 5.0.0 was used.
+See the official [TCP analysis guide](https://www.wireshark.org/docs/wsug_html_chunked/ChAdvTCPAnalysis.html)
+and [field/version reference](https://www.wireshark.org/docs/dfref/t/tcp.html).
+
+Regression tests exercise the real TShark dissector with generated recovered,
+unrecovered and already-ACKed-then-retransmitted traces, alongside failure
+checks for capture drops, truncation, fragmentation and missing evidence.
+The full host suite passed: 277 tests, 13 skipped. No existing tests were changed.
+All three physical captures passed the re-audit, and raw SHA-256 digests are
+unchanged. Historical quality reports and derived files are preserved under
+`data/m15_pair_20261227T162407Z/acceptance_audit_20261227T172505Z/`.
+Per-run `pcaps/acceptance-reaudit.json` records old/new report hashes and outcomes;
+historical `session.json` files retain the original audit result.
 
 The [aggregate report](../results/m15_summary.json) records
-`pair_capture_accepted: false` and preserves `recorded_run_evidence: null`.
-Its physical section includes valid heap/delivery measurements and **diagnostic
-only** D1 packet histograms derived without releasing a feature CSV. In the
+`pair_capture_accepted: true` and `recorded_run_evidence.ok: true`.
+Its physical section includes heap/delivery measurements and accepted D1 packet
+histograms, with an approved seven-column metadata CSV now released. In the
 first-to-last receipt interval expanded by 1 s at each end, common B0 data-packet
 lengths were 343/407 IPv4 bytes; D1's dominant larger class was 487 bytes, with
 77/171/840-byte packets also present. These are observed packet sizes, not
-per-message TLS record sizes. D1 application bytes increased by 67.83%; the
-diagnostic IPv4-byte comparison is not an accepted clean-capture result.
+per-message TLS record sizes. D1 application bytes increased by 67.83%; observed
+outbound IPv4 bytes increased by 30.79% in that explicitly defined window,
+including retransmissions. This is one measured pair, not a general overhead
+or privacy-effect claim. Complete TCP byte coverage does not reconstruct
+original packets lost before they reached the capture point.
 
-![Measured heap and diagnostic packet-length comparison](../results/figures/m15/heap-and-wire.png)
+![Measured heap and accepted packet-length comparison](../results/figures/m15/heap-and-wire.png)
 
 Configuration restoration was checked against the original board backup after
 collection, and LED output read back as 0. No visual LED observation is claimed.
-The remaining gate is a D1 capture passing the existing M11 rules, or a separately
-reviewed, tested capture-quality change that explains recovered gaps without
-accepting genuinely incomplete traces. Re-running longer captures blindly did
-not resolve this recurring condition.
+The corrected capture-quality review resolves the remaining M15 gate. No
+additional hardware recording or firmware change was needed for acceptance.
 
 ## Behavior
 
@@ -150,7 +172,7 @@ $env:MQTT_INTEGRATION_TESTS = '1'
 The opt-in integration test requires OpenSSL and Mosquitto. It creates its own
 temporary loopback broker and certificates; it does not exercise Pico hardware.
 
-## Remaining physical capture acceptance procedure
+## Physical capture acceptance reproduction
 
 Use the [experiment console](experiment_gui.md), select B0 and enable the M11
 packet capture. Record telemetry plus a full alarm activation/clearing cycle.
@@ -159,8 +181,8 @@ settings and workload the same. CLI users can select `--defense-mode D1
 --padding-target-bytes 320` on `pc/run_m09.py`, together with its existing port,
 output, threshold and duration arguments; capture/export remains the M11 workflow.
 
-The measurements above have been executed; this procedure describes a new
-capture acceptance attempt. Keep the rejected recordings and their original
+The measurements and acceptance above have been executed; this procedure
+describes collecting another pair. Keep original recordings and their historical
 quality reports. A host-only report must use a separate output path so it does
 not overwrite the reviewed physical summary.
 

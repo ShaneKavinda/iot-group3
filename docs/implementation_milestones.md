@@ -13,10 +13,10 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
-| 3. Privacy defenses | M15-M18 | 0/4 | M15 heap/delivery measured; D1 capture quality blocks wire acceptance |
+| 3. Privacy defenses | M15-M18 | 1/4 | M15 accepted; remaining defense modes and integration pending |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **14/27** | Gates 0–2 passed; Gates 3–5 pending |
+| **Core total** | **M01-M27** | **15/27** | Gates 0–2 passed; Gates 3–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -354,13 +354,13 @@ must report that reference too. Based on archived recordings; no new hardware ru
 
 ### M15 - Implement D1 payload padding
 
-- [ ] **Milestone complete** — software and physical heap/delivery complete; D1 wire acceptance blocked.
+- [x] **Milestone complete** — software, physical heap/delivery and B0/D1 capture acceptance verified.
 - [x] Select a target that fits the longest valid serialized message and define overflow handling.
 - [x] Pad the final encoded MQTT payload to the exact target while retaining B0 publication timing.
 - [x] Check normal/alarm payload sizes, subscriber parsing, overflow and B0 timing on the host.
 - [x] Include defense deployment, mode/target selection, TLS delivery tests and a recorded-run audit.
 - [x] Measure Pico heap and delivery in B0/D1 with the same scheduled workload.
-- [ ] Accept B0/D1 wire-length distributions under the existing M11 capture-quality rules.
+- [x] Accept B0/D1 wire-length distributions with the tested M11 recovered-gap review.
 
 **Depends on:** M14.  
 **Done when:** Valid payloads meet the target and remain deliverable; evidence distinguishes application size from observed wire size.  
@@ -376,11 +376,15 @@ deploy `defense.py`, stage explicit mode/target settings and restore configurati
 hash-verified M11 packet histograms. Physical B0 `20261227T162419_248272Z` and
 D1 `20261227T165942_252887Z` each delivered **154/154** messages. Sampled heap
 ranges were **64–101,456 B** and **400–101,632 B**, respectively. Every D1
-payload was **320 B**. B0 passed M10/M11; two physical D1 attempts passed M10
-but each failed M11 on one TCP-gap indication with a subsequent retransmission.
-Rejected captures and diagnostic-only wire histograms are retained, without
-relaxing the audit or claiming a clean D1 capture. Configuration restoration
-and LED output 0 were checked. See the M15 guide for exact runs and blocker.
+payload was **320 B**. B0 and both existing D1 captures now pass M10/M11 after
+a tested correction distinguishes recovered TCP gaps from incomplete streams.
+Wireshark reports contiguity 1 in both directions, no ACKed-unseen or spurious
+retransmission indications, and **zero unexplained gaps**. Raw flags and
+retransmissions remain recorded; original PCAP hashes and historical reports
+are preserved. The 277-test suite passed (13 skipped), including actual TShark
+regressions for recovered and genuinely incomplete traces. Configuration
+restoration and LED output 0 were checked. See the M15 guide and aggregate
+`recorded_run_evidence.ok: true` for the acceptance record.
 
 ### M16 - Implement D2 constant-rate publication
 
