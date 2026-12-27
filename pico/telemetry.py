@@ -67,7 +67,7 @@ class TelemetryPublisher:
         self.reconnect = reconnect
         self.connected = client is not None
         self.reconnect_count = 0
-        self.defense_mode = defense.normalize_mode(defense_mode)
+        self.defense_mode = defense.validate_mode(defense_mode)
         if defense.mode_uses_padding(self.defense_mode):
             if padding_target_bytes is None:
                 padding_target_bytes = defense.DEFAULT_PADDING_TARGET_BYTES

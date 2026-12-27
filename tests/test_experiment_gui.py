@@ -42,6 +42,7 @@ class ReplaySetupTests(unittest.TestCase):
                       duration='600', on_c='22.5', off_c='22.0', manage_broker=False,
                       deploy=False, workload_mode='real-demo', seed='31', episodes='15',
                       schedule_file=str(self.schedule))
+        values.update(defense_mode='B0', padding_target='320')
         for name, value in values.items():
             setattr(self.app, name, Mock(get=Mock(return_value=value)))
         self.app.worker = None
@@ -62,6 +63,16 @@ class ReplaySetupTests(unittest.TestCase):
         self.assertEqual(settings.schedule_file, self.schedule.resolve())
         self.assertEqual(settings.schedule_document()['seed'], 101)
         self.assertEqual(settings.schedule_document()['total_ms'], 620000)
+
+    def test_d1_selection_reaches_validated_settings(self):
+        self.app.workload_mode.get.return_value = 'scheduled'
+        self.app.defense_mode.get.return_value = 'D1'
+        settings = self.app.settings()
+        self.assertEqual(settings.defense_mode, 'D1')
+        self.assertEqual(settings.padding_target_bytes, 320)
+        self.app.padding_target.get.return_value = '0'
+        with self.assertRaisesRegex(ValueError, 'positive integer'):
+            self.app.settings()
 
 
 @unittest.skipUnless(os.environ.get('IOT_GUI_TESTS') == '1', 'opt-in Tk desktop checks')

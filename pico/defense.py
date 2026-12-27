@@ -14,7 +14,7 @@ MODES = ("B0", "D1", "D2", "D3")
 PADDING_MODES = ("D1", "D3")
 IMPLEMENTED_MODES = ("B0", "D1")
 PAD_FIELD = "pad"
-PAD_CHAR = "x"
+PAD_CHAR = b"x"
 # Selected for M15 from measured B0 alarm payloads (241-247 B) plus pad-field
 # overhead and float/id headroom. Recheck if the schema grows.
 DEFAULT_PADDING_TARGET_BYTES = 320
@@ -37,13 +37,21 @@ def validate_padding_target(target_bytes):
     return target_bytes
 
 
+def validate_mode(mode):
+    """Reject modes whose publication contract is not implemented yet."""
+    mode = normalize_mode(mode)
+    if mode not in IMPLEMENTED_MODES:
+        raise ValueError("defense mode {} is not implemented yet".format(mode))
+    return mode
+
+
 def mode_uses_padding(mode):
     """True when the mode must emit fixed-length application payloads."""
     return normalize_mode(mode) in PADDING_MODES
 
 
-def minimum_padded_bytes(message, dumps=None):
-    """Return the encoded size of message with an empty pad field."""
+def _padding_prefix(message, dumps=None):
+    """Serialize once, counting UTF-8 bytes before adding ASCII filler."""
     if dumps is None:
         dumps = json.dumps
     if not isinstance(message, dict):
@@ -52,9 +60,16 @@ def minimum_padded_bytes(message, dumps=None):
         raise ValueError("logical message must not already contain {!r}".format(
             PAD_FIELD))
     body = dumps(message)
-    if not isinstance(body, str) or not body.endswith("}"):
+    if (not isinstance(body, str) or not body.startswith("{")
+            or not body.endswith("}")):
         raise ValueError("json dumps must return an object ending with '}'")
-    return len(body) - 1 + len(',"{}":""'.format(PAD_FIELD)) + 1
+    separator = "," if message else ""
+    return (body[:-1] + separator + '"{}":"'.format(PAD_FIELD)).encode("utf-8")
+
+
+def minimum_padded_bytes(message, dumps=None):
+    """Return the UTF-8 size of message with an empty pad field, in bytes."""
+    return len(_padding_prefix(message, dumps)) + len(b'"}')
 
 
 def pad_message(message, target_bytes, dumps=None):
@@ -64,26 +79,16 @@ def pad_message(message, target_bytes, dumps=None):
     field. Overflow (empty-pad size already above the target) raises ValueError
     so callers increase the shared target rather than silently truncating.
     """
-    if dumps is None:
-        dumps = json.dumps
     target_bytes = validate_padding_target(target_bytes)
-    if not isinstance(message, dict):
-        raise ValueError("message must be a JSON object")
-    if PAD_FIELD in message:
-        raise ValueError("logical message must not already contain {!r}".format(
-            PAD_FIELD))
-    body = dumps(message)
-    if not isinstance(body, str) or not body.endswith("}"):
-        raise ValueError("json dumps must return an object ending with '}'")
-    prefix = body[:-1] + ',"{}":"'.format(PAD_FIELD)
-    suffix = '"}'
+    prefix = _padding_prefix(message, dumps)
+    suffix = b'"}'
     overhead = len(prefix) + len(suffix)
     if overhead > target_bytes:
         raise ValueError(
             "padding overflow: empty-pad payload needs {} bytes but target is {}".format(
                 overhead, target_bytes))
     fill = target_bytes - overhead
-    payload = (prefix + (PAD_CHAR * fill) + suffix).encode("utf-8")
+    payload = prefix + (PAD_CHAR * fill) + suffix
     if len(payload) != target_bytes:
         raise ValueError("internal padding size mismatch")
     return payload
@@ -93,9 +98,7 @@ def encode_payload(message, mode="B0", padding_target_bytes=None, dumps=None):
     """Encode one logical message under the selected defense mode."""
     if dumps is None:
         dumps = json.dumps
-    mode = normalize_mode(mode)
-    if mode not in IMPLEMENTED_MODES:
-        raise ValueError("defense mode {} is not implemented yet".format(mode))
+    mode = validate_mode(mode)
     if not mode_uses_padding(mode):
         encoded = dumps(message)
         if not isinstance(encoded, str):

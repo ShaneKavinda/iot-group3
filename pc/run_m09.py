@@ -8,6 +8,7 @@ soft resets. Raw configuration backups and logs stay private under data/.
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import importlib.util
 import json
 import math
 from pathlib import Path
@@ -18,8 +19,19 @@ import time
 import serial
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ('main.py', 'sensor_loop.py', 'telemetry.py', 'mqtt_tls.py',
+SOURCES = ('main.py', 'sensor_loop.py', 'telemetry.py', 'defense.py', 'mqtt_tls.py',
            'wifi.py', 'events.py', 'bmp280.py', 'experiment_workload.py')
+
+
+def defense_options(mode='B0', padding_target_bytes=320):
+    """Use the firmware's validation for PC-selected publication settings."""
+    spec = importlib.util.spec_from_file_location('run_defense', ROOT / 'pico/defense.py')
+    defense = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(defense)
+    mode = defense.validate_mode(mode)
+    target = (defense.validate_padding_target(padding_target_bytes)
+              if defense.mode_uses_padding(mode) else None)
+    return mode, target
 
 
 class RunCancelled(RuntimeError):
@@ -126,6 +138,8 @@ def provision(args, stop_event=None):
     """Back up config, verify deployed source hashes, and stage fixed thresholds."""
     output = args.output
     check_cancelled(stop_event)
+    mode, target = defense_options(getattr(args, 'defense_mode', 'B0'),
+                                   getattr(args, 'padding_target_bytes', 320))
     schedule_path = getattr(args, 'schedule', None)
     document = None
     if schedule_path is not None:
@@ -194,9 +208,12 @@ def provision(args, stop_event=None):
         experiment_config = f'\nEXPERIMENT_SCHEDULE_FILE = {name!r}\nEXPERIMENT_SCHEDULE_SHA256 = {digest!r}\n'
         args.m10_protocol = Protocol(output, document, digest)
     staged.write_text(before + f'\nALARM_THRESHOLD_C = {args.on_c!r}\n'
-                      f'ALARM_CLEAR_C = {args.off_c!r}\n' + experiment_config, encoding='utf-8')
+                      f'ALARM_CLEAR_C = {args.off_c!r}\n'
+                      f'DEFENSE_MODE = {mode!r}\nPADDING_TARGET_BYTES = {target!r}\n'
+                      + experiment_config, encoding='utf-8')
     manifest = {'deployed_sha256': hashes, 'on_c': args.on_c, 'off_c': args.off_c,
                 'requested_duration_s': args.duration_s,
+                'defense_mode': mode, 'padding_target_bytes': target,
                 'base_revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'],
                                                         cwd=ROOT, text=True).strip(),
                 'started_utc': datetime.now(timezone.utc).isoformat()}
@@ -307,11 +324,18 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--config', type=Path, default=ROOT / 'pc/config.local.json')
     parser.add_argument('--schedule', type=Path, help='Replay a stored M10 schedule (private)')
+    parser.add_argument('--defense-mode', choices=('B0', 'D1'), default='B0')
+    parser.add_argument('--padding-target-bytes', type=int, default=320,
+                        help='D1 MQTT application payload size, bytes (default 320)')
     parser.add_argument('--on-c', type=float, required=True, help='Activation threshold, degrees C')
     parser.add_argument('--off-c', type=float, required=True, help='Clearing threshold, degrees C')
     parser.add_argument('--duration-s', type=int, default=632,
                         help='Real sample span, seconds; at least 610 (default 632)')
     args = parser.parse_args(argv)
+    try:
+        defense_options(args.defense_mode, args.padding_target_bytes)
+    except ValueError as error:
+        parser.error(str(error))
     args.output = args.output.resolve()
     if (not args.output.is_relative_to(ROOT / 'data') or args.duration_s < 610
             or not math.isfinite(args.on_c) or not math.isfinite(args.off_c)

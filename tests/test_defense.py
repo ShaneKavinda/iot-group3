@@ -63,6 +63,48 @@ class DefensePaddingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "padding overflow"):
             self.defense.pad_message(message, minimum - 1)
 
+    def test_utf8_escaping_and_empty_object_at_exact_boundary(self):
+        serializers = (json.dumps,
+                       lambda value: json.dumps(value, ensure_ascii=False,
+                                                separators=(",", ":")))
+        for message in ({}, {"label": 'Helsinki \u00b0C \U0001f321 "quoted" \\ line\n'}):
+            original = message.copy()
+            for dumps in serializers:
+                with self.subTest(message=message, dumps=dumps):
+                    # Calculate the boundary independently of the size helper.
+                    empty = dict(message, pad="")
+                    minimum = len(dumps(empty).encode("utf-8"))
+                    if dumps is json.dumps:
+                        minimum -= 2 if message else 1  # Appended field is compact.
+                    self.assertEqual(self.defense.minimum_padded_bytes(message, dumps), minimum)
+                    for target in (minimum, minimum + 7):
+                        payload = self.defense.pad_message(message, target, dumps)
+                        decoded = json.loads(payload)
+                        self.assertEqual(len(payload), target)
+                        self.assertEqual(decoded.pop("pad"), "x" * (target - minimum))
+                        self.assertEqual(decoded, original)
+                    with self.assertRaisesRegex(ValueError, "padding overflow"):
+                        self.defense.pad_message(message, minimum - 1, dumps)
+            self.assertEqual(message, original)
+
+    def test_invalid_targets_messages_and_serializers_are_rejected(self):
+        for target in (True, False, 0, -1, 320.0, "320", None):
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "positive integer"):
+                self.defense.pad_message({}, target)
+        for message in ([], None, "object", {"pad": "reserved"}):
+            with self.subTest(message=message), self.assertRaises(ValueError):
+                self.defense.pad_message(message, 320)
+        for encoded in (b"{}", "[]", "null", "broken}"):
+            with self.subTest(encoded=encoded), self.assertRaises(ValueError):
+                self.defense.pad_message({}, 320, lambda value: encoded)
+
+    def test_mode_validation_and_b0_ignores_padding_target(self):
+        self.assertEqual(self.defense.validate_mode(" d1 "), "D1")
+        for mode in (None, "", "unknown", 1, "D2", "D3"):
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                self.defense.validate_mode(mode)
+        self.assertEqual(self.defense.encode_payload({}, "B0", -1), b"{}")
+
     def test_target_fits_longest_observed_class_of_alarm(self):
         # Phase-2 B0 alarms were 241-247 B before the pad field. Empty-pad
         # overhead must still fit inside the shared M15 target.

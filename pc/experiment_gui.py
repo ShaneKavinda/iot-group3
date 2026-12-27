@@ -37,7 +37,7 @@ class ExperimentApp:
         frame = ttk.Frame(self.root, padding=16)
         frame.pack(fill='both', expand=True)
         ttk.Label(frame, text='Experiment console', font=('Segoe UI', 20, 'bold')).pack(anchor='w')
-        ttk.Label(frame, text='Pico W / BMP280  •  B0 telemetry  •  Verified TLS',
+        ttk.Label(frame, text='Pico W / BMP280  •  B0 / D1 telemetry  •  Verified TLS',
                   padding=(0, 3, 0, 12)).pack(anchor='w')
         setup = ttk.LabelFrame(frame, text='Experiment setup', padding=10)
         setup.pack(fill='x')
@@ -52,6 +52,8 @@ class ExperimentApp:
         self.off_c = tk.StringVar(value=str(defaults.off_c))
         self.manage_broker = tk.BooleanVar(value=True)
         self.deploy = tk.BooleanVar(value=True)
+        self.defense_mode = tk.StringVar(value=defaults.defense_mode)
+        self.padding_target = tk.StringVar(value=str(defaults.padding_target_bytes))
         ttk.Label(setup, text='Pico serial port').grid(row=0, column=0, sticky='w', padx=(0, 12))
         self.ports = ttk.Combobox(setup, textvariable=self.port)
         self.ports.grid(row=0, column=1, sticky='ew', pady=3)
@@ -71,6 +73,16 @@ class ExperimentApp:
             entry = ttk.Entry(timing, textvariable=variable, width=9)
             entry.grid(row=0, column=column * 2 + 1, padx=(0, 20))
             self.inputs.append(entry)
+        defense = ttk.Frame(setup)
+        defense.grid(row=12, column=0, columnspan=3, sticky='w', pady=8)
+        ttk.Label(defense, text='Defense').pack(side='left', padx=(0, 8))
+        defense_mode = ttk.Combobox(defense, textvariable=self.defense_mode,
+                                   values=('B0', 'D1'), width=8, state='readonly')
+        defense_mode.pack(side='left')
+        ttk.Label(defense, text='D1 payload target (bytes)').pack(side='left', padx=8)
+        target = ttk.Entry(defense, textvariable=self.padding_target, width=9)
+        target.pack(side='left')
+        self.inputs.extend([defense_mode, target])
         for row, text, variable in ((5, 'Start a local broker (uncheck to use a running broker)',
                                      self.manage_broker),
                                     (6, 'Upload current Pico application sources before the run', self.deploy)):
@@ -218,6 +230,8 @@ class ExperimentApp:
                                       on_c=float(self.on_c.get()), off_c=float(self.off_c.get()),
                                       manage_broker=self.manage_broker.get(),
                                       deploy_sources=self.deploy.get(),
+                                      defense_mode=self.defense_mode.get(),
+                                      padding_target_bytes=int(self.padding_target.get()),
                                       workload_mode=self.workload_mode.get(),
                                       seed=int(self.seed.get()) if self.workload_mode.get() == 'scheduled'
                                       and not self.schedule_file.get() else 31,

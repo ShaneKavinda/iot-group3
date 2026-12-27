@@ -1,6 +1,7 @@
 {
+  "configuration_restored": true,
   "defense_mode": "D1",
-  "heap_note": "D1 allocates one UTF-8 payload of exactly padding_target_bytes per publish. Existing M08 free_heap_bytes diagnostics remain the on-device measurement path; no new hardware heap claim is made here.",
+  "heap_note": "Physical free_heap_bytes samples are reported in recorded_run_evidence. They include garbage-collection cycles and do not measure transient allocation peaks or a guaranteed future allocation margin.",
   "host_encoded_application_bytes": {
     "b0_natural": {
       "alarm": 238,
@@ -12,9 +13,176 @@
     }
   },
   "interpretation": "D1 equalizes MQTT application payload length. Equal application sizes do not guarantee identical IP/TCP/TLS frame lengths; M14 already measured ~160 B of non-application overhead on B0.",
+  "led_output_readback": 0,
   "milestone": "M15",
   "overflow_policy": "Refuse the publish when the empty-pad encoding already exceeds PADDING_TARGET_BYTES; increase the shared target instead of truncating.",
   "padding_target_bytes": 320,
+  "physical_measurements": {
+    "application_byte_increase_percent": 67.83026257534992,
+    "diagnostic_outbound_ipv4_byte_increase_percent": 30.792461947330274,
+    "event_origin": "scheduled-simulated",
+    "excluded_attempts": [
+      {
+        "directory": "data/experiments/20261227T163531_286027Z",
+        "mode": "D1",
+        "reason": "M11 unexplained TCP segment gap; application delivery passed"
+      },
+      {
+        "directory": "data/experiments/20261227T164807_783003Z",
+        "mode": "D1",
+        "reason": "Broker could not start; inspect broker.log and broker-startup.log. If a broker is already running, uncheck Start a local broker."
+      },
+      {
+        "directory": "data/experiments/20261227T165942_252887Z",
+        "mode": "D1",
+        "reason": "M11 TCP gap check failed: one missing-segment flag and one retransmission; all 154 application messages delivered"
+      }
+    ],
+    "figure": "results/figures/m15/heap-and-wire.png",
+    "limitations": "Sampled heap does not measure transient allocation peaks. Wire histograms include TCP segmentation/coalescing and are not TLS record sizes. This pair does not establish a general performance or privacy effect.",
+    "pair_capture_accepted": false,
+    "paired_schedule_sha256": "2975e805baf1979759e70a393f56e544fd4f09886b130d0e8c74bf1bce872333",
+    "physical_sensor": true,
+    "runs": {
+      "B0": {
+        "alarm_receipts": 30,
+        "application_payload_bytes": {
+          "alarm": {
+            "241": 2,
+            "242": 7,
+            "243": 9,
+            "244": 5,
+            "245": 5,
+            "246": 1,
+            "247": 1
+          },
+          "telemetry": {
+            "175": 1,
+            "176": 14,
+            "177": 50,
+            "178": 28,
+            "179": 14,
+            "180": 6,
+            "181": 4,
+            "182": 4,
+            "183": 1,
+            "184": 2
+          }
+        },
+        "capture_errors": [],
+        "capture_sha256": "c1f14b4882903aad8ad7d69c9e8ab343f4fa5f81ddf2436f0d85a56f1cd3e1b4",
+        "captured_packets": 624,
+        "device_session_id": "b20a589a3dfa0438",
+        "device_telemetry_attempt_interval_s": {
+          "interval_count": 123,
+          "maximum": 5.007999999999996,
+          "median": 5.0,
+          "minimum": 4.992000000000004,
+          "timestamp_source": "Pre-publication elapsed_s on the associated sensor sample"
+        },
+        "dropped_packets": 0,
+        "m10_ok": true,
+        "m11_ok": true,
+        "metadata_sha256": "2b618f5882ea0a1e16242820554a27b8b1ad8471c4af91a3adc51b65d503f5e9",
+        "missing_segment_flags": 0,
+        "mode": "B0",
+        "mqtt_application_bytes": 29363,
+        "outbound_data_ip_length_bytes_in_wire_window": {
+          "327": 1,
+          "343": 119,
+          "407": 25,
+          "444": 1,
+          "747": 4,
+          "77": 149
+        },
+        "outbound_ipv4_bytes_in_wire_window": 66224,
+        "outbound_retransmissions_in_wire_window": 0,
+        "outbound_tcp_data_packets_in_wire_window": 299,
+        "publication_failures": 0,
+        "reconnects": 0,
+        "retransmitted_packets": 1,
+        "run_directory": "data/experiments/20261227T162419_248272Z",
+        "sensor_sample_count": 624,
+        "sensor_sample_heap_max_bytes": 101456,
+        "sensor_sample_heap_min_bytes": 64,
+        "telemetry_receipt_interval_s": {
+          "interval_count": 123,
+          "maximum": 9.163028001785278,
+          "median": 4.998946189880371,
+          "minimum": 0.8338749408721924
+        },
+        "telemetry_receipts": 124,
+        "valid_receipts": 154,
+        "wire_statistics_status": "accepted M11 export",
+        "wire_window": {
+          "definition": "First through last valid host receipt, expanded by 1 second at each end",
+          "end_capture_relative_s": 622.8834059238434,
+          "start_capture_relative_s": 5.8966898918151855
+        }
+      },
+      "D1": {
+        "alarm_receipts": 30,
+        "application_payload_bytes": {
+          "alarm": {
+            "320": 30
+          },
+          "telemetry": {
+            "320": 124
+          }
+        },
+        "capture_errors": [
+          "Truncation, unexplained TCP gaps, or unsupported IPv4 fragmentation"
+        ],
+        "capture_sha256": "a96162fb5a7b3d1ea314d6417f04a861ecc8e1d92c805b3e2bb19f6a5dea1035",
+        "captured_packets": 624,
+        "device_session_id": "389cbea519cdd17e",
+        "device_telemetry_attempt_interval_s": {
+          "interval_count": 123,
+          "maximum": 5.011000000000024,
+          "median": 5.0,
+          "minimum": 4.988999999999976,
+          "timestamp_source": "Pre-publication elapsed_s on the associated sensor sample"
+        },
+        "dropped_packets": 0,
+        "m10_ok": true,
+        "m11_ok": false,
+        "metadata_sha256": null,
+        "missing_segment_flags": 1,
+        "mode": "D1",
+        "mqtt_application_bytes": 49280,
+        "outbound_data_ip_length_bytes_in_wire_window": {
+          "171": 6,
+          "487": 142,
+          "77": 148,
+          "840": 6
+        },
+        "outbound_ipv4_bytes_in_wire_window": 86616,
+        "outbound_retransmissions_in_wire_window": 1,
+        "outbound_tcp_data_packets_in_wire_window": 302,
+        "publication_failures": 0,
+        "reconnects": 0,
+        "retransmitted_packets": 1,
+        "run_directory": "data/experiments/20261227T165942_252887Z",
+        "sensor_sample_count": 624,
+        "sensor_sample_heap_max_bytes": 101632,
+        "sensor_sample_heap_min_bytes": 400,
+        "telemetry_receipt_interval_s": {
+          "interval_count": 123,
+          "maximum": 9.462707996368408,
+          "median": 4.998271942138672,
+          "minimum": 0.5374670028686523
+        },
+        "telemetry_receipts": 124,
+        "valid_receipts": 154,
+        "wire_statistics_status": "diagnostic only; M11 failed",
+        "wire_window": {
+          "definition": "First through last valid host receipt, expanded by 1 second at each end",
+          "end_capture_relative_s": 622.6249825954437,
+          "start_capture_relative_s": 5.619757652282715
+        }
+      }
+    }
+  },
   "publication_timing": "Unchanged B0 schedule: periodic telemetry plus immediate alarm publishes.",
   "published_b0_wire_vs_application": {
     "application_payload_bytes": {
@@ -35,11 +203,15 @@
       "telemetry_typical": 343
     }
   },
+  "recorded_run_evidence": null,
   "sources": {
-    "pc/subscribe_telemetry.py": "2de59f09c65f2e95ef06cb8eab1a0b497abd0126908dad9d5c296cb8c8cf6f1a",
-    "pico/config.example.py": "f2315a9ab534c8ff693c08dd59ddebfc20ee6abbc0b65495831bbe4104602c19",
-    "pico/defense.py": "e2d6e25c108b8c11a22182f504cd1c8faea7b83e4ecc567df571dbfc13e69035",
-    "pico/telemetry.py": "2394d067c65091c33f0b6f0ed5685978e257938fc25327a3dfe9b52b6a455b03"
+    "pc/m15_evidence.py": "4c0ba68bbede1b1f9c64297e04dbca4accb5be28ada07fd3354ea3019543e8b0",
+    "pc/run_m09.py": "c736b87675819a2fa6cda4c27666a4901908c90c63d5a4de1217c1fd620618ec",
+    "pc/subscribe_telemetry.py": "ef01c63ba90ac7f1398b0e11326518f2d318bff3c924de8bcabfb6842edf27a4",
+    "pico/config.example.py": "340c62b6cec2a23dbab34b496d5329278adaffeaacf09ef7a35bc4247b2f5510",
+    "pico/defense.py": "af65e604b288afe2e2a63702d27b47ece9f5db5ebca94b3397afb7a7f06bb648",
+    "pico/telemetry.py": "1171162fff0a619ee4edf65b098504ef5500b0effcd9248c54504aec667a1aa0"
   },
-  "subscriber_parsing": "Optional string field pad is accepted; B0 messages without pad remain valid."
+  "subscriber_parsing": "Optional string field pad is accepted; B0 messages without pad remain valid.",
+  "validation_scope": "Physical B0/D1 heap and delivery measured. B0 capture passed M11; D1 captures failed the strict TCP-gap check. D1 wire statistics are diagnostic."
 }
