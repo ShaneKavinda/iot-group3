@@ -138,18 +138,20 @@ class TelemetryPublisher:
             self.session_id, event_id, self.slot, len(self.alarm_queue)))
         return True
 
-    def skip_slots(self, count):
+    def skip_slots(self, count, tick_ms):
         """Count slots that passed while the loop was busy; never catch up."""
-        print("M16 slots_missed session_id={} first_slot={} count={}".format(
-            self.session_id, self.slot + 1, count))
+        print("M16 slots_missed session_id={} first_slot={} count={} "
+              "pico_ticks_ms={}".format(
+                  self.session_id, self.slot + 1, count, tick_ms))
         self.slot += count
 
-    def publish_slot(self, result, fresh=True):
+    def publish_slot(self, result, fresh, tick_ms):
         """M16: send one message for this slot: the oldest alarm, else telemetry.
 
         result is the latest valid reading or None; fresh is False when newer
-        sensor reads failed. A slot that has to reconnect sends no message, so
-        the next message is on a slot again. A failed alarm stays queued.
+        sensor reads failed; tick_ms is when the slot started. A slot that has
+        to reconnect sends no message, so the next message is on a slot again. A
+        failed alarm stays queued.
         """
         self.slot += 1
         content, event_id, waited, sent = "none", "none", 0, False
@@ -170,9 +172,9 @@ class TelemetryPublisher:
             sent = self._publish("telemetry", result)
             outcome = "sent" if sent else "failed"
         print("M16 slot={} session_id={} outcome={} content={} event_id={} "
-              "waited_slots={} queued_events={}".format(
+              "waited_slots={} queued_events={} pico_ticks_ms={}".format(
                   self.slot, self.session_id, outcome, content, event_id, waited,
-                  len(self.alarm_queue)))
+                  len(self.alarm_queue), tick_ms))
         return sent
 
     def _publish(self, kind, result, event_state=None, event_id=None):

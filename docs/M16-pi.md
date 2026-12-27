@@ -39,12 +39,14 @@ Limits:
 
 ```text
 M16 event=queued session_id=... event_id=... after_slot=1 queued_events=1
-M16 slot=2 session_id=... outcome=sent content=alarm event_id=... waited_slots=1 queued_events=0
-M16 slots_missed session_id=... first_slot=3 count=1
+M16 slot=2 session_id=... outcome=sent content=alarm event_id=... waited_slots=1 queued_events=0 pico_ticks_ms=60000
+M16 slots_missed session_id=... first_slot=3 count=1 pico_ticks_ms=66000
 M16 event=dropped session_id=... event_id=... reason=queue_full
 ```
 
 `outcome` is `sent`, `failed`, `reconnected`, `disconnected` or `no_reading`.
+`pico_ticks_ms` is the Pico clock in ms when the slot started, before sending. On a
+`slots_missed` line it is when the loop noticed.
 
 ## Simulation evidence (not hardware)
 
@@ -66,16 +68,17 @@ still reveals alarms. Pico timing, memory and packets must be measured on the bo
    packet capture, and keep "Upload current Pico application sources" checked.
    The runner sets the mode for this run, records it as `defense_mode` in `manifest.json`, and
    restores the board configuration afterwards.
-2. Check the run. It exits with 0 only if `ok` is true, and saves
-   `m16-summary.json` in the run folder:
+2. Check the run. It fails without an accepted packet capture. It exits with
+   0 only if `ok` is true, and saves `m16-summary.json` in the run folder:
 
    ```powershell
    .venv/Scripts/python.exe pc/check_m16.py --run data/experiments/<run folder>
    ```
 
 3. For bursts and recovery, set `DEFENSE_MODE = "D2"` on the board, save its serial
-   output while you toggle the alarm quickly and stop and restart the broker, then
-   check that log. The M10 audit does not accept runs with a reconnect.
+   output and a packet capture while you toggle the alarm quickly and stop and restart
+   the broker. Keep both as evidence, then check the log. This command cannot check
+   the capture, so compare the two by hand. The M10 audit does not accept runs with a reconnect.
 
    ```powershell
    .venv/Scripts/python.exe pc/check_m16.py --device-log <saved log>

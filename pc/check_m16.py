@@ -1,8 +1,9 @@
 """Check one recorded M16 (D2) run: one message per slot and every alarm accounted for.
 
---run audits a scheduled (M10) run folder: device slot log, delivery and arrival
-times, plus packets per slot if the run was captured. --device-log checks only the
-device's slot log, for burst or reconnect tests that the M10 audit cannot accept.
+--run audits a scheduled (M10) run folder: device slot log, delivery, arrival times
+and packets per slot. It fails without an accepted packet capture. --device-log
+checks only the device's slot log, for burst or reconnect tests that the M10 audit
+cannot accept.
 """
 import argparse
 from collections import Counter
@@ -116,7 +117,7 @@ def delivery_report(events, receipts, slot_s, tolerance_s, errors):
 
 
 def wire_report(folder, receipts, to_device, slots, slot_s, tolerance_s):
-    """Describe Pico packets per slot from the M11 table, or None without a capture."""
+    """Describe Pico packets per slot from the M11 table, or None without an accepted capture."""
     table, quality = folder / 'metadata_only/packets.csv', folder / 'pcaps/quality-report.json'
     if not table.is_file() or not quality.is_file():
         return None
@@ -172,11 +173,12 @@ def assess(folder, slot_s=SLOT_S, tolerance_s=TOLERANCE_S):
     if not heap or min(heap) <= 0:
         errors.append('Missing or exhausted free heap')
     wire = wire_report(folder, receipts, to_device, slots, slot_s, tolerance_s)
-    if wire is not None and (wire['off_slot_data_packets'] or wire['slots_without_packets']):
+    if wire is None:
+        errors.append('Packet capture missing or not accepted; see pcaps/quality-report.json')
+    elif wire['off_slot_data_packets'] or wire['slots_without_packets']:
         errors.append('Captured Pico data packets do not follow the slots')
     del slots['indexes']
     return {'milestone': 'M16', 'defense_mode': 'D2', 'ok': not errors, 'errors': errors,
-            'not_checked': [] if wire is not None else ['packet capture'],
             'session_id': audit['session_id'],
             'clock_uncertainty_s': audit['clock_mapping']['uncertainty_s'],
             'device': device, 'slots': slots, 'delivery': delivery, 'wire': wire,

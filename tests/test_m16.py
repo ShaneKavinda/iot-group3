@@ -139,6 +139,19 @@ class SlotTests(unittest.TestCase):
         self.assertEqual(self.report['missed_slots'], [3, 5])  # 5.2 s attempts in slots 2 and 4.
         self.assertGreaterEqual(self.sent[0][0], 30000)
 
+    def test_every_slot_line_has_the_pico_time_of_the_slot_start(self):
+        self.failures = [1]
+        self.reconnect.side_effect = lambda: self.clock.sleep_ms(5200) or self.client()
+        self.run_loop([COOL] * 30)
+        lines = self.log.getvalue().splitlines()
+        slots = {int(row['slot']): int(row['pico_ticks_ms']) for row in check.fields(lines, 'M16 slot=')}
+        missed = check.fields(lines, 'M16 slots_missed ')
+        for slot, tick in slots.items():  # The reconnect in slot 3 took 5.2 s; its start is logged.
+            self.assertEqual(tick, (self.start_ms + slot * 5000) % self.clock.period)
+        self.assertEqual([row['first_slot'] for row in missed], ['4'])
+        self.assertEqual(int(missed[0]['pico_ticks_ms']), (self.start_ms + 21000) % self.clock.period)
+        self.assertEqual(sorted([*slots, 4]), list(range(1, len(slots) + 2)))
+
     def test_failed_sensor_reads_do_not_silence_a_slot(self):
         self.run_loop([None] * 6 + [COOL] * 6 + [None] * 5)
         self.assertEqual(self.report['outcomes'], {'no_reading': 1, 'sent': 2})
@@ -274,13 +287,13 @@ class RunCheckTests(unittest.TestCase):
 
     def test_scheduled_run_passes_with_every_alarm_in_the_next_slot(self):
         self.simulate()
+        self.write_capture()
         report = check.assess(self.folder)
         self.assertTrue(report['ok'], report['errors'])
         self.assertEqual(report['device']['alarm_fates'], {'sent': 30})
         self.assertEqual(report['delivery']['received'], 30)
         self.assertGreater(report['delivery']['max_delay_s'], 1)  # Alarms really waited.
         self.assertLessEqual(report['delivery']['max_delay_s'], 5.5)
-        self.assertEqual(report['not_checked'], ['packet capture'])
 
     def test_baseline_run_labelled_d2_fails(self):
         self.simulate(mode='B0')
@@ -307,13 +320,26 @@ class RunCheckTests(unittest.TestCase):
         self.write_capture()
         report = check.assess(self.folder)
         self.assertTrue(report['ok'], report['errors'])
-        self.assertEqual(report['not_checked'], [])
         self.assertEqual(report['wire']['slot_traffic']['alarm'], {'318 bytes in 1 packets': 30})
         self.write_capture(extra=[(52.5, 100)])
         self.assert_error('Captured Pico data packets do not follow the slots')
 
+    def test_missing_or_rejected_capture_fails_an_otherwise_good_run(self):
+        self.simulate()
+        text = 'Packet capture missing or not accepted'
+        self.assertEqual(len(check.assess(self.folder)['errors']), 1)
+        self.assert_error(text)
+        self.write_capture()
+        quality = self.folder / 'pcaps/quality-report.json'
+        quality.write_text(quality.read_text().replace('true', 'false'))
+        self.assert_error(text)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(check.main(['--run', str(self.folder)]), 1)
+        self.assertFalse(json.loads((self.folder / 'm16-summary.json').read_text())['ok'])
+
     def test_command_line_checks_a_run_or_only_a_device_log(self):
         self.simulate()
+        self.write_capture()
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(check.main(['--run', str(self.folder)]), 0)
             self.assertEqual(check.main(['--device-log', str(self.folder / 'device.log')]), 0)

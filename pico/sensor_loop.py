@@ -68,7 +68,8 @@ def _run_due_slot(publisher, next_slot_ms, publish_ms, sampling_ms, latest,
     early_ms = clock.ticks_diff(next_slot_ms, clock.ticks_ms())
     if 0 < early_ms < sampling_ms // 2:
         clock.sleep_ms(early_ms)  # A sleep that ended early must not lose the slot.
-    late_ms = clock.ticks_diff(clock.ticks_ms(), next_slot_ms)
+    tick_ms = clock.ticks_ms()
+    late_ms = clock.ticks_diff(tick_ms, next_slot_ms)
     if late_ms < 0:
         return next_slot_ms, False
     missed = late_ms // publish_ms
@@ -76,11 +77,11 @@ def _run_due_slot(publisher, next_slot_ms, publish_ms, sampling_ms, latest,
     if not on_time:
         missed += 1
     if missed:
-        publisher.skip_slots(missed)
+        publisher.skip_slots(missed, tick_ms)
     if on_time:
         if watchdog is not None:
             watchdog.feed()  # A reconnect inside the slot can take seconds.
-        _publish_safely(publisher, "publish_slot", latest, fresh)
+        _publish_safely(publisher, "publish_slot", latest, fresh, tick_ms)
     slots = missed + int(on_time)
     return clock.ticks_add(next_slot_ms, slots * publish_ms), True
 
