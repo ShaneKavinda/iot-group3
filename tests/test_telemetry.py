@@ -2,18 +2,24 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_publisher():
-	spec = importlib.util.spec_from_file_location(
-		"telemetry_test", ROOT / "pico" / "telemetry.py")
-	module = importlib.util.module_from_spec(spec)
-	spec.loader.exec_module(module)
+	defense_spec = importlib.util.spec_from_file_location(
+		"defense", ROOT / "pico" / "defense.py")
+	defense = importlib.util.module_from_spec(defense_spec)
+	defense_spec.loader.exec_module(defense)
+	with patch.dict(sys.modules, {"defense": defense}):
+		spec = importlib.util.spec_from_file_location(
+			"telemetry_test", ROOT / "pico" / "telemetry.py")
+		module = importlib.util.module_from_spec(spec)
+		spec.loader.exec_module(module)
 	return module
 
 
@@ -135,6 +141,27 @@ class TelemetryPublisherTests(unittest.TestCase):
 			with self.subTest(topic=topic, qos=qos), self.assertRaises(ValueError):
 				self.module.TelemetryPublisher(
 					self.client, topic, qos, "pico-test", "session-test")
+
+	def test_d1_pads_published_payloads_without_changing_timing_api(self):
+		publisher = self.module.TelemetryPublisher(
+			self.client, "iot/group3/sensor", 0, "pico-test", "session-test",
+			defense_mode="D1", padding_target_bytes=320)
+		self.assertTrue(publisher.publish_telemetry(reading()))
+		self.assertTrue(publisher.publish_alarm(reading(alarm=True, changed=True)))
+		sizes = [len(payload) for _, payload, _, _ in self.client.calls]
+		self.assertEqual(sizes, [320, 320])
+		for _, payload, _, _ in self.client.calls:
+			message = json.loads(payload.decode("utf-8"))
+			self.assertIn("pad", message)
+			self.assertEqual(len(payload), 320)
+
+	def test_d1_overflow_fails_closed_and_still_consumes_sequence(self):
+		publisher = self.module.TelemetryPublisher(
+			self.client, "iot/group3/sensor", 0, "pico-test", "session-test",
+			defense_mode="D1", padding_target_bytes=16)
+		self.assertFalse(publisher.publish_telemetry(reading()))
+		self.assertEqual(self.client.calls, [])
+		self.assertEqual(publisher.sequence, 1)
 
 
 class ReconnectTests(unittest.TestCase):

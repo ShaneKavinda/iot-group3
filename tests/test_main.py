@@ -9,6 +9,14 @@ from unittest.mock import Mock, patch
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def load_defense():
+    spec = importlib.util.spec_from_file_location(
+        "defense", ROOT / "pico" / "defense.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def load_main(config, sensor_loop, wifi, check_broker):
     """Load main.py with mocked device-side dependencies."""
     modules = {
@@ -16,6 +24,7 @@ def load_main(config, sensor_loop, wifi, check_broker):
         "sensor_loop": sensor_loop,
         "wifi": wifi,
         "check_broker": check_broker,
+        "defense": load_defense(),
         "machine": types.SimpleNamespace(reset_cause=lambda: 1, WDT_RESET=3),
         "time": types.SimpleNamespace(ticks_ms=lambda: 0, ticks_diff=lambda a, b: a - b),
     }
@@ -73,7 +82,8 @@ class MainBootFlagTests(unittest.TestCase):
             MQTT_CLIENT_ID="pico-test")
         with patch.dict(sys.modules, {
             "wifi": wifi, "check_broker": broker,
-            "mqtt_tls": tls, "telemetry": telemetry}):
+            "mqtt_tls": tls, "telemetry": telemetry,
+            "defense": load_defense()}):
             main = load_main(config, sensor_loop, wifi, broker)
             main.main()
 
@@ -82,7 +92,8 @@ class MainBootFlagTests(unittest.TestCase):
         tls.make_client.assert_called_once_with()
         client.connect.assert_called_once_with(timeout=10)
         telemetry.TelemetryPublisher.assert_called_once_with(
-            client, "iot/group3/sensor", 0, "pico-test")
+            client, "iot/group3/sensor", 0, "pico-test",
+            defense_mode="B0", padding_target_bytes=None)
         sensor_loop.main.assert_called_once_with(publisher=publisher)
         client.disconnect.assert_called_once_with()
 
@@ -191,12 +202,16 @@ class MainFailureTests(unittest.TestCase):
                 failing.side_effect = OSError("temporary startup outage")
                 telemetry = types.SimpleNamespace(TelemetryPublisher=Mock(return_value=types.SimpleNamespace(client=None)))
                 loop = types.SimpleNamespace(main=Mock())
-                with patch.dict(sys.modules, {"wifi": wifi, "mqtt_tls": tls, "telemetry": telemetry}):
+                with patch.dict(sys.modules, {
+                        "wifi": wifi, "mqtt_tls": tls, "telemetry": telemetry,
+                        "defense": load_defense()}):
                     main = load_main(config, loop, wifi, Mock())
                     main.main()
                 tls.make_client.assert_not_called()
                 self.assertIsNone(telemetry.TelemetryPublisher.call_args.args[0])
                 reconnect = telemetry.TelemetryPublisher.call_args.kwargs["reconnect"]
+                self.assertEqual(
+                    telemetry.TelemetryPublisher.call_args.kwargs["defense_mode"], "B0")
                 tls.sync_time.reset_mock(side_effect=True)
                 wlan = Mock()
                 wlan.active.return_value = wlan.isconnected.return_value = True
@@ -223,7 +238,8 @@ class MainFailureTests(unittest.TestCase):
             MQTT_CLIENT_ID="pico-test")
         with patch.dict(sys.modules, {
             "wifi": wifi, "check_broker": broker,
-            "mqtt_tls": tls, "telemetry": telemetry}):
+            "mqtt_tls": tls, "telemetry": telemetry,
+            "defense": load_defense()}):
             main = load_main(config, sensor_loop, wifi, broker)
             main.main()
 
@@ -262,11 +278,41 @@ class MainFailureTests(unittest.TestCase):
             MQTT_CLIENT_ID="pico-test", RECONNECT_ENABLED=True)
         with patch.dict(sys.modules, {
             "wifi": wifi, "check_broker": broker,
-            "mqtt_tls": tls, "telemetry": telemetry}):
+            "mqtt_tls": tls, "telemetry": telemetry,
+            "defense": load_defense()}):
             main = load_main(config, sensor_loop, wifi, broker)
             main.main()
 
         args, kwargs = telemetry.TelemetryPublisher.call_args
         self.assertEqual(args, (None, "iot/group3/sensor", 0, "pico-test"))
         self.assertTrue(callable(kwargs["reconnect"]))
+        self.assertEqual(kwargs["defense_mode"], "B0")
+        self.assertIsNone(kwargs["padding_target_bytes"])
+        sensor_loop.main.assert_called_once_with(publisher=publisher)
+
+    def test_d1_mode_passes_padding_target_to_publisher(self):
+        sensor_loop = types.SimpleNamespace(main=Mock())
+        wifi = types.SimpleNamespace(connect_to_lab_wifi=Mock())
+        broker = types.SimpleNamespace(check_broker_reachability=Mock())
+        client = Mock()
+        publisher = object()
+        tls = types.SimpleNamespace(
+            sync_time=Mock(), make_client=Mock(return_value=client),
+            CONNECT_TIMEOUT_S=10)
+        telemetry = types.SimpleNamespace(
+            TelemetryPublisher=Mock(return_value=publisher))
+        config = types.SimpleNamespace(
+            CHECK_BROKER_AT_BOOT=False, PUBLISH_ENABLED=True, PUBLISH_MS=5000,
+            MQTT_TOPIC="iot/group3/sensor", MQTT_QOS=0,
+            MQTT_CLIENT_ID="pico-test", DEFENSE_MODE="D1",
+            PADDING_TARGET_BYTES=320)
+        with patch.dict(sys.modules, {
+            "wifi": wifi, "check_broker": broker,
+            "mqtt_tls": tls, "telemetry": telemetry,
+            "defense": load_defense()}):
+            main = load_main(config, sensor_loop, wifi, broker)
+            main.main()
+        telemetry.TelemetryPublisher.assert_called_once_with(
+            client, "iot/group3/sensor", 0, "pico-test",
+            defense_mode="D1", padding_target_bytes=320)
         sensor_loop.main.assert_called_once_with(publisher=publisher)

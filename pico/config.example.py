@@ -45,5 +45,7 @@ PUBLISH_ENABLED = True  # Enable M07 B0 telemetry after M05 TLS provisioning.
 PUBLISH_MS = 5000
 RECONNECT_ENABLED = True  # M08: reconnect after a failed publish (one try per publish slot).
 WATCHDOG_MS = None  # M08: e.g. 8000 to reset a hung board; RP2040 max is about 8388 ms.
-DEFENSE_MODE = "B0"
-PADDING_TARGET_BYTES = 160  # Recheck against longest encoded payload in M15.
+DEFENSE_MODE = "B0"  # B0 natural sizes; D1 pads MQTT application payloads.
+# M15: fits measured B0 alarms (241-247 B) plus pad-field overhead and headroom.
+# Overflow refuses the publish; raise this shared target instead of truncating.
+PADDING_TARGET_BYTES = 320

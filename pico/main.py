@@ -87,7 +87,18 @@ def main():
                 raise ValueError("M07 MQTT topic, QoS, or client ID is invalid")
             import wifi
             import mqtt_tls
+            import defense
             from telemetry import TelemetryPublisher
+            defense_mode = defense.normalize_mode(
+                getattr(config, "DEFENSE_MODE", "B0"))
+            padding_target_bytes = getattr(
+                config, "PADDING_TARGET_BYTES",
+                defense.DEFAULT_PADDING_TARGET_BYTES)
+            if defense.mode_uses_padding(defense_mode):
+                padding_target_bytes = defense.validate_padding_target(
+                    padding_target_bytes)
+            else:
+                padding_target_bytes = None
             reconnect = None
             if getattr(config, "RECONNECT_ENABLED", False):
                 reconnect = _make_reconnect(mqtt_tls, time_ready=False)
@@ -109,15 +120,21 @@ def main():
                 if sock is not None:
                     sock.close()
                 client = None
+            publisher_kwargs = dict(
+                defense_mode=defense_mode,
+                padding_target_bytes=padding_target_bytes)
             if reconnect is None:
                 publisher = TelemetryPublisher(
-                    client, topic, qos, device_id)
-                print("M07 publisher=connected tls_peer_verified=true")
+                    client, topic, qos, device_id, **publisher_kwargs)
+                print("M07 publisher=connected tls_peer_verified=true "
+                      "defense_mode={}".format(defense_mode))
             else:
                 publisher = TelemetryPublisher(
-                    client, topic, qos, device_id, reconnect=reconnect)
-                print("M08 publisher=ready reconnect=enabled connected={}".format(
-                    int(client is not None)))
+                    client, topic, qos, device_id, reconnect=reconnect,
+                    **publisher_kwargs)
+                print("M08 publisher=ready reconnect=enabled connected={} "
+                      "defense_mode={}".format(
+                          int(client is not None), defense_mode))
         except Exception as error:
             print("M07 publisher=unavailable; local sensor processing continues: {}".format(
                 str(error).replace("\n", " ").replace("\r", " ")))

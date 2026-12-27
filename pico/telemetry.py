@@ -7,6 +7,8 @@ try:
 except ImportError:
     import json
 
+import defense
+
 
 class CheckedWrites:
     """Preserve the MQTT client while rejecting incomplete stream writes.
@@ -43,7 +45,7 @@ def check_client_writes(client):
 
 class TelemetryPublisher:
     def __init__(self, client, topic, qos, device_id, session_id=None,
-                 reconnect=None):
+                 reconnect=None, defense_mode="B0", padding_target_bytes=None):
         if (not isinstance(topic, str) or not topic or "+" in topic
             or "#" in topic or "\x00" in topic):
             raise ValueError("MQTT_TOPIC must be a concrete topic")
@@ -65,6 +67,14 @@ class TelemetryPublisher:
         self.reconnect = reconnect
         self.connected = client is not None
         self.reconnect_count = 0
+        self.defense_mode = defense.normalize_mode(defense_mode)
+        if defense.mode_uses_padding(self.defense_mode):
+            if padding_target_bytes is None:
+                padding_target_bytes = defense.DEFAULT_PADDING_TARGET_BYTES
+            self.padding_target_bytes = defense.validate_padding_target(
+                padding_target_bytes)
+        else:
+            self.padding_target_bytes = None
 
     def _drop_connection(self):
         """Close the broken socket so the next publish slot reconnects."""
@@ -127,12 +137,21 @@ class TelemetryPublisher:
         if kind == "alarm":
             message["event_id"] = event_id
             message["event_state"] = event_state
-        payload = json.dumps(message).encode("utf-8")
+        try:
+            payload = defense.encode_payload(
+                message, mode=self.defense_mode,
+                padding_target_bytes=self.padding_target_bytes,
+                dumps=json.dumps)
+        except ValueError as error:
+            print("M07 publish_result=failed session_id={} seq={} error={}".format(
+                self.session_id, sequence,
+                str(error).replace("\n", " ").replace("\r", " ")))
+            return False
         event_label = event_id if event_id is not None else "none"
         print("M07 publish_attempt session_id={} seq={} kind={} event_id={} "
-              "topic={} qos={} payload_bytes={}".format(
+              "topic={} qos={} payload_bytes={} defense_mode={}".format(
                   self.session_id, sequence, kind, event_label, self.topic,
-                  self.qos, len(payload)))
+                  self.qos, len(payload), self.defense_mode))
         if not self.connected and (self.reconnect is None or not self._try_reconnect()):
             print("M07 publish_result=failed session_id={} seq={} error=disconnected".format(
                 self.session_id, sequence))
