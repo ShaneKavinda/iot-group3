@@ -389,19 +389,23 @@ restoration and LED output 0 were checked. See the M15 guide and aggregate
 ### M16 - Implement D2 constant-rate publication
 
 - [ ] **Milestone complete**
-- [ ] Publish at fixed slots with exactly one application publish per slot during a healthy connection and no extra alarm publishes.
+- [x] Publish at fixed slots with exactly one application publish per slot during a healthy connection and no extra alarm publishes.
 - [x] Implement and document bounded queue, coalescing, or aggregation behavior for accumulated events.
 - [ ] Handle clock drift, timeout, reconnect, and overload; log delayed, lost, or merged events.
 
 **Depends on:** M14.  
 **Done when:** Logs and capture confirm slot behavior and explain event delivery under bursts and recovery.  
-**Owner / evidence:** Claude (implementation), 2026-12-27; physical Pico runs pending:
-[M16 constant-rate sending](M16-pi.md). One message is sent in every 5 s slot, and an
-alarm replaces the next telemetry message instead of adding one. Up to 8 alarms
-wait in order and are never merged; on overflow the oldest is dropped and logged.
-In a simulated run over TLS, all 12 alarms arrived, also with the broker stopped
-for 3 s. Host suite: 288 passed, 13 skipped (301 run). The open boxes need Pico
-runs with packet capture, checked with `pc/check_m16.py`.
+**Owner / evidence:** Claude (implementation), Shane (physical GUI run), Codex
+(recorded-evidence audit/figures), 2026-12-27:
+[M16 constant-rate sending](M16-pi.md), [aggregate report](../results/m16_summary.json).
+Physical run `20261227T204927_167274Z` passes fresh M11 and M16 audits: 131
+messages in 131 slots, all 30 alarms received, maximum slot-grid arrival offset
+128.973 ms, maximum alarm delay 5.046 s, and zero off-slot data packets. Figures
+show cadence, delivery, captured TCP bytes and sampled heap (minimum 416 B).
+The physical board/network used scheduled simulated alarm inputs. Maximum queue
+depth was one; physical bursts, queue overflow and recovery remain pending, so
+the milestone stays open. Host tests and the earlier TLS loopback outage run
+remain simulation evidence rather than physical recovery acceptance.
 
 ### M17 - Implement D3 combined mode
 
