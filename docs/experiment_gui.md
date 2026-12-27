@@ -76,6 +76,16 @@ for scheduled runs and disables the physical LED observation form; see the
 physical replay acceptance. Scheduled-workload acceptance is independent of the
 M11 packet-capture audit.
 
+For M16 burst/overflow/recovery acceptance, select **m16-stress**, **D2**,
+**420 s**, source upload, **Start a local broker**, and packet capture. Leave the
+replay path empty. This fixed profile automatically injects simulated temperature
+steps and a 2 s loop stall, stops its owned broker at about 115 s and restarts it
+at about 305 s, then drains the alarm queue. The v2 profile spaces offline steps
+12 s apart to accommodate measured 5 s connect timeouts. Seed/Episodes are ignored. The normal
+recorder still stops on publish failure; only this explicit profile tolerates
+the expected outage and uses its dedicated audit/capture policy. Follow the
+[M16 collection and combined-acceptance procedure](M16-pi.md#reproduce-and-finish-physical-checks).
+
 The **Workload** dropdown starts in **real-demo** on each launch. Select
 **scheduled** explicitly for replay: selecting a file alone does not change the
 mode. A replay file with real-demo mode now produces a setup error before any

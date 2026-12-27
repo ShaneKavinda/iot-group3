@@ -406,6 +406,26 @@ The physical board/network used scheduled simulated alarm inputs. Maximum queue
 depth was one; physical bursts, queue overflow and recovery remain pending, so
 the milestone stays open. Host tests and the earlier TLS loopback outage run
 remain simulation evidence rather than physical recovery acceptance.
+The GUI now offers a fixed `m16-stress` workload for automated burst, loop-stall,
+broker-outage and overflow collection. Follow the M16 guide and require
+`pc/check_m16_acceptance.py` to pass on the healthy and new physical stress
+recordings before checking the remaining boxes.
+The first physical stress run (`20261227T215802_861563Z`) failed: blocking 5 s
+reconnects prevented six planned transitions and the queue did not overflow.
+The corrected `m16-stress-v2` profile uses 420 s analysis and 12 s offline steps.
+Its physical run `20261227T223400_253170Z` generates all 26 transitions, drops
+six oldest events on overflow and delivers all 20 survivors after recovery.
+Acceptance still fails: telemetry seq 3 is received 1.252 s after its slot start,
+and the capture confirms two late data packets. The 0.5 s timing limits remain
+unchanged. See the M16 diagnostic figure and rerun procedure; full sign-off stays open.
+The repeat `20261227T225510_366969Z` also passes the functional stress checks but
+has a 1.389 s late telemetry receipt at slot 76. The candidate firmware moves
+collection into pre-slot idle time and adds call-duration/heap probes. The next
+physical run `20261227T233034_220353Z` confirms fast calls (12-13 ms for the late
+messages) and about 90 KB pre-call free heap, but receives sequences 43 and 45
+1.348/1.595 s late. The delay is after the application call returns; the cause
+within the remaining transport path is unresolved. The M16 guide describes a
+controlled Ethernet comparison for the broker PC. Full sign-off remains open.
 
 ### M17 - Implement D3 combined mode
 

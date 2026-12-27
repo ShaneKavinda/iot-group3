@@ -9,7 +9,10 @@ passed acceptance. A tested TCP-gap review verifies recovered stream coverage
 while preserving retransmission flags, raw captures and historical audit reports.
 
 [M16 D2 fixed-rate sending](docs/M16-pi.md) sends one message per 5 s slot, alarms
-included. It is host-tested and simulated; the Pico run is pending.
+included. Normal physical operation passes the recorded-run audit. The GUI's
+`m16-stress` workload automates the remaining burst, overflow and recovery checks;
+physical stress acceptance is still pending. See the M16 guide for settings and
+the combined acceptance command.
 
 ## Repository layout
 

@@ -57,8 +57,25 @@ def _print_diagnostics(publisher, tick_ms, free_heap_bytes, led_state):
               int(bool(getattr(publisher, "connected", True))), led_state))
 
 
+def _prepare_slot_heap(publisher, next_slot_ms, sampling_ms, clock, heap):
+    """Collect in the previous sample's idle interval, at least half a sample early."""
+    lead_ms = clock.ticks_diff(next_slot_ms, clock.ticks_ms())
+    collect = getattr(heap, 'collect', None)
+    if collect is None or not sampling_ms // 2 <= lead_ms <= sampling_ms:
+        return
+    before_bytes = heap.mem_free()
+    started_ms = clock.ticks_ms()
+    collect()
+    finished_ms = clock.ticks_ms()
+    after_bytes = heap.mem_free()
+    print('M16 gc_prepare session_id={} next_slot={} before_bytes={} after_bytes={} '
+          'duration_ms={} headroom_ms={}'.format(
+              publisher.session_id, publisher.slot + 1, before_bytes, after_bytes,
+              clock.ticks_diff(finished_ms, started_ms), clock.ticks_diff(next_slot_ms, finished_ms)))
+
+
 def _run_due_slot(publisher, next_slot_ms, publish_ms, sampling_ms, latest,
-                  fresh, clock, watchdog):
+                  fresh, clock, watchdog, heap=None):
     """M16: use the slot that is due, if any; return (next slot in ms, slot due).
 
     Runs before the sensor read, so a slot starts at the same point whether or
@@ -81,7 +98,15 @@ def _run_due_slot(publisher, next_slot_ms, publish_ms, sampling_ms, latest,
     if on_time:
         if watchdog is not None:
             watchdog.feed()  # A reconnect inside the slot can take seconds.
+        heap_before_bytes = heap.mem_free() if heap is not None else -1
+        call_start_ms = clock.ticks_ms()
         _publish_safely(publisher, "publish_slot", latest, fresh, tick_ms)
+        call_end_ms = clock.ticks_ms()
+        heap_after_bytes = heap.mem_free() if heap is not None else -1
+        print('M16 timing session_id={} slot={} call_start_ticks_ms={} call_end_ticks_ms={} '
+              'call_duration_ms={} heap_before_bytes={} heap_after_bytes={}'.format(
+                  publisher.session_id, publisher.slot, call_start_ms, call_end_ms,
+                  clock.ticks_diff(call_end_ms, call_start_ms), heap_before_bytes, heap_after_bytes))
     slots = missed + int(on_time)
     return clock.ticks_add(next_slot_ms, slots * publish_ms), True
 
@@ -134,7 +159,7 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
         if fixed_rate:
             next_publish_ms, slot_due = _run_due_slot(
                 publisher, next_publish_ms, publish_ms, sampling_ms, latest,
-                fresh, clock, watchdog)
+                fresh, clock, watchdog, heap=heap)
             if watchdog is not None:
                 watchdog.feed()
         error = None
@@ -216,6 +241,8 @@ def run_loop(bmp, led, settings, max_samples=None, clock=time, heap=gc,
                 _print_diagnostics(publisher, clock.ticks_ms(), heap.mem_free(),
                                    led_state)
 
+        if fixed_rate:
+            _prepare_slot_heap(publisher, next_publish_ms, sampling_ms, clock, heap)
         remaining_ms = clock.ticks_diff(next_sample_ms, clock.ticks_ms())
         while remaining_ms <= 0:
             next_sample_ms = clock.ticks_add(next_sample_ms, sampling_ms)
@@ -291,6 +318,9 @@ def main(max_samples=None, publisher=None):
         if digest != config.EXPERIMENT_SCHEDULE_SHA256:
             raise ValueError('M10 schedule hash mismatch')
         document = json.loads(data)
+        if (document.get('profile') in ('m16-stress-v1', 'm16-stress-v2')
+                and getattr(config, 'DEFENSE_MODE', 'B0') != 'D2'):
+            raise ValueError('M16 stress input is permitted only with D2')
         if (document['on_c'] != config.ALARM_THRESHOLD_C or document['off_c'] != config.ALARM_CLEAR_C
                 or document['filter_window'] != config.FILTER_WINDOW
                 or document['sampling_ms'] != config.SAMPLING_MS

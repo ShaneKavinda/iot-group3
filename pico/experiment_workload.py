@@ -5,6 +5,16 @@ import json
 def validate_schedule(document):
     if not isinstance(document, dict) or document.get('schema_version') != 1:
         raise ValueError('Unsupported M10 schedule schema')
+    profile = document.get('profile')
+    if profile not in (None, 'm16-stress-v1', 'm16-stress-v2'):
+        raise ValueError('Unsupported experiment profile')
+    stress = profile is not None
+    analysis_ms = 420000 if profile == 'm16-stress-v2' else 300000
+    if stress and (document.get('analysis_ms') != analysis_ms
+                   or document.get('warmup_ms') != 15000
+                   or document.get('stall_at_ms') != 94000
+                   or document.get('stall_duration_ms') != 2000):
+        raise ValueError('M16 stress timing must match the fixed acceptance profile')
     for key in ('seed', 'analysis_ms', 'warmup_ms', 'total_ms', 'sampling_ms', 'filter_window'):
         if type(document.get(key)) is not int or document[key] < 0:
             raise ValueError('Invalid schedule integer: ' + key)
@@ -21,15 +31,16 @@ def validate_schedule(document):
     steps = document.get('steps')
     if not isinstance(steps, list) or not 3 <= len(steps) <= 201 or len(steps) % 2 != 1:
         raise ValueError('Schedule requires initial low and paired activation/clearing steps')
-    previous = -6000
+    spacing_ms = 3000 if stress else 6000
+    previous = -spacing_ms
     for index, step in enumerate(steps):
         if not isinstance(step, dict) or type(step.get('at_ms')) is not int:
             raise ValueError('Invalid schedule step')
         expected = None if index == 0 else ('activated' if index % 2 else 'cleared')
         temperature = document['high_c'] if index % 2 else document['low_c']
         if (step.get('transition') != expected or step.get('temp_c') != temperature
-                or step.get('step_id') != index or step['at_ms'] - previous < 6000):
-            raise ValueError('Steps must alternate high/low with >=6000 ms spacing')
+                or step.get('step_id') != index or step['at_ms'] - previous < spacing_ms):
+            raise ValueError('Steps must alternate high/low with >={} ms spacing'.format(spacing_ms))
         if index == 0 and step['at_ms'] != 0:
             raise ValueError('Initial low input must start at zero')
         if index and not document['warmup_ms'] <= step['at_ms'] <= (
@@ -49,6 +60,7 @@ class Workload:
         self.index = -1
         self.real = (None, None)
         self.injected = document['low_c']
+        self.stall_done = False
         self.emit('M10_READY ' + json.dumps({'session_id': session_id,
                   'schedule_sha256': schedule_hash, 'seed': document['seed'],
                   'tick_period_ms': clock.ticks_add(0, -1) + 1, 'origin': 'simulated'}))
@@ -69,6 +81,14 @@ class Workload:
     def input(self, real_temp_c, real_pressure_pa):
         self.real = (real_temp_c, real_pressure_pa)
         now = self.now()
+        if (self.document.get('profile') in ('m16-stress-v1', 'm16-stress-v2') and not self.stall_done
+                and now >= self.document['stall_at_ms']):
+            self.stall_done = True
+            self.log('FAULT', {'action': 'loop_stall_begin', 'elapsed_ms': now,
+                              'duration_ms': self.document['stall_duration_ms']})
+            self.clock.sleep_ms(self.document['stall_duration_ms'])
+            now = self.now()
+            self.log('FAULT', {'action': 'loop_stall_end', 'elapsed_ms': now})
         steps = self.document['steps']
         while self.index + 1 < len(steps) and steps[self.index + 1]['at_ms'] <= now:
             self.index += 1

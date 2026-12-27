@@ -1,0 +1,503 @@
+{
+  "milestone": "M16",
+  "ok": false,
+  "milestone_complete": false,
+  "errors": [
+    "Both healthy and stress recording audits must pass"
+  ],
+  "healthy_run": "data\\experiments\\20261227T204927_167274Z",
+  "stress_run": "data\\experiments\\20261227T233034_220353Z",
+  "scope": "Physical Pico/network runs with simulated alarm inputs; logged LED commands",
+  "healthy": {
+    "milestone": "M16",
+    "defense_mode": "D2",
+    "ok": true,
+    "errors": [],
+    "session_id": "c88a7b9264da3e87",
+    "clock_uncertainty_s": 0.04380181927263038,
+    "device": {
+      "slots": 131,
+      "missed_slots": [],
+      "outcomes": {
+        "sent": 131
+      },
+      "sent_content": {
+        "telemetry": 101,
+        "alarm": 30
+      },
+      "alarm_fates": {
+        "sent": 30
+      },
+      "delayed_alarms": {},
+      "max_waited_slots": 1
+    },
+    "slots": {
+      "slot_s": 5.0,
+      "tolerance_s": 0.5,
+      "phase_s": 5.08534801006715,
+      "messages": 131,
+      "slots_with_extra_messages": [],
+      "empty_slots": [],
+      "max_offset_s": 0.12897268764817227
+    },
+    "delivery": {
+      "alarms": 30,
+      "received": 30,
+      "missing": [],
+      "median_delay_s": 2.5826982259750366,
+      "max_delay_s": 5.046388387680054
+    },
+    "wire": {
+      "byte_layer": "TCP payload",
+      "off_slot_data_packets": 0,
+      "slots_without_packets": [],
+      "slot_traffic": {
+        "telemetry": {
+          "324 bytes in 2 packets": 2,
+          "340 bytes in 2 packets": 99
+        },
+        "alarm": {
+          "404 bytes in 2 packets": 30
+        }
+      }
+    },
+    "min_sampled_free_heap_bytes": 416
+  },
+  "stress": {
+    "milestone": "M16",
+    "profile": "m16-stress-v2",
+    "ok": false,
+    "errors": [
+      "A successful receipt is outside its publication slot: seq=45 slot=86 offset=1.594594 s, limit=0.500000 s (2 late receipt(s))",
+      "Captured data between publications is outside the 5 s grid: 4 packet(s), worst seq=45 slot=86 offset=1.593634 s, limit=0.500000 s",
+      "Successful publication slots have no captured data within 0.5 s: [43, 45]"
+    ],
+    "scope": "Physical board/network recording with simulated alarm inputs and a deliberate loop stall",
+    "session_id": "0418e340ab6fbdec",
+    "clock_mapping": {
+      "slope": 0.9999577493981237,
+      "intercept_monotonic_s": 29834.789018471765,
+      "drift_ppm": -42.25060187634799,
+      "max_residual_s": 0.018645877455128357,
+      "max_round_trip_s": 0.05600070000218693,
+      "uncertainty_s": 0.04665579526954389,
+      "first_device_s": 0.023,
+      "last_device_s": 439.07,
+      "marker_count": 34,
+      "excluded_fault_window_s": [
+        90,
+        360.0
+      ],
+      "excluded_markers": 35
+    },
+    "tick_wraps_observed": 0,
+    "real_sensor_samples": 345,
+    "coverage": {
+      "healthy_burst": true,
+      "bounded_queue": true,
+      "overflow": true,
+      "broker_recovery": true,
+      "missed_slot_recovery": true,
+      "configuration_restored": true,
+      "receipt_timing": false,
+      "wire_slot_timing": false
+    },
+    "device": {
+      "slots": 68,
+      "missed_slots": [
+        19,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        58,
+        60,
+        62
+      ],
+      "outcomes": {
+        "sent": 47,
+        "failed": 1,
+        "disconnected": 19,
+        "reconnected": 1
+      },
+      "max_queue": 8,
+      "healthy_burst_queue": 5,
+      "alarm_fates": {
+        "sent": 20,
+        "dropped": 6
+      },
+      "max_device_slot_offset_s": 0.0010000000000047748
+    },
+    "delivery": {
+      "received": 47,
+      "surviving_alarms_received": 20,
+      "late_receipts": [
+        {
+          "seq": 43,
+          "slot": 84,
+          "kind": "telemetry",
+          "slot_elapsed_s": 420.02,
+          "received_elapsed_s": 421.3683546718211,
+          "offset_s": 1.3483546718211414
+        },
+        {
+          "seq": 45,
+          "slot": 86,
+          "kind": "telemetry",
+          "slot_elapsed_s": 430.02,
+          "received_elapsed_s": 431.6145937987848,
+          "offset_s": 1.5945937987848424
+        }
+      ],
+      "tolerance_s": 0.5,
+      "max_absolute_receipt_offset_s": 1.5945937987848424,
+      "outage_lost_telemetry_sequences": [],
+      "interpretation": "QoS 0 telemetry loss allowed only within 10 s of broker stop; no alarm loss allowed"
+    },
+    "capture": {
+      "ok": true,
+      "errors": [],
+      "policy": "m16-outage-refusal-or-measured-timeout-v2",
+      "analyzer_sha256": "628cb3eb7020c2a2ce0fd1cc7852fad9ee3d25c54ecb4a0b1fd0da0bf4747b7e",
+      "capture_sha256": "c05d8ae897ec06c9f7aa3970c251b56afe11f2eab749ca7cce7cc8aede6f49f5",
+      "tshark_version": "TShark (Wireshark) 5.0.0 (v5.0.0-0-gf4f95f36ce2f).",
+      "complete_tls_flows": [
+        "flow_0001",
+        "flow_0021"
+      ],
+      "outage_refused_flows": [],
+      "outage_timeout_flows": [
+        {
+          "flow_id": "flow_0002",
+          "timeout_slot": 25
+        },
+        {
+          "flow_id": "flow_0003",
+          "timeout_slot": 27
+        },
+        {
+          "flow_id": "flow_0004",
+          "timeout_slot": 29
+        },
+        {
+          "flow_id": "flow_0005",
+          "timeout_slot": 31
+        },
+        {
+          "flow_id": "flow_0006",
+          "timeout_slot": 33
+        },
+        {
+          "flow_id": "flow_0007",
+          "timeout_slot": 35
+        },
+        {
+          "flow_id": "flow_0008",
+          "timeout_slot": 37
+        },
+        {
+          "flow_id": "flow_0009",
+          "timeout_slot": 39
+        },
+        {
+          "flow_id": "flow_0010",
+          "timeout_slot": 41
+        },
+        {
+          "flow_id": "flow_0011",
+          "timeout_slot": 43
+        },
+        {
+          "flow_id": "flow_0012",
+          "timeout_slot": 45
+        },
+        {
+          "flow_id": "flow_0013",
+          "timeout_slot": 47
+        },
+        {
+          "flow_id": "flow_0014",
+          "timeout_slot": 49
+        },
+        {
+          "flow_id": "flow_0015",
+          "timeout_slot": 51
+        },
+        {
+          "flow_id": "flow_0016",
+          "timeout_slot": 53
+        },
+        {
+          "flow_id": "flow_0017",
+          "timeout_slot": 55
+        },
+        {
+          "flow_id": "flow_0018",
+          "timeout_slot": 57
+        },
+        {
+          "flow_id": "flow_0019",
+          "timeout_slot": 59
+        },
+        {
+          "flow_id": "flow_0020",
+          "timeout_slot": 61
+        }
+      ],
+      "truncated_frames": 0,
+      "missing_segments": 0,
+      "fragmented_packets": 0,
+      "retransmitted_packets": 19,
+      "flow_count": 21,
+      "reconnect_flows": 20,
+      "capture_epoch_origin_s": "1798414254.680601300",
+      "selected_frames": 266,
+      "packets_dropped": 0,
+      "analysis_secrets_discarded": true,
+      "tls": {
+        "ok": false,
+        "protocol_policy": "TLS 1.3",
+        "streams": {
+          "0": {
+            "syn": true,
+            "syn_ack": true,
+            "client_hello": true,
+            "server_hello_tls13": true,
+            "encrypted_record_packets": 49
+          },
+          "1": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "2": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "3": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "4": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "5": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "6": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "7": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "8": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "9": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "10": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "11": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "12": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "13": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "14": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "15": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "16": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "17": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "18": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "19": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "20": {
+            "syn": true,
+            "syn_ack": true,
+            "client_hello": true,
+            "server_hello_tls13": true,
+            "encrypted_record_packets": 57
+          }
+        },
+        "decoded_mqtt_packets": 0
+      },
+      "metadata_sha256": "a8dcd7130f4e29db647baea7aa07c5f04dd16650e6bb6e95794cfeeffd4cbb7b"
+    },
+    "wire": {
+      "matched_publications": 45,
+      "off_slot_data_packets": 4,
+      "slots_without_packets": [
+        43,
+        45
+      ],
+      "late_packets": [
+        {
+          "flow_id": "flow_0021",
+          "elapsed_s": 421.3246356787476,
+          "seq": 43,
+          "slot": 84,
+          "slot_elapsed_s": 420.02,
+          "offset_s": 1.3046356787476157
+        },
+        {
+          "flow_id": "flow_0021",
+          "elapsed_s": 421.3677054305994,
+          "seq": 43,
+          "slot": 84,
+          "slot_elapsed_s": 420.02,
+          "offset_s": 1.347705430599433
+        },
+        {
+          "flow_id": "flow_0021",
+          "elapsed_s": 431.5655864581909,
+          "seq": 45,
+          "slot": 86,
+          "slot_elapsed_s": 430.02,
+          "offset_s": 1.5455864581909395
+        },
+        {
+          "flow_id": "flow_0021",
+          "elapsed_s": 431.61363388502843,
+          "seq": 45,
+          "slot": 86,
+          "slot_elapsed_s": 430.02,
+          "offset_s": 1.5936338850284528
+        }
+      ],
+      "tolerance_s": 0.5,
+      "connection_setup_or_closure_packets": 7,
+      "packets_per_matched_slot": {
+        "2": 45
+      }
+    },
+    "min_sampled_free_heap_bytes": 22448,
+    "observed_connect_timeouts": 19,
+    "runtime_diagnostics": {
+      "available": true,
+      "slot_calls": 68,
+      "heap_preparations": 68,
+      "max_successful_publish_call_ms": 16,
+      "min_heap_before_successful_publish_bytes": 89072,
+      "max_gc_duration_ms": 8,
+      "min_remaining_gc_headroom_ms": 948,
+      "late_receipt_sender_traces": [
+        {
+          "seq": 43,
+          "slot": 84,
+          "receipt_offset_s": 1.3483546718211414,
+          "call_duration_ms": 13,
+          "heap_before_bytes": 90464,
+          "heap_after_bytes": 89120
+        },
+        {
+          "seq": 45,
+          "slot": 86,
+          "receipt_offset_s": 1.5945937987848424,
+          "call_duration_ms": 12,
+          "heap_before_bytes": 90432,
+          "heap_after_bytes": 89088
+        }
+      ],
+      "interpretation": "Slot call timing includes encode, log and publish/reconnect work. Successful socket writes do not establish radio transmission time."
+    }
+  }
+}

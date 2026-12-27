@@ -148,6 +148,31 @@ class WifiReconnectTests(unittest.TestCase):
                 self.main._make_reconnect(self.tls)()
         client.sock.close.assert_called_once_with()
 
+    def test_reconnect_reclaims_garbage_before_each_tls_allocation(self):
+        """A constrained allocator must recover after a failed connection attempt."""
+        self.wlan.isconnected.return_value = True
+        memory = {'reclaimed': False}
+        first, second = Mock(), Mock()
+        first.connect.side_effect = OSError('ETIMEDOUT')
+        clients = iter((first, second))
+
+        def allocate():
+            if not memory['reclaimed']:
+                raise MemoryError('synthetic fragmented heap')
+            memory['reclaimed'] = False
+            return next(clients)
+
+        self.tls.make_client.side_effect = allocate
+        reconnect = self.main._make_reconnect(self.tls)
+        with patch.dict(sys.modules, {'network': self.network}), \
+                patch.object(self.main.gc, 'collect', side_effect=lambda: memory.update(reclaimed=True)):
+            with self.assertRaisesRegex(OSError, 'ETIMEDOUT'):
+                reconnect()
+            self.assertIs(reconnect(), second)
+        first.sock.close.assert_called_once_with()
+        first.connect.assert_called_once_with(timeout=5)
+        second.connect.assert_called_once_with(timeout=5)
+
     def test_inactive_radio_does_not_trust_stale_connected_status(self):
         self.wlan.active.return_value = False
         self.wlan.isconnected.return_value = True

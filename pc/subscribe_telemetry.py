@@ -105,7 +105,11 @@ def main(argv=None):
     parser.add_argument("--config", type=Path, default=ROOT / "pc/config.local.json")
     parser.add_argument("--log", type=Path,
                         help="M08 receipt log (JSON lines); default data/m08/receipts-<UTC>.jsonl")
+    parser.add_argument('--reconnect-max-delay-s', type=int, default=120,
+                        help='Maximum Paho reconnect backoff in seconds (1..120); stress runner uses 2')
     args = parser.parse_args(argv)
+    if not 1 <= args.reconnect_max_delay_s <= 120:
+        parser.error('Reconnect maximum delay must be 1..120 seconds')
     if args.log is None:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         args.log = ROOT / "data" / "m08" / "receipts-{}.jsonl".format(stamp)
@@ -131,6 +135,7 @@ def main(argv=None):
         protocol=mqtt.MQTTv311,
     )
     client.tls_set_context(context)
+    client.reconnect_delay_set(min_delay=1, max_delay=args.reconnect_max_delay_s)
     client.tls_insecure_set(False)
     client.username_pw_set(config["username"], config["password"])
 

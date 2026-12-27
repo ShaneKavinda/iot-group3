@@ -68,6 +68,8 @@ def assess(output):
     output = Path(output)
     private = output / 'events_private'
     schedule = load(private / 'schedule.json')
+    if schedule.get('profile') in ('m16-stress-v1', 'm16-stress-v2'):
+        raise ValueError('M16 stress recordings require pc/check_m16_stress.py, not the M10 audit')
     records = rows(private / 'device-private.jsonl')
     markers = rows(private / 'sync.jsonl')
     reference = json.loads((private / 'host-clock.json').read_text())
