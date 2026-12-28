@@ -1,0 +1,196 @@
+{
+  "milestone": "M19",
+  "ok": true,
+  "milestone_complete": true,
+  "pilots": [
+    {
+      "block": 1,
+      "mode": "B0",
+      "session_id": "82d2278d1f5c9be6",
+      "schedule_sha256": "61cab5195bfaec77e134901ad95f50b6d7dbfa7ab4d29f587cbd0aaea3630912",
+      "run_directory": "data/experiments/20261228T133443_424734Z",
+      "windows": 120,
+      "prevalence": {
+        "positive": 30,
+        "negative": 90,
+        "ambiguous_excluded": 0,
+        "included": 120,
+        "positive_fraction": 0.25
+      },
+      "min_sampled_heap_bytes": 160,
+      "max_queue": 0,
+      "clock_uncertainty_s": 0.01994621863377688,
+      "capture_sha256": "659d6a466349795cb4a2a89e8b4ffcafd31fda086bc6a6d2cab8f0e9e4fef229",
+      "metadata_sha256": "df47a180efb42b342a75eb3e085cb00ee30680d6d6dd9c2113b3bc5f52b774be",
+      "features_sha256": "1b093b7111e88241d29dcbae47a23bdf37d1c777e7c545f7203b371d80cb6b09",
+      "labels_sha256": "15ca23e5d7467efc707cb806c3cb894cc1a087892d0e447ea916b2cd9764ac5d"
+    },
+    {
+      "block": 1,
+      "mode": "D2",
+      "session_id": "d6a8fc0bdcbdb8f8",
+      "schedule_sha256": "61cab5195bfaec77e134901ad95f50b6d7dbfa7ab4d29f587cbd0aaea3630912",
+      "run_directory": "data/experiments/20261228T134549_841428Z",
+      "windows": 120,
+      "prevalence": {
+        "positive": 30,
+        "negative": 90,
+        "ambiguous_excluded": 0,
+        "included": 120,
+        "positive_fraction": 0.25
+      },
+      "min_sampled_heap_bytes": 21360,
+      "max_queue": 1,
+      "clock_uncertainty_s": 0.05137132624076912,
+      "capture_sha256": "af29587821a1deda6ffb5e7b7fab9b1fcd604b011e8e54c9ada99c74962cfc81",
+      "metadata_sha256": "fa4bd38dfb8c716b95ea939184682ad748dd49225ebb8e83ff1594e432fcff17",
+      "features_sha256": "1034caf56fbc0f7d163a072991f57e9608ae009462cbcec73d1aac1907f972e9",
+      "labels_sha256": "15ca23e5d7467efc707cb806c3cb894cc1a087892d0e447ea916b2cd9764ac5d"
+    },
+    {
+      "block": 1,
+      "mode": "D3",
+      "session_id": "ff4ba1adb0ea1650",
+      "schedule_sha256": "61cab5195bfaec77e134901ad95f50b6d7dbfa7ab4d29f587cbd0aaea3630912",
+      "run_directory": "data/experiments/20261228T135659_565179Z",
+      "windows": 120,
+      "prevalence": {
+        "positive": 30,
+        "negative": 90,
+        "ambiguous_excluded": 0,
+        "included": 120,
+        "positive_fraction": 0.25
+      },
+      "min_sampled_heap_bytes": 21488,
+      "max_queue": 1,
+      "clock_uncertainty_s": 0.07256188607607328,
+      "capture_sha256": "bf7aa03094f39895bf1ac28c74c2c76ee851840d9d92a5f62a42987135d078f5",
+      "metadata_sha256": "1bf9ccca9d2aee25f250996975afecb3c255cc810122de65588bcb40e02907ce",
+      "features_sha256": "48c065ac3d26712d7ec81c1ea721d55608a5983689bdf48b95be96b5671e6ff2",
+      "labels_sha256": "15ca23e5d7467efc707cb806c3cb894cc1a087892d0e447ea916b2cd9764ac5d"
+    },
+    {
+      "block": 1,
+      "mode": "D1",
+      "session_id": "9b8f7d9c86841b31",
+      "schedule_sha256": "61cab5195bfaec77e134901ad95f50b6d7dbfa7ab4d29f587cbd0aaea3630912",
+      "run_directory": "data/experiments/20261228T140812_952879Z",
+      "windows": 120,
+      "prevalence": {
+        "positive": 30,
+        "negative": 90,
+        "ambiguous_excluded": 0,
+        "included": 120,
+        "positive_fraction": 0.25
+      },
+      "min_sampled_heap_bytes": 352,
+      "max_queue": 0,
+      "clock_uncertainty_s": 0.04276917682909698,
+      "capture_sha256": "7ae1a52b272a297be1225393841a584fd6e19a75f5c8e2d85429365776dbbf91",
+      "metadata_sha256": "039f94733d180c65aae81ac52bff0a07f6e0b041be884dea2b4ac6153a2d5044",
+      "features_sha256": "66def4f706230fc8c94d0c5ea21928d0ce54b5bdd263bab73e9affbae4afb462",
+      "labels_sha256": "15ca23e5d7467efc707cb806c3cb894cc1a087892d0e447ea916b2cd9764ac5d"
+    },
+    {
+      "block": 2,
+      "mode": "D2",
+      "session_id": "7ba9f52c93f3cafa",
+      "schedule_sha256": "2c08155456ce81aaa586aab5897118f57f99ad2584fa42921f8dcc1e647ea1d7",
+      "run_directory": "data/experiments/20261228T141922_831450Z",
+      "windows": 120,
+      "prevalence": {
+        "positive": 30,
+        "negative": 90,
+        "ambiguous_excluded": 0,
+        "included": 120,
+        "positive_fraction": 0.25
+      },
+      "min_sampled_heap_bytes": 21328,
+      "max_queue": 1,
+      "clock_uncertainty_s": 0.060545398730027955,
+      "capture_sha256": "d911fe3415e44401aa110e3d4e432749706c4404a6393ca75f8c3358c18316f0",
+      "metadata_sha256": "3e280e5acc8d1b0b196c333a3bca0cea1963e5f4dc4b28e680d65a711ba926f6",
+      "features_sha256": "b349823a3aa2bd3e287153775b85d92cfbf0033c8ca630f8fb51d071a01dffe6",
+      "labels_sha256": "6f3dee92ee4cb719645a14d0e9ed9582e5835c32c00a0f83acbf0a36d986ccec"
+    },
+    {
+      "block": 2,
+      "mode": "B0",
+      "session_id": "1d56b5b1bfc3f646",
+      "schedule_sha256": "2c08155456ce81aaa586aab5897118f57f99ad2584fa42921f8dcc1e647ea1d7",
+      "run_directory": "data/experiments/20261228T143026_160887Z",
+      "windows": 120,
+      "prevalence": {
+        "positive": 30,
+        "negative": 90,
+        "ambiguous_excluded": 0,
+        "included": 120,
+        "positive_fraction": 0.25
+      },
+      "min_sampled_heap_bytes": 128,
+      "max_queue": 0,
+      "clock_uncertainty_s": 0.03888026262393396,
+      "capture_sha256": "2fe9503ed53054e4d349e31e713495e58a39bd46bee74827bb0b397d54df4fae",
+      "metadata_sha256": "935fad650e11aa47c7f73984f6752b0c970a6b172c8ac00426b3f50dff3f2208",
+      "features_sha256": "82c831afe05b8a4809dab70bc5d09d79b0397c72fd4a50e37a4f71d4d6915ddd",
+      "labels_sha256": "6f3dee92ee4cb719645a14d0e9ed9582e5835c32c00a0f83acbf0a36d986ccec"
+    },
+    {
+      "block": 2,
+      "mode": "D3",
+      "session_id": "85c1a9c3ee17edca",
+      "schedule_sha256": "2c08155456ce81aaa586aab5897118f57f99ad2584fa42921f8dcc1e647ea1d7",
+      "run_directory": "data/experiments/20261228T144129_426838Z",
+      "windows": 120,
+      "prevalence": {
+        "positive": 30,
+        "negative": 90,
+        "ambiguous_excluded": 0,
+        "included": 120,
+        "positive_fraction": 0.25
+      },
+      "min_sampled_heap_bytes": 21488,
+      "max_queue": 1,
+      "clock_uncertainty_s": 0.04780283070613223,
+      "capture_sha256": "d8abc495fe6d7e6d07a5a7b1f6ddd10ffe09d138cfa0b5f977884150d8b6a705",
+      "metadata_sha256": "daf0a1cde0b6aaa6ec0a70ae2b5ada6e171ed3b7492432822e19e1712be3bf30",
+      "features_sha256": "82895deeba5e4f144700ac17d1c8dede8962c2ec5437433c89ad189dc82e6fd5",
+      "labels_sha256": "6f3dee92ee4cb719645a14d0e9ed9582e5835c32c00a0f83acbf0a36d986ccec"
+    },
+    {
+      "block": 2,
+      "mode": "D1",
+      "session_id": "2b340047156a5e38",
+      "schedule_sha256": "2c08155456ce81aaa586aab5897118f57f99ad2584fa42921f8dcc1e647ea1d7",
+      "run_directory": "data/experiments/20261228T145232_600743Z",
+      "windows": 120,
+      "prevalence": {
+        "positive": 30,
+        "negative": 90,
+        "ambiguous_excluded": 0,
+        "included": 120,
+        "positive_fraction": 0.25
+      },
+      "min_sampled_heap_bytes": 288,
+      "max_queue": 0,
+      "clock_uncertainty_s": 0.048952429640849004,
+      "capture_sha256": "649dec01bfbd22e1b81591e6556e01109f1c2ec58c45f415175fdbfc2fc92a2e",
+      "metadata_sha256": "ee477000acd9fb6234ac912c90ffcca81e82f40bbffc6301e5025c0b9ea176a6",
+      "features_sha256": "0e1bd6469f08b08884b91580944cfaef051779782a1dc5f6a8355603b872445c",
+      "labels_sha256": "6f3dee92ee4cb719645a14d0e9ed9582e5835c32c00a0f83acbf0a36d986ccec"
+    }
+  ],
+  "pilot_plan_sha256": "4b5192cfc6408512d97bbb6bf99ed52e3518a8f76a9a86ab25ab492c703919cf",
+  "settings_changed": false,
+  "heap_decision": "Retain tested settings: no exhaustion/resets/publication failures. B0/D1 headroom remains small; sampled heap is not transient margin.",
+  "network_limit": "Pilot driver settings were not saved; do not retrospectively attribute timing to No SMPS. Record settings for final runs.",
+  "final_recordings": 32,
+  "independent_blocks": 8,
+  "protocol_sha256": "e8b10d7a5015fd98164b77b0abce4ecf0ca7d1d53f6a9bcbfffb9f4367c075e8",
+  "audit_source_sha256": {
+    "freeze_m19.py": "4b639bd840ea6c9f74c15fe14c7eaed42fd2ccaa9847a526ce49b8670498f37f",
+    "make_windows.py": "38090704063faba1582a2a7afeb303561bab80706a8e93f037f29100fa33f127",
+    "label_windows.py": "04aa3856b5ab5179761623d95d9028f0636c88c1aa76c1bcb602ca2df597efe2",
+    "run_m19_pilots.py": "67106368226cccd64b7e41a22e0f1da1ca2ad3347ee8c3b385391d96c8b7e990"
+  }
+}

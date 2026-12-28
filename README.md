@@ -29,7 +29,15 @@ LED commands, immediate/queued alarm outcomes, padding, captures and recovery;
 `pc/check_m18.py` requires a matching four-mode set before passing Gate 3.
 M18 is complete: [four physical integration recordings](results/m18_summary.json)
 passed the shared-source, delivery, LED-command, padding, capture and recovery
-checks. Gate 3 is passed; M19 protocol pilots/freezing are next.
+checks. Gate 3 is passed.
+
+[M19 pilot collection](docs/M19-pilots.md) documents preparation, the automated
+eight-run batch, output files, failure handling and the review required before
+protocol freeze. The [M19 plan](docs/M19-plan.md) defines the milestone scope.
+M19 is complete: [pilot review](results/m19_summary.json),
+[frozen four-mode protocol](experiments/phase4_protocol.json) and
+[manifest template](experiments/phase4_manifest.example.json) are saved. The
+32 final recordings are reserved privately; M20 collection is next.
 
 ## Repository layout
 

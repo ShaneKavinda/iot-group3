@@ -14,9 +14,9 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
 | 3. Privacy defenses | M15-M18 | 4/4 | Four-mode integration accepted; Gate 3 passed |
-| 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
+| 4. Controlled evaluation | M19-M23 | 1/5 | Protocol frozen; final collection and evaluation pending |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **18/27** | Gates 0–3 passed; Gates 4–5 pending |
+| **Core total** | **M01-M27** | **19/27** | Gates 0–3 passed; Gates 4–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -491,14 +491,27 @@ no exhaustion was observed. No independent visual LED observation is inferred.
 
 ### M19 - Pilot and freeze the experiment protocol
 
-- [ ] **Milestone complete**
-- [ ] Run initial pilots (proposed starting point: two sessions per mode) and inspect event prevalence, capture quality, and runtime stability.
-- [ ] Fix run duration, sampling/publish intervals, padding target, event density, window rules, controls, and timing method.
-- [ ] Set the independent-session target and randomized/balanced mode order; reserve held-out sessions/schedules before final evaluation.
+- [x] **Milestone complete** — pilot review and protocol freeze passed 2026-12-28.
+- [x] Run initial pilots (proposed starting point: two sessions per mode) and inspect event prevalence, capture quality, and runtime stability.
+- [x] Fix run duration, sampling/publish intervals, padding target, event density, window rules, controls, and timing method.
+- [x] Set the independent-session target and randomized/balanced mode order; reserve held-out sessions/schedules before final evaluation.
 
 **Depends on:** M18.  
 **Done when:** A written protocol and manifest template define a feasible comparison, required logs, exclusion rules, and any planned sensitivity runs.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex: [M19 plan and collector instructions](M19-plan.md),
+with the [automated pilot runbook](M19-pilots.md),
+`pc/run_m19_pilots.py` for paired schedules and randomized eight-run collection.
+Pilot batch `20261228T133310_777377Z` passes fresh collection and all-mode
+window/label review: eight sessions, 960 windows, 240 positive/720 negative,
+zero ambiguous exclusions. See [final review](../results/m19_summary.json),
+[frozen protocol](../experiments/phase4_protocol.json) and
+[manifest template](../experiments/phase4_manifest.example.json).
+Private `data/m19_freeze_v1/` reserves eight fresh schedule blocks and 32 final
+recordings: four train/two validation/two test sessions per mode, with balanced
+seeded order and split-disjoint schedule patterns. Tested settings are unchanged.
+Low sampled heap (B0 128 B; D1 288 B) remains an explicit limitation, with no
+exhaustion/runtime failure observed. Final network settings must be recorded;
+the pilots did not save driver settings. M20 collection has not started.
 
 ### M20 - Collect and audit the final dataset
 

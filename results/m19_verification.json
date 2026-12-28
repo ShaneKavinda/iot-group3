@@ -1,0 +1,70 @@
+{
+  "milestone": "M19",
+  "collection_verified": true,
+  "milestone_complete": false,
+  "runs": [
+    {
+      "block": 1,
+      "mode": "B0",
+      "session_id": "82d2278d1f5c9be6",
+      "ok": true,
+      "min_sampled_heap_bytes": 160
+    },
+    {
+      "block": 1,
+      "mode": "D2",
+      "session_id": "d6a8fc0bdcbdb8f8",
+      "ok": true,
+      "min_sampled_heap_bytes": 21360
+    },
+    {
+      "block": 1,
+      "mode": "D3",
+      "session_id": "ff4ba1adb0ea1650",
+      "ok": true,
+      "min_sampled_heap_bytes": 21488
+    },
+    {
+      "block": 1,
+      "mode": "D1",
+      "session_id": "9b8f7d9c86841b31",
+      "ok": true,
+      "min_sampled_heap_bytes": 352
+    },
+    {
+      "block": 2,
+      "mode": "D2",
+      "session_id": "7ba9f52c93f3cafa",
+      "ok": true,
+      "min_sampled_heap_bytes": 21328
+    },
+    {
+      "block": 2,
+      "mode": "B0",
+      "session_id": "1d56b5b1bfc3f646",
+      "ok": true,
+      "min_sampled_heap_bytes": 128
+    },
+    {
+      "block": 2,
+      "mode": "D3",
+      "session_id": "85c1a9c3ee17edca",
+      "ok": true,
+      "min_sampled_heap_bytes": 21488
+    },
+    {
+      "block": 2,
+      "mode": "D1",
+      "session_id": "2b340047156a5e38",
+      "ok": true,
+      "min_sampled_heap_bytes": 288
+    }
+  ],
+  "remaining": [
+    "Window prevalence/ambiguity review",
+    "Freeze protocol and manifest template",
+    "Reserve final schedules/splits and balanced order"
+  ],
+  "historical_collection_only_review": true,
+  "superseded_by": "results/m19_summary.json"
+}

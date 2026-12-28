@@ -1,0 +1,77 @@
+{
+  "template_not_record": true,
+  "protocol_revision": "m19-phase4-v1",
+  "assignment_id": "REPLACE_WITH_RESERVED_BLOCK_AND_MODE",
+  "block_id": "REPLACE_WITH_BLOCK_ID",
+  "split": "REPLACE_WITH_RESERVED_SPLIT",
+  "mode": "REPLACE_WITH_B0_D1_D2_D3",
+  "session_id": "REPLACE_WITH_ACTUAL_DEVICE_SESSION",
+  "run_directory": "data/experiments/REPLACE",
+  "schedule_sha256": "REPLACE_FROM_PRIVATE_RESERVATION",
+  "source_sha256": {
+    "main.py": "3c32384399b98d3e69c36e9d8c572a7f6259cc9e1df5330bf8f587a2fc967ad9",
+    "sensor_loop.py": "be306b104aa1fcd55496ef53466effb3e986f85ab490085dd9d015c56e488e0a",
+    "telemetry.py": "339e4bac65cf737513526dc547ef9f0a7600f7c8a41ac4e0ad480a17509bc6ba",
+    "defense.py": "13c947866eb20a01c32a43c36bcadb734808aa6ec5dad2b6c855deb0fd7fed60",
+    "mqtt_tls.py": "173424509ab24c820567727c051319ce4d77581afaa532a971a69bc7dfbacbf8",
+    "wifi.py": "6aa6be84c38fe5e4d0ee904942afc4d96c024cae3e983e0c26fcad6b21e9e35e",
+    "events.py": "4810d3ecb5785ea0ddc7bc9ec36e1fa698612e356e2308b7c410c434f56390d2",
+    "bmp280.py": "234a4a80b02773380697b062eb630310b493b59f1b89f332a6da1d807de1d9f0",
+    "experiment_workload.py": "6d28f5c3af7de072943d5463610b3f3e6e4aaa2e62c362827dd1435a8b84aec3"
+  },
+  "event_origin": "simulated",
+  "sampling_ms": 1000,
+  "publish_ms": 5000,
+  "filter_window": 3,
+  "padding_target_bytes": null,
+  "padding_rule": "320 for D1/D3; null for B0/D2",
+  "mqtt_topic": "iot/group3/sensor",
+  "mqtt_qos": 0,
+  "tls_peer_verified": null,
+  "network": {
+    "smps": null,
+    "ap": null,
+    "channel": null,
+    "location": null,
+    "capture_interface": null
+  },
+  "artifacts": {
+    "pcap": {
+      "path": null,
+      "sha256": null
+    },
+    "metadata": {
+      "path": null,
+      "sha256": null
+    },
+    "private_events": {
+      "path": null,
+      "sha256": null
+    },
+    "clock": {
+      "path": null,
+      "sha256": null
+    },
+    "subscriber": {
+      "path": null,
+      "sha256": null
+    },
+    "device_log": {
+      "path": null,
+      "sha256": null
+    },
+    "run_manifest": {
+      "path": null,
+      "sha256": null
+    }
+  },
+  "versions": {
+    "python": null,
+    "firmware": null,
+    "mqtt_client": null,
+    "tshark": null
+  },
+  "faults": [],
+  "accepted": null,
+  "exclusion_reason": null
+}

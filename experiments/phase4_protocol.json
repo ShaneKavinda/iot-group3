@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "revision": "m19-phase4-v1",
+  "status": "frozen_after_pilots",
+  "frozen_at_utc": "2026-12-28T15:27:53.724528+00:00",
+  "modes": [
+    "B0",
+    "D1",
+    "D2",
+    "D3"
+  ],
+  "settings": {
+    "port": "COM8",
+    "workload_mode": "scheduled",
+    "duration_s": 600,
+    "episodes": 15,
+    "on_c": 22.5,
+    "off_c": 22.0,
+    "padding_target_bytes": 320
+  },
+  "publication_contract": {
+    "topic": "iot/group3/sensor",
+    "qos": 0
+  },
+  "window_rules": {
+    "schema_version": 1,
+    "window_s": 5,
+    "warmup_s": 15,
+    "analysis_s": 600,
+    "anchor": "first_pico_syn",
+    "burst_gap_s": 0.25,
+    "max_uncertainty_s": 0.5,
+    "label_rule": "actual_activation_or_clearing_onset",
+    "ambiguity_rule": "exclude_all_windows_touched_by_edge_crossing_closed_uncertainty_interval",
+    "empty_policy": "zero_counts_bytes_bursts_blank_undefined_statistics",
+    "preprocessing": "fit_imputation_scaling_on_training_only",
+    "keep_ack_only_packets": true,
+    "keep_retransmissions": true,
+    "episodes": 15
+  },
+  "feature_schema": {
+    "columns": [
+      "pico_to_broker_packet_count",
+      "pico_to_broker_ip_bytes",
+      "pico_to_broker_tcp_payload_bytes",
+      "pico_to_broker_ip_length_mean_bytes",
+      "pico_to_broker_ip_length_std_bytes",
+      "pico_to_broker_ip_length_max_bytes",
+      "pico_to_broker_interarrival_mean_s",
+      "pico_to_broker_interarrival_std_s",
+      "pico_to_broker_burst_count",
+      "pico_to_broker_burst_max_packets",
+      "broker_to_pico_packet_count",
+      "broker_to_pico_ip_bytes",
+      "broker_to_pico_tcp_payload_bytes",
+      "broker_to_pico_ip_length_mean_bytes",
+      "broker_to_pico_ip_length_std_bytes",
+      "broker_to_pico_ip_length_max_bytes",
+      "broker_to_pico_interarrival_mean_s",
+      "broker_to_pico_interarrival_std_s",
+      "broker_to_pico_burst_count",
+      "broker_to_pico_burst_max_packets"
+    ],
+    "join_columns": [
+      "window_id"
+    ],
+    "window_s": 5,
+    "burst_gap_s": 0.25,
+    "anchor": "first_pico_syn",
+    "warmup_s": 15,
+    "analysis_s": 600,
+    "std_convention": "population",
+    "byte_layer": "IPv4 total length",
+    "gap_policy": "within_direction_and_window",
+    "burst_size_unit": "packets",
+    "empty_policy": "zero_counts_bytes_bursts_blank_undefined_statistics",
+    "keep_ack_only_packets": true,
+    "keep_retransmissions": true,
+    "sha256": "247ebce196e683d2e55f38fb95f72c67901398a0c7a0e23bbc1e8c0738404077"
+  },
+  "source_sha256": {
+    "main.py": "3c32384399b98d3e69c36e9d8c572a7f6259cc9e1df5330bf8f587a2fc967ad9",
+    "sensor_loop.py": "be306b104aa1fcd55496ef53466effb3e986f85ab490085dd9d015c56e488e0a",
+    "telemetry.py": "339e4bac65cf737513526dc547ef9f0a7600f7c8a41ac4e0ad480a17509bc6ba",
+    "defense.py": "13c947866eb20a01c32a43c36bcadb734808aa6ec5dad2b6c855deb0fd7fed60",
+    "mqtt_tls.py": "173424509ab24c820567727c051319ce4d77581afaa532a971a69bc7dfbacbf8",
+    "wifi.py": "6aa6be84c38fe5e4d0ee904942afc4d96c024cae3e983e0c26fcad6b21e9e35e",
+    "events.py": "4810d3ecb5785ea0ddc7bc9ec36e1fa698612e356e2308b7c410c434f56390d2",
+    "bmp280.py": "234a4a80b02773380697b062eb630310b493b59f1b89f332a6da1d807de1d9f0",
+    "experiment_workload.py": "6d28f5c3af7de072943d5463610b3f3e6e4aaa2e62c362827dd1435a8b84aec3"
+  },
+  "split_counts_per_mode": {
+    "train": 4,
+    "validation": 2,
+    "test": 2
+  },
+  "final_recordings": 32,
+  "pilots_excluded": true,
+  "order_seed": 19019,
+  "reservations_file": "data/m19_freeze_v1/reservations.json",
+  "reservations_sha256": "846ca5bfe320d9ed1e3cda1f6fcf2c55c4f50ccaed346788ca0581edb6a1730c",
+  "network_controls": {
+    "smps": "No SMPS",
+    "requirements": "Record adapter setting, AP/channel/location and interface per session; retain the same bench."
+  },
+  "byte_layer": "IPv4 total length",
+  "latency_method": "USB affine clock mapping; report uncertainty",
+  "references": [
+    "majority",
+    "random",
+    "M14 schedule-only"
+  ],
+  "exclusion_rules": [
+    "Missing evidence or mismatched sources/configuration/schedule",
+    "M10/M11/mode-contract audit failure or clock uncertainty > 0.5 s",
+    "Runtime reset, reconnect, publication failure, unexplained loss or queue overflow",
+    "Keep retransmissions; permit only M11-reviewed recovered TCP gaps",
+    "Exclude individual ambiguous windows using the unchanged uncertainty-edge rule"
+  ],
+  "rerun_policy": "Retain rejected attempts; repeat the same reserved mode/block with a fresh session; never move splits.",
+  "extensions": "None; no additional modes, QoS variants, window sizes or model tuning in M19."
+}
