@@ -346,6 +346,34 @@ def runtime_diagnostics(lines, device, delivery):
                        'Successful socket writes do not establish radio transmission time.')
 
 
+def transport_diagnostics(receipts, packets):
+    """Split observed slot latency at the first and last captured data packet.
+
+    Packet groups come from the audit's nearest-slot matching, not decrypted
+    MQTT records. This locates an observed delay boundary, not a radio fault.
+    """
+    grouped = {}
+    for row in packets:
+        grouped.setdefault(row['seq'], []).append(row['offset_s'])
+    rows = []
+    for receipt in receipts:
+        offsets = grouped.get(receipt['seq'])
+        if not offsets:
+            continue
+        first, last = min(offsets), max(offsets)
+        rows.append(dict(seq=receipt['seq'], slot=receipt['slot'],
+                         first_packet_offset_s=first, last_packet_offset_s=last,
+                         packet_group_span_s=last - first,
+                         receipt_after_last_packet_s=receipt['offset_s'] - last,
+                         receipt_offset_s=receipt['offset_s']))
+    return dict(matched_receipts=len(rows),
+                late_receipts=[row for row in rows if abs(row['receipt_offset_s']) > 0.5],
+                interpretation='Slot-to-first-packet includes sender buffering, Wi-Fi/AP/network '
+                               'and PC capture arrival. Packet groups are nearest-slot metadata '
+                               'matches, not decrypted MQTT boundaries. No component is isolated; '
+                               'a wired-PC or independent network observation is required.')
+
+
 def assess(folder):
     """Require every physical stress criterion; return a fail-closed report."""
     folder = Path(folder)
@@ -394,14 +422,16 @@ def assess(folder):
         heap = fields(lines, 'elapsed_s=') + fields(lines, 'M08 diag ')
         if not heap or min(int(row['free_heap_bytes']) for row in heap) <= 0:
             raise ValueError('Missing or exhausted sampled free heap')
+        receipt_measurements, packet_measurements = [], []
         delivery = delivery_evidence(folder, device, workload['mapping'], workload['down_s'], workload['up_s'],
-                                     errors=report['errors'])
+                                     errors=report['errors'], measurements=receipt_measurements)
         windows = timeout_windows(folder, device, workload['mapping'])
         capture = m16_capture.assess(folder, timeout_windows=windows)
         if not capture['ok']:
             raise ValueError('Stress capture: ' + '; '.join(capture['errors']))
         wire = wire_evidence(folder, capture, device, workload['mapping'],
-                             delivery['outage_lost_telemetry_sequences'], errors=report['errors'])
+                             delivery['outage_lost_telemetry_sequences'], errors=report['errors'],
+                             measurements=packet_measurements)
         report.update(ok=not report['errors'], session_id=workload['session_id'], clock_mapping=workload['mapping'],
             tick_wraps_observed=workload['tick_wraps_observed'], real_sensor_samples=workload['samples'],
             coverage=dict(healthy_burst=True, bounded_queue=True, overflow=True,
@@ -416,6 +446,7 @@ def assess(folder):
             min_sampled_free_heap_bytes=min(int(row['free_heap_bytes']) for row in heap))
         report['observed_connect_timeouts'] = len(windows)
         report['runtime_diagnostics'] = runtime_diagnostics(lines, device, delivery)
+        report['transport_diagnostics'] = transport_diagnostics(receipt_measurements, packet_measurements)
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
         report['ok'] = False
         report['errors'].append(str(error))

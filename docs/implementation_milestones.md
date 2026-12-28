@@ -13,10 +13,10 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
-| 3. Privacy defenses | M15-M18 | 1/4 | M15 accepted; remaining defense modes and integration pending |
+| 3. Privacy defenses | M15-M18 | 2/4 | M15/M16 accepted; combined mode and integration pending |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **15/27** | Gates 0–2 passed; Gates 3–5 pending |
+| **Core total** | **M01-M27** | **16/27** | Gates 0–2 passed; Gates 3–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -388,13 +388,28 @@ restoration and LED output 0 were checked. See the M15 guide and aggregate
 
 ### M16 - Implement D2 constant-rate publication
 
-- [ ] **Milestone complete**
+- [x] **Milestone complete** — accepted under the tested No SMPS bench configuration.
 - [x] Publish at fixed slots with exactly one application publish per slot during a healthy connection and no extra alarm publishes.
 - [x] Implement and document bounded queue, coalescing, or aggregation behavior for accumulated events.
-- [ ] Handle clock drift, timeout, reconnect, and overload; log delayed, lost, or merged events.
+- [x] Handle clock drift, timeout, reconnect, and overload; log delayed, lost, or merged events.
 
 **Depends on:** M14.  
 **Done when:** Logs and capture confirm slot behavior and explain event delivery under bursts and recovery.  
+**Final acceptance, 2026-12-28:** Codex ran a controlled physical comparison with
+the broker PC's Intel AX203 temporarily set to **No SMPS**. Healthy run
+`20261228T084341_786568Z` delivered 131/131 messages and all 30 alarms;
+stress run `20261228T083534_165215Z` delivered 47/47 successful publishes and
+all 20 surviving alarms, accounting for six overflow drops. Maximum healthy
+slot-grid offset is 20.093 ms; maximum stress receipt offset is 74.699 ms.
+Both captures have zero off-slot data packets, unchanged 0.5 s limits and
+matching hashes for all nine deployed application files. The
+[combined acceptance](../results/m16_acceptance.json) passes; the
+[configuration/evidence summary](../results/m16_timing_resolution.json) records
+the tested setting and verified restoration to Auto SMPS. Scheduled alarm
+inputs are simulated; board, sensor reads and TLS network are real. This
+supports the tested configuration without proving the earlier delays' cause.
+The historical failures below remain separate and do not override this sign-off.
+
 **Owner / evidence:** Claude (implementation), Shane (physical GUI run), Codex
 (recorded-evidence audit/figures), 2026-12-27:
 [M16 constant-rate sending](M16-pi.md), [aggregate report](../results/m16_summary.json).

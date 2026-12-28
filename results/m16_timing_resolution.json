@@ -1,0 +1,162 @@
+{
+  "milestone": "M16",
+  "ok": true,
+  "milestone_complete": true,
+  "date": "2026-12-28",
+  "scope": "Physical Pico W/BMP280/TLS network, simulated scheduled alarm inputs; logged LED commands",
+  "tested_network_setting": {
+    "adapter": "Intel Wi-Fi 6 AX203",
+    "property": "MIMOPowerSaveMode",
+    "original_value": "Auto SMPS",
+    "tested_value": "No SMPS",
+    "original_value_restored": true,
+    "trial_record": "data/m16-network-trials/20261228T083524_6669500Z.json"
+  },
+  "healthy_run": "data/experiments/20261228T084341_786568Z",
+  "stress_run": "data/experiments/20261228T083534_165215Z",
+  "healthy": {
+    "milestone": "M16",
+    "defense_mode": "D2",
+    "ok": true,
+    "errors": [],
+    "session_id": "f56f1ef6e6eabe12",
+    "clock_uncertainty_s": 0.05024655391844135,
+    "device": {
+      "slots": 131,
+      "missed_slots": [],
+      "outcomes": {
+        "sent": 131
+      },
+      "sent_content": {
+        "telemetry": 101,
+        "alarm": 30
+      },
+      "alarm_fates": {
+        "sent": 30
+      },
+      "delayed_alarms": {},
+      "max_waited_slots": 1
+    },
+    "slots": {
+      "slot_s": 5.0,
+      "tolerance_s": 0.5,
+      "phase_s": 5.0822511064891955,
+      "messages": 131,
+      "slots_with_extra_messages": [],
+      "empty_slots": [],
+      "max_offset_s": 0.020092949234083335
+    },
+    "delivery": {
+      "alarms": 30,
+      "received": 30,
+      "missing": [],
+      "median_delay_s": 2.555999994277954,
+      "max_delay_s": 5.029575824737549
+    },
+    "wire": {
+      "byte_layer": "TCP payload",
+      "off_slot_data_packets": 0,
+      "slots_without_packets": [],
+      "slot_traffic": {
+        "telemetry": {
+          "324 bytes in 2 packets": 4,
+          "340 bytes in 2 packets": 97
+        },
+        "alarm": {
+          "404 bytes in 2 packets": 30
+        }
+      }
+    },
+    "min_sampled_free_heap_bytes": 22048
+  },
+  "stress_metrics": {
+    "session_id": "bd0545c484aaad63",
+    "coverage": {
+      "healthy_burst": true,
+      "bounded_queue": true,
+      "overflow": true,
+      "broker_recovery": true,
+      "missed_slot_recovery": true,
+      "configuration_restored": true,
+      "receipt_timing": true,
+      "wire_slot_timing": true
+    },
+    "device": {
+      "slots": 68,
+      "missed_slots": [
+        19,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        58,
+        60,
+        62
+      ],
+      "outcomes": {
+        "sent": 47,
+        "failed": 1,
+        "disconnected": 19,
+        "reconnected": 1
+      },
+      "max_queue": 8,
+      "healthy_burst_queue": 5,
+      "alarm_fates": {
+        "sent": 20,
+        "dropped": 6
+      },
+      "max_device_slot_offset_s": 0.0010000000000331966
+    },
+    "delivery": {
+      "received": 47,
+      "surviving_alarms_received": 20,
+      "late_receipts": [],
+      "tolerance_s": 0.5,
+      "max_absolute_receipt_offset_s": 0.07469881378807486,
+      "outage_lost_telemetry_sequences": [],
+      "interpretation": "QoS 0 telemetry loss allowed only within 10 s of broker stop; no alarm loss allowed"
+    },
+    "wire": {
+      "matched_publications": 47,
+      "off_slot_data_packets": 0,
+      "slots_without_packets": [],
+      "late_packets": [],
+      "tolerance_s": 0.5,
+      "connection_setup_or_closure_packets": 7,
+      "packets_per_matched_slot": {
+        "2": 47
+      }
+    },
+    "min_sampled_free_heap_bytes": 22416
+  },
+  "source_consistency": "All nine deployed application files have matching healthy/stress hashes",
+  "timing_limit_s": 0.5,
+  "limitations": [
+    "Successful No SMPS runs support this tested configuration; they do not prove SMPS caused earlier delays.",
+    "Auto SMPS was restored after the trial; use the comparison wrapper to reproduce the tested setting.",
+    "Historical failed runs remain failed and separate. No timing thresholds were relaxed.",
+    "No independent visual LED observation or long-term reliability claim."
+  ],
+  "reproduction_script": "pc/test_m16_wifi.ps1",
+  "combined_acceptance": "results/m16_acceptance.json",
+  "evidence_sha256": {
+    "data/m16_acceptance_20261228.json": "4f7739a4e7baf67ee5707c7c0980232057e0ef20b7611d6d797b9e6d8e806e16",
+    "data/m16-network-trials/20261228T083524_6669500Z.json": "16ead19c5d4b5358dad1a80d1b812a77082d4c1a255bf73e76a25f472d368e8f",
+    "pc/check_m16_stress.py": "4cfb166c34c0fdd293582e55902c6811dcd1f2f6bcadb5717b5710deda4ff676",
+    "pc/check_m16_acceptance.py": "1ecae43b3a0df3c23b1b5158ae38ca54ffa2cad53a4f21dd14c1927319e6487a",
+    "pc/run_m16_comparison.py": "2316ec46c5c25496063d9e40d53bf7b1a7750aa6a637c92e9e7fec4d56c89f29",
+    "pc/test_m16_wifi.ps1": "e3c5b10ff93dc7a21541f50fc0751c0568125e0f728ebf05818c5f1d5f983f50"
+  }
+}

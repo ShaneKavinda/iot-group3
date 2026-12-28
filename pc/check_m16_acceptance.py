@@ -6,6 +6,7 @@ from pathlib import Path
 
 import check_m16
 import check_m16_stress
+from run_m09 import SOURCES
 
 
 def assess(healthy, stress):
@@ -27,9 +28,9 @@ def assess(healthy, stress):
                 raise ValueError('Healthy capture/metadata hash does not match its quality report')
         sources = [json.loads((folder / 'manifest.json').read_text())['deployed_sha256']
                    for folder in (healthy, stress)]
-        for name in ('telemetry.py', 'defense.py', 'events.py'):
+        for name in SOURCES:
             if len(sources[0].get(name, '')) != 64 or sources[0][name] != sources[1].get(name):
-                raise ValueError('Healthy and stress publisher/defense/processing source hashes differ: ' + name)
+                raise ValueError('Healthy and stress deployed source hashes differ: ' + name)
         report.update(ok=True, milestone_complete=True,
             limitations=['Scheduled temperatures and loop stall are injected; board, sensor reads and network are real.',
                          'Tick rollover and arbitrary socket-timeout duration remain host-test coverage, '

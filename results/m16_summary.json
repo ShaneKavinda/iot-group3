@@ -1,6 +1,8 @@
 {
   "milestone": "M16",
-  "milestone_complete": false,
+  "milestone_complete": true,
+  "recorded_run_scope": "Historical 2026-12-27 healthy recording below; current completion uses the 2026-12-28 healthy/stress pair under No SMPS.",
+  "completion_evidence": "results/m16_timing_resolution.json",
   "scope": "Physical Pico W/BMP280 and TLS network; scheduled/simulated alarm inputs",
   "run_directory": "data/experiments/20261227T204927_167274Z",
   "recorded_run_evidence": {
@@ -150,7 +152,7 @@
     "wire-and-heap"
   ],
   "limits": [
-    "Normal healthy-connection behavior passes; milestone remains incomplete.",
+    "This historical recording demonstrates healthy behavior only; current milestone completion uses the separately linked healthy/stress pair.",
     "Queue depth reached only one: bursts and eight-event overflow were not exercised.",
     "No publish timeout, reconnect, overloaded loop or tick rollover was observed.",
     "LED commands are logged; visible LED behavior was not independently observed here.",

@@ -1,9 +1,11 @@
 # M16 — D2 fixed-rate sending
 
-Status: **in progress; normal operation and physical stress handling verified.**
-The healthy recording passes. The v2 stress recording demonstrates burst,
-queue-overflow and recovery handling but fails the 0.5 s receipt/wire timing
-bound for one telemetry message. Full sign-off still requires a passing stress audit.
+Status: **complete for the tested No SMPS bench configuration, 2026-12-28.**
+Fresh healthy and stress recordings pass the unchanged 0.5 s receipt/wire
+timing gates and the combined source/hash audit. The original Auto SMPS setting
+was restored after the trial. Earlier failed recordings remain failed; the
+successful trial supports a reproducible configuration without proving that
+SMPS caused the earlier transport delays. See the acceptance record below.
 
 D2 sends exactly one MQTT message in every 5 s slot while the connection is
 healthy. An alarm replaces the telemetry message of the next slot instead of
@@ -60,7 +62,9 @@ matches its manifest, and all nine deployed application hashes matched the
 Pico sources at that review. The later stress harness changes the workload
 module and its D2 boot guard; reconnect now collects garbage before allocating
 a new TLS context. Combined acceptance requires unchanged core
-publisher, defense and sensor-processing hashes between runs.
+application hashes between runs, including the slot scheduler, Wi-Fi and TLS
+code. The 2026-12-28 combiner checks all nine deployed application files;
+earlier versions checked only publisher, defense and event-processing files.
 Raw evidence stays in the ignored run folder; the aggregate
 [reviewed report](../results/m16_summary.json) records provenance and limitations.
 
@@ -314,6 +318,125 @@ leg. If Ethernet is unavailable, an AP-side capture or another independently
 observed network endpoint is needed to isolate the remaining transport delay.
 If the delayed packets persist with a wired PC, investigation must continue on
 the remaining Pico/AP/path components. Full M16 sign-off remains open.
+
+### Wireless-only isolation work (2026-12-28)
+
+Ethernet is unavailable for the current bench. Re-reading the probe-enabled
+capture splits the two late groups at the first and last observed TCP data
+packet (all times in seconds relative to the logged publication slot):
+
+| Sequence | First packet | Last packet | Group span | Receipt after last packet |
+|---|---:|---:|---:|---:|
+| 43 | 1.304636 | 1.347705 | 0.043070 | 0.000649 |
+| 45 | 1.545586 | 1.593634 | 0.048047 | 0.000960 |
+
+The first observed packet is already late. The roughly 40-50 ms separation
+within a group and sub-millisecond subscriber processing after its last packet
+do not account for the dominant delay. These are nearest-slot metadata groups,
+not decrypted MQTT record boundaries; the observation does not identify which
+Pico/AP/PC component held the first packet. The stress audit now emits this
+breakdown as `transport_diagnostics` without changing acceptance criteria.
+The original historical report remains separate; the rerun audit is private at
+`data/m16_transport_diagnosis_20261228.json` and still fails the original limits.
+
+The PC's Intel AX203 currently advertises Auto SMPS, medium roaming and enabled
+packet coalescing. A controlled trial changes **only Auto SMPS to No SMPS**.
+[Intel's adapter reference](https://www.intel.com/content/www/us/en/support/articles/000005585/wireless/intel-wireless-products.html)
+documents that No SMPS keeps all antennas active and may work around some AP
+compatibility problems. It is a hypothesis, not a proven explanation here.
+Roaming, coalescing, Pico firmware behavior, topic, QoS, TLS verification and
+the 0.5 s audit limits remain unchanged during this comparison.
+
+The prepared command, run from an **administrator PowerShell**, is:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File pc/test_m16_wifi.ps1 `
+  -ReferenceRun data/experiments/20261227T233034_220353Z
+```
+
+This briefly restarts Wi-Fi, saves the original setting under
+`data/m16-network-trials/`, runs the existing physical stress protocol, and
+restores the original setting in `finally`. If stress passes, it also collects
+a healthy scheduled run with the same deployed sources before restoring.
+Each new run links the trial record in `network-trial.json`. A normal unelevated
+shell cannot apply this driver property, even outside the execution sandbox.
+The script does not claim a timing fix based on a successful property change.
+If the process or machine is forcibly terminated, use the saved property's
+`original_registry_value` to restore it with administrator privileges.
+
+PowerShell property updates and their default adapter restart follow
+[Microsoft's documented API](https://learn.microsoft.com/en-us/powershell/module/netadapter/set-netadapteradvancedproperty).
+Fake-adapter runtime tests cover successful restoration, failed-stress
+restoration and permission-denied application without needless restore writes.
+The live trial and its acceptance outcome are recorded separately below.
+
+#### First No SMPS stress result
+
+The physical run `20261228T083534_165215Z`, session `bd0545c484aaad63`,
+passes the fresh stress audit with no errors. All **47/47** successful publishes
+arrived, including all **20** surviving alarms; **six** oldest-event drops are
+accounted for by queue overflow. Maximum receipt offset is **74.699 ms**, and
+the capture has **zero off-slot data packets**. Minimum sampled heap is
+**22,416 bytes** and clock uncertainty is **45.438 ms** (rounded up).
+The full burst, queue bound, overflow, broker recovery, missed-slot recovery,
+receipt/wire timing and configuration-restoration checks pass. Real sensor
+readings continued during the scheduled simulated alarm workload.
+
+This compares a single successful No SMPS recording with the earlier failed
+Auto SMPS recordings; it supports the tested configuration without proving that
+SMPS caused the earlier delays. The matching healthy run is collected under
+the same temporary driver setting before the original Auto SMPS is restored.
+The private trial record is
+`data/m16-network-trials/20261228T083524_6669500Z.json`.
+
+#### Accepted healthy/stress pair
+
+The matching physical healthy run `20261228T084341_786568Z`, session
+`f56f1ef6e6eabe12`, also passes. It delivered **131/131** messages in **131**
+slots, including all **30** activation/clearing alarms, with **20.093 ms**
+maximum offset from the receipt slot grid and **zero** off-slot captured data
+packets. Maximum alarm onset-to-receipt latency is **5.030 s** (rounded up),
+within the established 5.5 s bound; minimum sampled heap is **22,048 bytes**.
+M10 and M11 pass, with verified TLS 1.3 and configuration restoration.
+These are real board/sensor/network runs with scheduled simulated alarm inputs;
+LED commands are logged without an independent visual LED observation.
+
+The [combined acceptance](../results/m16_acceptance.json) passes with
+`ok: true` and `milestone_complete: true`. It checks capture/metadata hashes and
+matching hashes for all nine deployed application files. The
+[timing-resolution summary](../results/m16_timing_resolution.json) links the
+tested driver setting, measured costs and evidence hashes. The administrator
+wrapper verified restoration to **Auto SMPS** at 08:55:32 UTC. This was a
+temporary comparison, not a persistent change to the user's Wi-Fi settings.
+
+Reproduce the combined check from the repository root:
+
+```powershell
+.venv\Scripts\python.exe pc/check_m16_acceptance.py `
+  --healthy-run data/experiments/20261228T084341_786568Z `
+  --stress-run data/experiments/20261228T083534_165215Z `
+  --output data/m16-acceptance-recheck.json
+```
+
+For new physical collection, use the administrator comparison wrapper above so
+the tested setting applies throughout both runs and is restored afterward.
+The ordinary GUI does not change Windows adapter settings. A new GUI run under
+Auto SMPS is not a reproduction of the accepted No SMPS configuration.
+This acceptance does not establish a universal network-latency guarantee,
+long-term reliability, or a uniquely identified transport fault.
+
+![Accepted No SMPS stress timing with unchanged 500 ms limits](../results/figures/m16-stress-timing/20261228T083534_165215Z-timing.png)
+
+[Vector PDF](../results/figures/m16-stress-timing/20261228T083534_165215Z-timing.pdf).
+Unlike the earlier failed figures, every measured receipt and matched data
+packet is within the existing timing bounds in this configuration.
+
+Final software validation: **334 tests, OK, 13 opt-in skips**, including
+transport-boundary calculations, rollback behavior, comparison-runner failure
+handling and scheduler/network source-hash mismatch rejection. Private output:
+`data/m16-final-host-tests.log`. Python compilation, PowerShell syntax parsing
+and whitespace checks also pass. No firmware algorithm was changed for the
+No SMPS trial.
 
 ### A. Collect the stress recording through the GUI
 

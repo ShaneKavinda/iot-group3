@@ -29,6 +29,29 @@ with patch.object(sys, 'path', [str(ROOT / 'pc'), *sys.path]):
 EPOCH = 1798400000
 
 
+class TransportBoundaryTests(unittest.TestCase):
+    def test_late_first_packet_is_separate_from_packet_span_and_receipt_work(self):
+        receipts = [dict(seq=43, slot=84, offset_s=1.348)]
+        packets = [dict(seq=43, offset_s=1.347), dict(seq=43, offset_s=1.304)]
+        report = audit.transport_diagnostics(receipts, packets)
+        self.assertEqual(report['matched_receipts'], 1)
+        row = report['late_receipts'][0]
+        self.assertEqual(row['first_packet_offset_s'], 1.304)
+        self.assertAlmostEqual(row['packet_group_span_s'], 0.043)
+        self.assertAlmostEqual(row['receipt_after_last_packet_s'], 0.001)
+
+    def test_slow_receipt_after_on_time_packets_is_visible(self):
+        receipts = [dict(seq=1, slot=2, offset_s=1.5)]
+        packets = [dict(seq=1, offset_s=0.01), dict(seq=1, offset_s=0.06)]
+        row = audit.transport_diagnostics(receipts, packets)['late_receipts'][0]
+        self.assertAlmostEqual(row['receipt_after_last_packet_s'], 1.44)
+
+    def test_missing_packet_group_does_not_invent_transmission_time(self):
+        report = audit.transport_diagnostics([dict(seq=1, slot=2, offset_s=1.5)], [])
+        self.assertEqual(report['matched_receipts'], 0)
+        self.assertEqual(report['late_receipts'], [])
+
+
 class StressTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -437,12 +460,19 @@ class StressTests(unittest.TestCase):
                    for name, key in (('pcaps/traffic.pcapng', 'capture_sha256'),
                                      ('metadata_only/packets.csv', 'metadata_sha256'))}
         (normal / 'pcaps/quality-report.json').write_text(json.dumps(quality))
-        sources = dict.fromkeys(('telemetry.py', 'defense.py', 'events.py'), 'a' * 64)
+        sources = dict.fromkeys(runner.SOURCES, 'a' * 64)
         for folder in (normal, self.folder):
             (folder / 'manifest.json').write_text(json.dumps(dict(deployed_sha256=sources)))
         with patch.object(acceptance.check_m16, 'assess', return_value=dict(ok=True)), \
                 patch.object(acceptance.check_m16_stress, 'assess', return_value=dict(ok=True)):
             self.assertTrue(acceptance.assess(normal, self.folder)['milestone_complete'])
+            for name in ('sensor_loop.py', 'wifi.py', 'mqtt_tls.py'):
+                changed = dict(sources, **{name: 'b' * 64})
+                (normal / 'manifest.json').write_text(json.dumps(dict(deployed_sha256=changed)))
+                report = acceptance.assess(normal, self.folder)
+                self.assertFalse(report['milestone_complete'])
+                self.assertIn(name, report['errors'][0])
+            (normal / 'manifest.json').write_text(json.dumps(dict(deployed_sha256=sources)))
             (normal / 'pcaps/traffic.pcapng').write_bytes(b'changed')
             self.assertFalse(acceptance.assess(normal, self.folder)['milestone_complete'])
 
