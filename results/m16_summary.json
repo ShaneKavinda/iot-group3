@@ -1,0 +1,162 @@
+{
+  "milestone": "M16",
+  "milestone_complete": true,
+  "recorded_run_scope": "Historical 2026-12-27 healthy recording below; current completion uses the 2026-12-28 healthy/stress pair under No SMPS.",
+  "completion_evidence": "results/m16_timing_resolution.json",
+  "scope": "Physical Pico W/BMP280 and TLS network; scheduled/simulated alarm inputs",
+  "run_directory": "data/experiments/20261227T204927_167274Z",
+  "recorded_run_evidence": {
+    "milestone": "M16",
+    "defense_mode": "D2",
+    "ok": true,
+    "errors": [],
+    "session_id": "c88a7b9264da3e87",
+    "clock_uncertainty_s": 0.04380181927263038,
+    "device": {
+      "slots": 131,
+      "missed_slots": [],
+      "outcomes": {
+        "sent": 131
+      },
+      "sent_content": {
+        "telemetry": 101,
+        "alarm": 30
+      },
+      "alarm_fates": {
+        "sent": 30
+      },
+      "delayed_alarms": {},
+      "max_waited_slots": 1
+    },
+    "slots": {
+      "slot_s": 5.0,
+      "tolerance_s": 0.5,
+      "phase_s": 5.08534801006715,
+      "messages": 131,
+      "slots_with_extra_messages": [],
+      "empty_slots": [],
+      "max_offset_s": 0.12897268764817227
+    },
+    "delivery": {
+      "alarms": 30,
+      "received": 30,
+      "missing": [],
+      "median_delay_s": 2.5826982259750366,
+      "max_delay_s": 5.046388387680054
+    },
+    "wire": {
+      "byte_layer": "TCP payload",
+      "off_slot_data_packets": 0,
+      "slots_without_packets": [],
+      "slot_traffic": {
+        "telemetry": {
+          "324 bytes in 2 packets": 2,
+          "340 bytes in 2 packets": 99
+        },
+        "alarm": {
+          "404 bytes in 2 packets": 30
+        }
+      }
+    },
+    "min_sampled_free_heap_bytes": 416
+  },
+  "workload": {
+    "event_origin": "simulated",
+    "schedule_seed": 31,
+    "analysis_ms": 632000,
+    "warmup_ms": 15000,
+    "schedule_sha256": "edb81db864f2391fe1fb6b077200a8e428feb8803c23f70553f127ccb0b1b06e"
+  },
+  "real_sensor_samples_in_audit": 656,
+  "clock_mapping": {
+    "slope": 0.999974175571823,
+    "intercept_monotonic_s": 20168.70319239396,
+    "drift_ppm": -25.82442817700148,
+    "max_residual_s": 0.017884369830426294,
+    "max_round_trip_s": 0.051826899998559384,
+    "uncertainty_s": 0.04380181927263038,
+    "first_device_s": 0.023,
+    "last_device_s": 651.05,
+    "marker_count": 130
+  },
+  "tick_wraps_observed": 0,
+  "maximum_logged_queue_depth": 1,
+  "sampled_heap": {
+    "minimum_bytes": 416,
+    "maximum_bytes": 99392,
+    "sample_count": 788,
+    "scope": "Sensor and diagnostic snapshots; not transient allocation peaks"
+  },
+  "capture_quality": {
+    "ok": true,
+    "selected_frames": 549,
+    "flow_count": 1,
+    "reconnect_flows": 0,
+    "packets_dropped": 0,
+    "truncated_frames": 0,
+    "missing_segments": 0,
+    "unexplained_tcp_gaps": 0,
+    "retransmitted_packets": 0,
+    "tls": {
+      "ok": true,
+      "protocol_policy": "TLS 1.3",
+      "streams": {
+        "0": {
+          "syn": true,
+          "syn_ack": true,
+          "client_hello": true,
+          "server_hello_tls13": true,
+          "encrypted_record_packets": 269
+        }
+      },
+      "decoded_mqtt_packets": 0
+    },
+    "tshark_version": "TShark (Wireshark) 5.0.0 (v5.0.0-0-gf4f95f36ce2f).",
+    "analyzer_sha256": "5a8ab78e17e88c0d113a4846e926da1dc87c0868baa490016a572ef52b2726e8"
+  },
+  "restoration": {
+    "config_hash_verified_and_led_commanded_off": true
+  },
+  "wire_scope": "Sum of captured outbound TCP payload bytes within +/-0.5 s of each matched publication slot; connection setup and teardown excluded. Not MQTT payload sizes or proof of constant TLS record size.",
+  "evidence_sha256": {
+    "manifest.json": "5aa1bf1dfa88790e4f0b66e61f7e63b12b7569e51f4b9ff89e0a7a0f4daa3486",
+    "device.log": "7da98d703dabd53a968de1a1daa167bf1717abb7741ab70a2185a7592dd48f5c",
+    "receipts.jsonl": "cd0d84429c8f40e0d0978536175ab911fc2e5801e7acc6f0dab5ca84fde364f1",
+    "pcaps/traffic.pcapng": "7836b8725a0379549a195827d3ae6b5e47913f120723c59a27bf5936ff0a839a",
+    "pcaps/quality-report.json": "e1f9d813b13b105613f0a7c03f4f94898d33dccb8c68fe2977dc07dfe43ef8e8",
+    "metadata_only/packets.csv": "b00e2d0947584fa68dfe14ca79868ca91b24457ef4ca3883cb6543d64ba1271b",
+    "events_private/schedule.json": "edb81db864f2391fe1fb6b077200a8e428feb8803c23f70553f127ccb0b1b06e",
+    "events_private/device-private.jsonl": "037e06b36d65b010e65663f0baf029bc75465ff25ae92e765585fe8344c209dd",
+    "events_private/host-clock.json": "c396dfb4a75b3704a80145f51dffddd6381d9f9e48747e20529a36b7bb9798fc",
+    "events_private/sync.jsonl": "32ee40155d369943975b27310c832393bed4a08b135b16526d0cdadb4e89e71e"
+  },
+  "deployed_sources_match_worktree": {
+    "main.py": true,
+    "sensor_loop.py": true,
+    "telemetry.py": true,
+    "defense.py": true,
+    "mqtt_tls.py": true,
+    "wifi.py": true,
+    "events.py": true,
+    "bmp280.py": true,
+    "experiment_workload.py": true
+  },
+  "render_sources_sha256": {
+    "plot_m16.py": "27c8de5d1a823087e43de52a1def295236ef258d1d57b09b98d1f949c5c28281",
+    "check_m16.py": "3d5c5930add33e6ef9f33523008332cc64f45e2673b5d7d660108cfac5fd1a4b",
+    "m10_evidence.py": "94f851b1efac0ae70089f9a381f851961d1d39643fb90009f4e3dd0b2318b405"
+  },
+  "figures": [
+    "slot-cadence",
+    "alarm-delivery",
+    "wire-and-heap"
+  ],
+  "limits": [
+    "This historical recording demonstrates healthy behavior only; current milestone completion uses the separately linked healthy/stress pair.",
+    "Queue depth reached only one: bursts and eight-event overflow were not exercised.",
+    "No publish timeout, reconnect, overloaded loop or tick rollover was observed.",
+    "LED commands are logged; visible LED behavior was not independently observed here.",
+    "Minimum sampled free heap is low; no sustained-memory or allocation-margin claim.",
+    "Figures describe this one recording, not repeated-run reliability or timing secrecy."
+  ]
+}

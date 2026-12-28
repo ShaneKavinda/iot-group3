@@ -21,6 +21,7 @@ import serial
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ('main.py', 'sensor_loop.py', 'telemetry.py', 'defense.py', 'mqtt_tls.py',
            'wifi.py', 'events.py', 'bmp280.py', 'experiment_workload.py')
+DEFENSE_MODES = ('B0', 'D1', 'D2')  # Baseline, padding, fixed-rate slots.
 
 
 def defense_options(mode='B0', padding_target_bytes=320):
@@ -52,7 +53,7 @@ def remote(port, *args):
     return result.stdout.strip()
 
 
-def capture(port, output, duration_s, stop_event=None, protocol=None, packet_capture=None):
+def capture(port, output, duration_s, stop_event=None, protocol=None, packet_capture=None, stress=None):
     """Capture a fresh hardware boot; stop after a whole sample span."""
     stream = serial.Serial(port, 115200, timeout=0.1, write_timeout=2)
     first, pending, last_minute = None, '', -1
@@ -99,8 +100,12 @@ def capture(port, output, duration_s, stop_event=None, protocol=None, packet_cap
                         raise RuntimeError('Pico reported a different IP address than the capture filter')
                     if protocol is not None:
                         protocol.line(line)
-                    if any(marker in line for marker in ('Traceback', 'publish_callback=failed',
-                                                        'publish_result=failed')):
+                    if stress is not None:
+                        stress.line(line)
+                    fatal = ('Traceback', 'publish_callback=failed')
+                    if stress is None:
+                        fatal += ('publish_result=failed',)
+                    if any(marker in line for marker in fatal):
                         raise RuntimeError('Device runtime error; inspect device.log')
                     if line.startswith('alarm_transition='):
                         print(line.strip(), flush=True)
@@ -241,9 +246,12 @@ def record(args, stop_event=None):
             provision(args, stop_event)
         check_cancelled(stop_event)
         with (output / 'subscriber.log').open('w', encoding='utf-8') as log:
+            stress = getattr(args, 'm16_stress', None)
+            reconnect_options = ['--reconnect-max-delay-s', '2'] if stress is not None else []
             subscriber = subprocess.Popen(
                 [sys.executable, '-u', str(ROOT / 'pc/subscribe_telemetry.py'),
-                 '--config', str(args.config.resolve()), '--log', str(output / 'receipts.jsonl')],
+                 '--config', str(args.config.resolve()), '--log', str(output / 'receipts.jsonl')]
+                + reconnect_options,
                 cwd=ROOT, stdout=log, stderr=log,
                 creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0)
             for _ in range(100):
@@ -258,7 +266,11 @@ def record(args, stop_event=None):
             if packet_capture is not None:
                 packet_capture.start(lambda: check_cancelled(stop_event))
             protocol = getattr(args, 'm10_protocol', None)
-            if packet_capture is not None:
+            if stress is not None:
+                if protocol is None or packet_capture is None:
+                    raise ValueError('M16 stress requires the scheduled protocol and packet capture')
+                capture(args.port, output, args.duration_s, stop_event, protocol, packet_capture, stress)
+            elif packet_capture is not None:
                 capture(args.port, output, args.duration_s, stop_event, protocol, packet_capture)
             elif protocol is not None:
                 capture(args.port, output, args.duration_s, stop_event, protocol)
@@ -324,7 +336,8 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--config', type=Path, default=ROOT / 'pc/config.local.json')
     parser.add_argument('--schedule', type=Path, help='Replay a stored M10 schedule (private)')
-    parser.add_argument('--defense-mode', choices=('B0', 'D1'), default='B0')
+    parser.add_argument('--defense-mode', choices=DEFENSE_MODES, default='B0',
+                        help='B0 baseline (default), D1 padding, or D2 fixed-rate slots')
     parser.add_argument('--padding-target-bytes', type=int, default=320,
                         help='D1 MQTT application payload size, bytes (default 320)')
     parser.add_argument('--on-c', type=float, required=True, help='Activation threshold, degrees C')

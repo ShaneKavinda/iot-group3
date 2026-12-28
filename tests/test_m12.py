@@ -260,6 +260,18 @@ class DatasetTests(unittest.TestCase):
             dataset.build(frozen_path, bindings, self.output / 'bad-pilot')
         self.assertFalse((self.output / 'bad-pilot').exists())
 
+    def test_defended_run_is_not_accepted_as_baseline(self):
+        assignment = self.reserved['assignments'][0]
+        session = self.simulate_session(assignment)
+        path = session / 'manifest.json'
+        manifest = json.loads(path.read_text())
+        for mode in ('D1', 'D2'):
+            path.write_text(json.dumps(dict(manifest, defense_mode=mode)))
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, 'mode differs'):
+                dataset.prepare_session(assignment, session, self.protocol)
+        path.write_text(json.dumps(dict(manifest, defense_mode='B0')))
+        dataset.prepare_session(assignment, session, self.protocol)
+
     def test_artifact_or_clock_failure_cannot_release_dataset(self):
         assignment = self.reserved['assignments'][0]
         session = self.simulate_session(assignment)

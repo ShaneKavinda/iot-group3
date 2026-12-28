@@ -7,7 +7,7 @@ Launch `run_experiments.cmd` on Windows, or run this from the repository root:
 ```
 
 The desktop application uses Python's bundled Tkinter and the existing project
-dependencies. It runs B0 or D1 with a real Pico W/BMP280, 1000 ms sampling,
+dependencies. It runs B0, D1 or D2 with a real Pico W/BMP280, 1000 ms sampling,
 5000 ms publication, and MQTT QoS 0. Select the serial port, Mosquitto executable,
 broker configuration, PC configuration, duration in seconds, and alarm activation
 and clearing thresholds in degrees C. The default 632 s capture allows more than
@@ -16,7 +16,8 @@ and clearing thresholds in degrees C. The default 632 s capture allows more than
 
 Select **Defense** independently of **Workload**. B0 is the default; D1 pads each
 MQTT application payload to **D1 payload target (bytes)**, default 320 bytes,
-while retaining the periodic and immediate-alarm schedule. The selected mode
+while retaining the periodic and immediate-alarm schedule. D2 sends one message every
+5 s and holds alarms for the next slot ([M16](M16-pi.md)); it ignores the target. The selected mode
 and target are recorded in the session and deployment manifest and temporarily
 override the saved board settings. See [M15](M15-pi.md) for paired-run validation.
 
@@ -74,6 +75,16 @@ for scheduled runs and disables the physical LED observation form; see the
 [M10 procedure](M10-pi.md). A passing software audit is distinct from M10's
 physical replay acceptance. Scheduled-workload acceptance is independent of the
 M11 packet-capture audit.
+
+For M16 burst/overflow/recovery acceptance, select **m16-stress**, **D2**,
+**420 s**, source upload, **Start a local broker**, and packet capture. Leave the
+replay path empty. This fixed profile automatically injects simulated temperature
+steps and a 2 s loop stall, stops its owned broker at about 115 s and restarts it
+at about 305 s, then drains the alarm queue. The v2 profile spaces offline steps
+12 s apart to accommodate measured 5 s connect timeouts. Seed/Episodes are ignored. The normal
+recorder still stops on publish failure; only this explicit profile tolerates
+the expected outage and uses its dedicated audit/capture policy. Follow the
+[M16 collection and combined-acceptance procedure](M16-pi.md#reproduce-and-finish-physical-checks).
 
 The **Workload** dropdown starts in **real-demo** on each launch. Select
 **scheduled** explicitly for replay: selecting a file alone does not change the

@@ -13,6 +13,7 @@ from tkinter.scrolledtext import ScrolledText
 from serial.tools import list_ports
 
 from experiment_control import ExperimentController, ExperimentSettings, ROOT
+from run_m09 import DEFENSE_MODES
 from capture_tools import CaptureConfig, CaptureError, list_interfaces
 
 
@@ -37,7 +38,7 @@ class ExperimentApp:
         frame = ttk.Frame(self.root, padding=16)
         frame.pack(fill='both', expand=True)
         ttk.Label(frame, text='Experiment console', font=('Segoe UI', 20, 'bold')).pack(anchor='w')
-        ttk.Label(frame, text='Pico W / BMP280  •  B0 / D1 telemetry  •  Verified TLS',
+        ttk.Label(frame, text='Pico W / BMP280  •  B0 / D1 / D2 telemetry  •  Verified TLS',
                   padding=(0, 3, 0, 12)).pack(anchor='w')
         setup = ttk.LabelFrame(frame, text='Experiment setup', padding=10)
         setup.pack(fill='x')
@@ -77,7 +78,7 @@ class ExperimentApp:
         defense.grid(row=12, column=0, columnspan=3, sticky='w', pady=8)
         ttk.Label(defense, text='Defense').pack(side='left', padx=(0, 8))
         defense_mode = ttk.Combobox(defense, textvariable=self.defense_mode,
-                                   values=('B0', 'D1'), width=8, state='readonly')
+                                   values=DEFENSE_MODES, width=8, state='readonly')
         defense_mode.pack(side='left')
         ttk.Label(defense, text='D1 payload target (bytes)').pack(side='left', padx=8)
         target = ttk.Entry(defense, textvariable=self.padding_target, width=9)
@@ -99,7 +100,7 @@ class ExperimentApp:
         workload.grid(row=8, column=0, columnspan=3, sticky='w', pady=8)
         ttk.Label(workload, text='Workload').pack(side='left', padx=(0, 8))
         mode = ttk.Combobox(workload, textvariable=self.workload_mode,
-                            values=('real-demo', 'scheduled'), width=14, state='readonly')
+                            values=('real-demo', 'scheduled', 'm16-stress'), width=14, state='readonly')
         mode.pack(side='left')
         self.inputs.append(mode)
         for label, variable in (('Seed', self.seed), ('Episodes', self.episodes)):
@@ -108,7 +109,8 @@ class ExperimentApp:
             entry.pack(side='left')
             self.inputs.append(entry)
         self.entry(setup, 9, 'Replay schedule (optional)', self.schedule_file, browse=True)
-        ttk.Label(setup, text='Scheduled mode: duration is analysis time; adds 15 s warm-up and 5 s tail.',
+        ttk.Label(setup, text='Scheduled modes add 15 s warm-up and 5 s tail.\n'
+                  'M16 stress v2: select D2, 420 s, source upload, local broker and capture; leave replay empty.',
                   foreground='#555555').grid(row=10, column=0, columnspan=3, sticky='w')
         self.capture_enabled = tk.BooleanVar(value=False)
         capture_checkbox = ttk.Checkbutton(setup, text='Capture Pico/broker packets (M11) — configure Capture setup tab',
@@ -256,7 +258,7 @@ class ExperimentApp:
         self.first_elapsed = None
         self.led_on.set(False)
         self.led_off.set(False)
-        extra = 22 if settings.workload_mode == 'scheduled' else 0
+        extra = 22 if settings.workload_mode in ('scheduled', 'm16-stress') else 0
         self.progress.configure(maximum=settings.duration_s + extra, value=0)
         for pane in self.panes.values():
             pane.configure(state='normal')
@@ -283,7 +285,7 @@ class ExperimentApp:
         self.start_button.configure(state='disabled' if running else 'normal')
         self.stop_button.configure(state='normal' if running else 'disabled')
         can_observe = self.controller is not None and self.controller.finished and not running
-        if can_observe and self.controller.settings.workload_mode == 'scheduled':
+        if can_observe and self.controller.settings.workload_mode != 'real-demo':
             can_observe = False
         self.observation_button.configure(state='normal' if can_observe else 'disabled')
 

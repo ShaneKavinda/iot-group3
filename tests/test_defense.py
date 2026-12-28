@@ -100,7 +100,7 @@ class DefensePaddingTests(unittest.TestCase):
 
     def test_mode_validation_and_b0_ignores_padding_target(self):
         self.assertEqual(self.defense.validate_mode(" d1 "), "D1")
-        for mode in (None, "", "unknown", 1, "D2", "D3"):
+        for mode in (None, "", "unknown", 1, "D3"):
             with self.subTest(mode=mode), self.assertRaises(ValueError):
                 self.defense.validate_mode(mode)
         self.assertEqual(self.defense.encode_payload({}, "B0", -1), b"{}")
@@ -127,7 +127,7 @@ class DefensePaddingTests(unittest.TestCase):
         self.assertEqual(len(payload), self.defense.DEFAULT_PADDING_TARGET_BYTES)
 
     def test_unimplemented_modes_are_rejected(self):
-        for mode in ("D2", "D3"):
+        for mode in ("D3",):
             with self.subTest(mode=mode), self.assertRaisesRegex(
                     ValueError, "not implemented"):
                 self.defense.encode_payload(sample_message(), mode=mode)

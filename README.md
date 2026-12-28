@@ -8,6 +8,14 @@ the default. M15 is complete: physical B0/D1 heap, delivery and capture evidence
 passed acceptance. A tested TCP-gap review verifies recovered stream coverage
 while preserving retransmission flags, raw captures and historical audit reports.
 
+[M16 D2 fixed-rate sending](docs/M16-pi.md) sends one message per 5 s slot, alarms
+included. Healthy and stress recordings now pass physical acceptance under the
+tested PC **No SMPS** Wi-Fi setting, with no relaxed timing limits. The reversible
+`pc/test_m16_wifi.ps1` wrapper reproduces that configuration and restores the
+original adapter setting afterward. See the M16 guide and
+[timing-resolution evidence](results/m16_timing_resolution.json); ordinary GUI
+runs retain the PC's current adapter settings.
+
 ## Repository layout
 
 | Folder | Responsibility |

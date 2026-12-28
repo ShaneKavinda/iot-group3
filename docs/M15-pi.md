@@ -107,8 +107,8 @@ modes instead of truncating.
 
 Sizes are counted after UTF-8 encoding, including escaped characters and the
 pad-field overhead. An exact boundary permits an empty pad string. Logical
-messages are not modified; a pre-existing `pad` field is rejected. D2/D3 are
-rejected at startup until their scheduling contracts are implemented.
+messages are not modified; a pre-existing `pad` field is rejected. D3 is
+rejected at startup until M17 implements it; [M16](M16-pi.md) implements D2.
 
 ## Target selection
 

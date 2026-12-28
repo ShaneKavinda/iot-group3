@@ -3,6 +3,7 @@ import sensor_loop
 import config  # pyright: ignore[reportMissingImports]
 import machine  # pyright: ignore[reportMissingImports]
 import time
+import gc
 
 RECONNECT_TIMEOUT_S = 5  # Keep below the RP2040 watchdog limit (about 8.3 s).
 WIFI_JOIN_TIMEOUT_MS = 15000  # Retry a stalled association without blocking samples.
@@ -45,6 +46,9 @@ def _make_reconnect(mqtt_tls, time_ready=True):
         if not time_ready:
             mqtt_tls.sync_time()  # Never skip trusted UTC setup after a failed boot.
             time_ready = True
+        # A failed attempt leaves temporary TLS objects for the collector. Reclaim
+        # them before allocating the next context/handshake on the small Pico heap.
+        gc.collect()
         client = mqtt_tls.make_client()
         try:
             client.connect(timeout=RECONNECT_TIMEOUT_S)

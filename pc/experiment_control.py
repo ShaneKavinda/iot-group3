@@ -44,8 +44,14 @@ class ExperimentSettings:
 
     def validate(self):
         run_m09.defense_options(self.defense_mode, self.padding_target_bytes)
-        if self.workload_mode not in ('real-demo', 'scheduled'):
-            raise ValueError('Select real-demo or scheduled workload mode')
+        if self.workload_mode not in ('real-demo', 'scheduled', 'm16-stress'):
+            raise ValueError('Select real-demo, scheduled or m16-stress workload mode')
+        if self.workload_mode == 'm16-stress':
+            from m16_stress import ANALYSIS_S
+            if (self.defense_mode != 'D2' or self.duration_s != ANALYSIS_S or not self.manage_broker
+                    or not self.deploy_sources or self.capture_config is None or self.schedule_file is not None):
+                raise ValueError('M16 stress requires D2, duration 420 s, source upload, managed '
+                                 'local broker, packet capture and an empty replay path')
         if self.schedule_file is not None and self.workload_mode != 'scheduled':
             raise ValueError('Select scheduled workload mode to replay a schedule, '
                              'or clear the replay file for a real-demo run.')
@@ -57,7 +63,7 @@ class ExperimentSettings:
             raise ValueError('Use duration >= 10 s and -40 < OFF < ON < 85 degrees C.')
         if not Path(self.client_config).is_file():
             raise ValueError('Select the provisioned PC client JSON configuration.')
-        if self.workload_mode == 'scheduled':
+        if self.workload_mode in ('scheduled', 'm16-stress'):
             self.schedule_document()
         if self.capture_config is not None:
             self.capture_config.validate()
@@ -70,6 +76,9 @@ class ExperimentSettings:
             broker_configuration(Path(self.broker_config))
 
     def schedule_document(self):
+        if self.workload_mode == 'm16-stress':
+            from m16_stress import schedule
+            return schedule(self.on_c, self.off_c)
         document = (load(self.schedule_file) if self.schedule_file is not None else
                     generate(self.seed, self.duration_s, self.episodes, self.on_c, self.off_c))
         if document['on_c'] != self.on_c or document['off_c'] != self.off_c:
@@ -153,7 +162,7 @@ class ExperimentController:
         # for live, persistent logs and separately capture startup stderr/stdout.
         runtime.write_text(broker_configuration(Path(self.settings.broker_config),
                                                 self.output / 'broker.log'), encoding='utf-8')
-        self.broker_log = (self.output / 'broker-startup.log').open('w', encoding='utf-8')
+        self.broker_log = (self.output / 'broker-startup.log').open('a', encoding='utf-8')
         executable = shutil.which(self.settings.broker_executable) or self.settings.broker_executable
         self.broker = subprocess.Popen([executable, '-c', str(runtime), '-v'], cwd=ROOT,
                                        stdout=self.broker_log, stderr=subprocess.STDOUT,
@@ -177,7 +186,7 @@ class ExperimentController:
                      'broker-check.log', 25)
         if self.broker is not None and self.broker.poll() is not None:
             raise RuntimeError('The managed broker exited; inspect broker.log.')
-        if self.settings.workload_mode == 'scheduled':
+        if self.settings.workload_mode in ('scheduled', 'm16-stress'):
             self.schedule_document = self.settings.schedule_document()
             self.schedule = self.output / 'events_private/schedule.json'
             save(self.schedule_document, self.schedule)
@@ -202,7 +211,8 @@ class ExperimentController:
                   'alarm_on_c': self.settings.on_c, 'alarm_off_c': self.settings.off_c,
                   'managed_broker': self.settings.manage_broker,
                   'deploy_sources': self.settings.deploy_sources}
-        result['event_origin'] = 'simulated' if self.settings.workload_mode == 'scheduled' else 'real-demo'
+        result['event_origin'] = 'real-demo' if self.settings.workload_mode == 'real-demo' else 'simulated'
+        result['workload_mode'] = self.settings.workload_mode
         result['capture_enabled'] = self.settings.capture_config is not None
         mode, target = run_m09.defense_options(self.settings.defense_mode,
                                               self.settings.padding_target_bytes)
@@ -225,6 +235,11 @@ class ExperimentController:
             if self.schedule is not None:
                 args.schedule = self.schedule
                 args.duration_s = self.schedule_document['total_ms'] // 1000 + 2
+            if self.settings.workload_mode == 'm16-stress':
+                from m16_stress import BrokerOutage
+                args.m16_stress = BrokerOutage(self)
+                self.status('stress', 'Automatic burst, 2 s loop stall at 94 s, '
+                            'broker outage at 115..305 s, then queue drain. No manual heating needed.')
             if self.settings.capture_config is not None:
                 self.status('capture', 'Packet capture will start after provisioning, before the Pico boot.')
                 self.packet_capture = CaptureSession(self.output, self.settings.capture_config, args.duration_s + 240)
@@ -264,7 +279,10 @@ class ExperimentController:
                 session_file.write_text(json.dumps(result, indent=2), encoding='utf-8')
                 self.finished = True
         audit = self.audit()
-        if self.packet_capture is not None:
+        if self.settings.workload_mode == 'm16-stress':
+            result['m16_stress_ok'] = audit['ok']
+            session_file.write_text(json.dumps(result, indent=2), encoding='utf-8')
+        if self.packet_capture is not None and self.settings.workload_mode != 'm16-stress':
             try:
                 capture_report = self.packet_capture.export()
             except Exception as error:
@@ -277,9 +295,9 @@ class ExperimentController:
                    'failed': 'Experiment failed.'}[result['status']]
         if result.get('error') or result.get('cleanup_error'):
             message += ' ' + result.get('cleanup_error', result.get('error', ''))
-        label = 'M10' if self.settings.workload_mode == 'scheduled' else 'M09'
+        label = {'scheduled': 'M10', 'real-demo': 'M09', 'm16-stress': 'M16 stress'}[self.settings.workload_mode]
         message += ' ' + label + ' audit: ' + ('passed.' if audit['ok'] else 'pending; see summary.json.')
-        if self.packet_capture is not None:
+        if self.packet_capture is not None and self.settings.workload_mode != 'm16-stress':
             message += ' M11: ' + ('passed.' if result['m11_ok'] else 'incomplete; see pcaps/quality-report.json.')
         self.status(result['status'], message)
         return result
@@ -288,7 +306,12 @@ class ExperimentController:
         if self.output is None:
             raise ValueError('Start an experiment first.')
         try:
-            if self.settings.workload_mode == 'scheduled':
+            if self.settings.workload_mode == 'm16-stress':
+                from check_m16_stress import assess as assess_stress
+                report = assess_stress(self.output)
+                (self.output / 'm16-stress-summary.json').write_text(
+                    json.dumps(report, indent=2), encoding='utf-8')
+            elif self.settings.workload_mode == 'scheduled':
                 report = write_report(self.output)
             else:
                 report = assess(self.output)
@@ -298,7 +321,7 @@ class ExperimentController:
         return report
 
     def save_observation(self, observer, led_on, led_off_after_on):
-        if self.settings.workload_mode == 'scheduled':
+        if self.settings.workload_mode != 'real-demo':
             raise ValueError('Physical observer records apply to real-demo mode; scheduled events are simulated')
         if not self.finished or self.output is None:
             raise ValueError('Wait for the experiment and cleanup to finish.')

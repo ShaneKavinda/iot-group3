@@ -206,7 +206,7 @@ def prepare_session(assignment, session, protocol):
             or schedule_identity(document) != assignment['realized_sha256']
             or document['analysis_ms'] != protocol['analysis_s'] * 1000
             or document['warmup_ms'] != protocol['warmup_s'] * 1000
-            or manifest['event_origin'] != 'simulated' or manifest.get('mode', 'B0') != 'B0'
+            or manifest['event_origin'] != 'simulated' or manifest.get('defense_mode', 'B0') != 'B0'
             or manifest['schedule_sha256'] != assignment['schedule_sha256']):
         raise ValueError('Collected schedule/mode differs from preassigned experiment')
     labels = label_windows(report['aligned_events'], report['session_id'],

@@ -1,0 +1,437 @@
+{
+  "milestone": "M16",
+  "ok": true,
+  "milestone_complete": true,
+  "errors": [],
+  "healthy_run": "data\\experiments\\20261228T084341_786568Z",
+  "stress_run": "data\\experiments\\20261228T083534_165215Z",
+  "scope": "Physical Pico/network runs with simulated alarm inputs; logged LED commands",
+  "healthy": {
+    "milestone": "M16",
+    "defense_mode": "D2",
+    "ok": true,
+    "errors": [],
+    "session_id": "f56f1ef6e6eabe12",
+    "clock_uncertainty_s": 0.05024655391844135,
+    "device": {
+      "slots": 131,
+      "missed_slots": [],
+      "outcomes": {
+        "sent": 131
+      },
+      "sent_content": {
+        "telemetry": 101,
+        "alarm": 30
+      },
+      "alarm_fates": {
+        "sent": 30
+      },
+      "delayed_alarms": {},
+      "max_waited_slots": 1
+    },
+    "slots": {
+      "slot_s": 5.0,
+      "tolerance_s": 0.5,
+      "phase_s": 5.0822511064891955,
+      "messages": 131,
+      "slots_with_extra_messages": [],
+      "empty_slots": [],
+      "max_offset_s": 0.020092949234083335
+    },
+    "delivery": {
+      "alarms": 30,
+      "received": 30,
+      "missing": [],
+      "median_delay_s": 2.555999994277954,
+      "max_delay_s": 5.029575824737549
+    },
+    "wire": {
+      "byte_layer": "TCP payload",
+      "off_slot_data_packets": 0,
+      "slots_without_packets": [],
+      "slot_traffic": {
+        "telemetry": {
+          "324 bytes in 2 packets": 4,
+          "340 bytes in 2 packets": 97
+        },
+        "alarm": {
+          "404 bytes in 2 packets": 30
+        }
+      }
+    },
+    "min_sampled_free_heap_bytes": 22048
+  },
+  "stress": {
+    "milestone": "M16",
+    "profile": "m16-stress-v2",
+    "ok": true,
+    "errors": [],
+    "scope": "Physical board/network recording with simulated alarm inputs and a deliberate loop stall",
+    "session_id": "bd0545c484aaad63",
+    "clock_mapping": {
+      "slope": 0.9999803230675358,
+      "intercept_monotonic_s": 7841.260180323862,
+      "drift_ppm": -19.676932464185448,
+      "max_residual_s": 0.018972165045852307,
+      "max_round_trip_s": 0.05291099999976723,
+      "uncertainty_s": 0.045437274951837026,
+      "first_device_s": 0.019,
+      "last_device_s": 439.277,
+      "marker_count": 34,
+      "excluded_fault_window_s": [
+        90,
+        360.0
+      ],
+      "excluded_markers": 35
+    },
+    "tick_wraps_observed": 0,
+    "real_sensor_samples": 345,
+    "coverage": {
+      "healthy_burst": true,
+      "bounded_queue": true,
+      "overflow": true,
+      "broker_recovery": true,
+      "missed_slot_recovery": true,
+      "configuration_restored": true,
+      "receipt_timing": true,
+      "wire_slot_timing": true
+    },
+    "device": {
+      "slots": 68,
+      "missed_slots": [
+        19,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50,
+        52,
+        54,
+        56,
+        58,
+        60,
+        62
+      ],
+      "outcomes": {
+        "sent": 47,
+        "failed": 1,
+        "disconnected": 19,
+        "reconnected": 1
+      },
+      "max_queue": 8,
+      "healthy_burst_queue": 5,
+      "alarm_fates": {
+        "sent": 20,
+        "dropped": 6
+      },
+      "max_device_slot_offset_s": 0.0010000000000331966
+    },
+    "delivery": {
+      "received": 47,
+      "surviving_alarms_received": 20,
+      "late_receipts": [],
+      "tolerance_s": 0.5,
+      "max_absolute_receipt_offset_s": 0.07469881378807486,
+      "outage_lost_telemetry_sequences": [],
+      "interpretation": "QoS 0 telemetry loss allowed only within 10 s of broker stop; no alarm loss allowed"
+    },
+    "capture": {
+      "ok": true,
+      "errors": [],
+      "policy": "m16-outage-refusal-or-measured-timeout-v2",
+      "analyzer_sha256": "628cb3eb7020c2a2ce0fd1cc7852fad9ee3d25c54ecb4a0b1fd0da0bf4747b7e",
+      "capture_sha256": "e959cda2b484110a77b373e2c3e8daa8f0f4593bf4dcdb90562b19c4a6dda404",
+      "tshark_version": "TShark (Wireshark) 5.0.0 (v5.0.0-0-gf4f95f36ce2f).",
+      "complete_tls_flows": [
+        "flow_0001",
+        "flow_0021"
+      ],
+      "outage_refused_flows": [],
+      "outage_timeout_flows": [
+        {
+          "flow_id": "flow_0002",
+          "timeout_slot": 25
+        },
+        {
+          "flow_id": "flow_0003",
+          "timeout_slot": 27
+        },
+        {
+          "flow_id": "flow_0004",
+          "timeout_slot": 29
+        },
+        {
+          "flow_id": "flow_0005",
+          "timeout_slot": 31
+        },
+        {
+          "flow_id": "flow_0006",
+          "timeout_slot": 33
+        },
+        {
+          "flow_id": "flow_0007",
+          "timeout_slot": 35
+        },
+        {
+          "flow_id": "flow_0008",
+          "timeout_slot": 37
+        },
+        {
+          "flow_id": "flow_0009",
+          "timeout_slot": 39
+        },
+        {
+          "flow_id": "flow_0010",
+          "timeout_slot": 41
+        },
+        {
+          "flow_id": "flow_0011",
+          "timeout_slot": 43
+        },
+        {
+          "flow_id": "flow_0012",
+          "timeout_slot": 45
+        },
+        {
+          "flow_id": "flow_0013",
+          "timeout_slot": 47
+        },
+        {
+          "flow_id": "flow_0014",
+          "timeout_slot": 49
+        },
+        {
+          "flow_id": "flow_0015",
+          "timeout_slot": 51
+        },
+        {
+          "flow_id": "flow_0016",
+          "timeout_slot": 53
+        },
+        {
+          "flow_id": "flow_0017",
+          "timeout_slot": 55
+        },
+        {
+          "flow_id": "flow_0018",
+          "timeout_slot": 57
+        },
+        {
+          "flow_id": "flow_0019",
+          "timeout_slot": 59
+        },
+        {
+          "flow_id": "flow_0020",
+          "timeout_slot": 61
+        }
+      ],
+      "truncated_frames": 0,
+      "missing_segments": 0,
+      "fragmented_packets": 0,
+      "retransmitted_packets": 20,
+      "flow_count": 21,
+      "reconnect_flows": 20,
+      "capture_epoch_origin_s": "1798446956.418144900",
+      "selected_frames": 268,
+      "packets_dropped": 0,
+      "analysis_secrets_discarded": true,
+      "tls": {
+        "ok": false,
+        "protocol_policy": "TLS 1.3",
+        "streams": {
+          "0": {
+            "syn": true,
+            "syn_ack": true,
+            "client_hello": true,
+            "server_hello_tls13": true,
+            "encrypted_record_packets": 49
+          },
+          "1": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "2": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "3": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "4": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "5": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "6": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "7": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "8": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "9": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "10": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "11": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "12": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "13": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "14": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "15": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "16": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "17": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "18": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "19": {
+            "syn": true,
+            "syn_ack": false,
+            "client_hello": false,
+            "server_hello_tls13": false,
+            "encrypted_record_packets": 0
+          },
+          "20": {
+            "syn": true,
+            "syn_ack": true,
+            "client_hello": true,
+            "server_hello_tls13": true,
+            "encrypted_record_packets": 57
+          }
+        },
+        "decoded_mqtt_packets": 0
+      },
+      "metadata_sha256": "efb32990585409d1cddaaa6d558c425714cdee227289a66657cc824ed41907d9"
+    },
+    "wire": {
+      "matched_publications": 47,
+      "off_slot_data_packets": 0,
+      "slots_without_packets": [],
+      "late_packets": [],
+      "tolerance_s": 0.5,
+      "connection_setup_or_closure_packets": 7,
+      "packets_per_matched_slot": {
+        "2": 47
+      }
+    },
+    "min_sampled_free_heap_bytes": 22416,
+    "observed_connect_timeouts": 19,
+    "runtime_diagnostics": {
+      "available": true,
+      "slot_calls": 68,
+      "heap_preparations": 68,
+      "max_successful_publish_call_ms": 16,
+      "min_heap_before_successful_publish_bytes": 89072,
+      "max_gc_duration_ms": 9,
+      "min_remaining_gc_headroom_ms": 948,
+      "late_receipt_sender_traces": [],
+      "interpretation": "Slot call timing includes encode, log and publish/reconnect work. Successful socket writes do not establish radio transmission time."
+    },
+    "transport_diagnostics": {
+      "matched_receipts": 47,
+      "late_receipts": [],
+      "interpretation": "Slot-to-first-packet includes sender buffering, Wi-Fi/AP/network and PC capture arrival. Packet groups are nearest-slot metadata matches, not decrypted MQTT boundaries. No component is isolated; a wired-PC or independent network observation is required."
+    }
+  },
+  "limitations": [
+    "Scheduled temperatures and loop stall are injected; board, sensor reads and network are real.",
+    "Tick rollover and arbitrary socket-timeout duration remain host-test coverage, not newly claimed physical observations.",
+    "Sampled heap does not measure transient allocation peaks or long-term reliability."
+  ]
+}
