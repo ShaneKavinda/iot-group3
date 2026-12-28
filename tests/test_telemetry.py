@@ -164,8 +164,8 @@ class TelemetryPublisherTests(unittest.TestCase):
 		self.assertEqual(publisher.sequence, 1)
 
 	def test_unsupported_modes_fail_during_publisher_initialization(self):
-		for mode in ('D3',):
-			with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, 'not implemented'):
+		for mode in ('D4',):
+			with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, 'DEFENSE_MODE'):
 				self.module.TelemetryPublisher(self.client, 'iot/group3/sensor', 0,
 					'pico-test', 'session', defense_mode=mode)
 

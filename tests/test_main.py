@@ -343,7 +343,7 @@ class MainFailureTests(unittest.TestCase):
         sensor_loop.main.assert_called_once_with(publisher=publisher)
 
     def test_unimplemented_defense_modes_preserve_local_processing_without_connecting(self):
-        for mode in ('D3',):
+        for mode in ('D4',):
             sensor_loop = types.SimpleNamespace(main=Mock())
             wifi = types.SimpleNamespace(connect_to_lab_wifi=Mock())
             broker = types.SimpleNamespace(check_broker_reachability=Mock())

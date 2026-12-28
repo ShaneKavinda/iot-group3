@@ -100,7 +100,7 @@ class M10RunnerTests(unittest.TestCase):
                          hashlib.sha256(self.board['defense.py']).hexdigest())
 
     def test_invalid_defense_settings_fail_before_board_access(self):
-        for mode, target in (('D3', 320), ('D1', 0), ('D1', True)):
+        for mode, target in (('D4', 320), ('D1', 0), ('D1', True), ('D3', 0)):
             self.args.defense_mode, self.args.padding_target_bytes = mode, target
             with self.subTest(mode=mode, target=target), \
                     patch.object(runner, 'remote') as remote, self.assertRaises(ValueError):

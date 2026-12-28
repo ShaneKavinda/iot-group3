@@ -34,6 +34,8 @@ HOT, COOL = 30, 20
 class SlotTests(unittest.TestCase):
     """Run the real loop and publisher; record (time in ms, message) per publication."""
 
+    MODE = 'D2'
+
     def setUp(self):
         self.clock, self.sent, self.log = Clock(), [], io.StringIO()
         self.start_ms = self.clock.absolute_ms
@@ -53,7 +55,7 @@ class SlotTests(unittest.TestCase):
         """temperatures: one per second; None makes that sensor read fail."""
         self.publisher = load_publisher().TelemetryPublisher(
             self.client(), 'iot/group3/sensor', 0, 'test-pico', 's',
-            reconnect=self.reconnect, defense_mode='D2')
+            reconnect=self.reconnect, defense_mode=self.MODE)
         values = iter(temperatures)
 
         def read():
@@ -365,7 +367,7 @@ class ModeStagingTests(unittest.TestCase):
 
     def test_mode_is_staged_on_the_board_and_recorded(self):
         self.original = self.board['config.py'] = self.original + b'PADDING_TARGET_BYTES = 160\n'
-        for mode, target in (('B0', None), ('D2', None)):
+        for mode, target in (('B0', None), ('D2', None), ('D3', 320)):
             with self.subTest(mode=mode):
                 self.board['config.py'] = self.original
                 config, manifest = self.staged(defense_mode=mode)
@@ -373,8 +375,8 @@ class ModeStagingTests(unittest.TestCase):
                 self.assertEqual((manifest['defense_mode'], manifest['padding_target_bytes']), (mode, target))
 
     def test_unknown_mode_is_rejected_before_board_access(self):
-        self.args.defense_mode = 'D3'
-        with patch.object(runner, 'remote') as remote, self.assertRaisesRegex(ValueError, 'not implemented'):
+        self.args.defense_mode = 'D4'
+        with patch.object(runner, 'remote') as remote, self.assertRaisesRegex(ValueError, 'DEFENSE_MODE'):
             runner.provision(self.args)
         remote.assert_not_called()
 

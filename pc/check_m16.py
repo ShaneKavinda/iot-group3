@@ -148,12 +148,14 @@ def wire_report(folder, receipts, to_device, slots, slot_s, tolerance_s):
             'slot_traffic': {kind: dict(sorted(count.items())) for kind, count in by_kind.items()}}
 
 
-def assess(folder, slot_s=SLOT_S, tolerance_s=TOLERANCE_S):
-    """Combine all checks for one scheduled D2 run folder."""
+def assess(folder, slot_s=SLOT_S, tolerance_s=TOLERANCE_S, expected_mode='D2'):
+    """Audit a scheduled fixed-rate run; preserve D2 as the default contract."""
     folder = Path(folder)
     manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
-    if manifest.get('defense_mode') != 'D2':
-        raise ValueError('This run was not recorded in D2 fixed-rate mode')
+    if expected_mode not in ('D2', 'D3'):
+        raise ValueError('Expected mode must use fixed-rate slots')
+    if manifest.get('defense_mode') != expected_mode:
+        raise ValueError('This run was not recorded in {} fixed-rate mode'.format(expected_mode))
     audit = m10_evidence.assess(folder)
     errors = ['M10 audit: ' + message for message in audit['errors']]
     lines = (folder / 'device.log').read_text(encoding='utf-8', errors='replace').splitlines()
@@ -178,7 +180,7 @@ def assess(folder, slot_s=SLOT_S, tolerance_s=TOLERANCE_S):
     elif wire['off_slot_data_packets'] or wire['slots_without_packets']:
         errors.append('Captured Pico data packets do not follow the slots')
     del slots['indexes']
-    return {'milestone': 'M16', 'defense_mode': 'D2', 'ok': not errors, 'errors': errors,
+    return {'milestone': 'M16', 'defense_mode': expected_mode, 'ok': not errors, 'errors': errors,
             'session_id': audit['session_id'],
             'clock_uncertainty_s': audit['clock_mapping']['uncertainty_s'],
             'device': device, 'slots': slots, 'delivery': delivery, 'wire': wire,

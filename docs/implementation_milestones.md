@@ -13,10 +13,10 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
-| 3. Privacy defenses | M15-M18 | 2/4 | M15/M16 accepted; combined mode and integration pending |
+| 3. Privacy defenses | M15-M18 | 3/4 | M15-M17 accepted; defense integration pending |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **16/27** | Gates 0–2 passed; Gates 3–5 pending |
+| **Core total** | **M01-M27** | **17/27** | Gates 0–2 passed; Gates 3–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -444,14 +444,25 @@ controlled Ethernet comparison for the broker PC. Full sign-off remains open.
 
 ### M17 - Implement D3 combined mode
 
-- [ ] **Milestone complete**
-- [ ] Apply padding to the constant-rate publisher through the shared defense interface.
-- [ ] Keep topic, QoS, logical schema, TLS configuration, and sensor processing consistent across B0-D3.
-- [ ] Confirm fixed payload size, slot timing, and legitimate alert receipt together.
+- [x] **Milestone complete** — physical combined-mode acceptance passed 2026-12-28.
+- [x] Apply padding to the constant-rate publisher through the shared defense interface.
+- [x] Keep topic, QoS, logical schema, TLS configuration, and sensor processing consistent across B0-D3.
+- [x] Confirm fixed payload size, slot timing, and legitimate alert receipt together.
 
 **Depends on:** M15, M16.  
 **Done when:** D3 satisfies both defense contracts without introducing additional event-triggered publishes.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex (implementation/review), Shane (physical run),
+2026-12-28: [M17 validation](M17-pi.md) and
+[aggregate evidence](../results/m17_summary.json). Run
+`20261228T104533_178371Z`, session `f3726d5c81145065`, delivered **124/124**
+messages in 124 slots, including all 30 alarms; every payload was **320 bytes**.
+Maximum slot-grid receipt offset was **12.140 ms** (rounded up), with zero
+off-slot data packets and unchanged 0.5 s limits. Fresh M10/M17 and independent
+PCAP-to-M11 extraction pass; capture/metadata hashes and all nine deployed
+source hashes match. Verified TLS 1.3, topic/QoS, sampled heap and configuration
+restoration pass. Board, sensor reads and transport are physical; alarm inputs
+are scheduled simulations. Windows SMPS setting was not recorded, so no setting
+attribution is made. M18 integration and Gate 3 remain pending.
 
 ### M18 - Pass defense integration checks
 

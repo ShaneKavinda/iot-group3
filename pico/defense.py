@@ -1,4 +1,4 @@
-"""Shared defense modes: B0 baseline, D1 payload padding, D2 fixed-rate slots.
+"""Shared modes: B0 baseline, D1 padding, D2 fixed slots, D3 both.
 
 This module encodes the MQTT application payload and says which modes use
 fixed slots; sensor_loop.py keeps the slot schedule. Equal application sizes do
@@ -13,7 +13,7 @@ except ImportError:
 MODES = ("B0", "D1", "D2", "D3")
 PADDING_MODES = ("D1", "D3")
 FIXED_RATE_MODES = ("D2", "D3")
-IMPLEMENTED_MODES = ("B0", "D1", "D2")
+IMPLEMENTED_MODES = MODES
 PAD_FIELD = "pad"
 PAD_CHAR = b"x"
 # Selected for M15 from measured B0 alarm payloads (241-247 B) plus pad-field

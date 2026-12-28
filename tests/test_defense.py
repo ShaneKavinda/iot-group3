@@ -100,7 +100,7 @@ class DefensePaddingTests(unittest.TestCase):
 
     def test_mode_validation_and_b0_ignores_padding_target(self):
         self.assertEqual(self.defense.validate_mode(" d1 "), "D1")
-        for mode in (None, "", "unknown", 1, "D3"):
+        for mode in (None, "", "unknown", 1):
             with self.subTest(mode=mode), self.assertRaises(ValueError):
                 self.defense.validate_mode(mode)
         self.assertEqual(self.defense.encode_payload({}, "B0", -1), b"{}")
@@ -126,11 +126,14 @@ class DefensePaddingTests(unittest.TestCase):
             observed, self.defense.DEFAULT_PADDING_TARGET_BYTES)
         self.assertEqual(len(payload), self.defense.DEFAULT_PADDING_TARGET_BYTES)
 
-    def test_unimplemented_modes_are_rejected(self):
-        for mode in ("D3",):
-            with self.subTest(mode=mode), self.assertRaisesRegex(
-                    ValueError, "not implemented"):
-                self.defense.encode_payload(sample_message(), mode=mode)
+    def test_d3_combines_shared_padding_and_fixed_rate_contracts(self):
+        self.assertTrue(self.defense.mode_uses_fixed_rate('D3'))
+        for kind in ('telemetry', 'alarm'):
+            message = sample_message(kind)
+            self.assertEqual(self.defense.encode_payload(message, 'D3'),
+                             self.defense.encode_payload(message, 'D1'))
+        with self.assertRaisesRegex(ValueError, 'padding overflow'):
+            self.defense.encode_payload(sample_message(), 'D3', 16)
 
     def test_application_size_is_distinct_from_recorded_wire_sizes(self):
         # Published M07/M14 evidence: app payloads ~178-247 B, IP lengths

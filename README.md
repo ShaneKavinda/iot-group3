@@ -16,6 +16,13 @@ original adapter setting afterward. See the M16 guide and
 [timing-resolution evidence](results/m16_timing_resolution.json); ordinary GUI
 runs retain the PC's current adapter settings.
 
+[M17 D3 combined mode](docs/M17-pi.md) applies the shared 320-byte padding
+encoder to the constant-rate publisher. Select D3 in the console or runner;
+`pc/check_m17.py --run RUN_FOLDER` audits size, slots and alert receipt together.
+M17 is complete: the accepted physical run delivered 124/124 padded messages
+with all 30 alarms and passing slot/capture checks. See the
+[acceptance evidence](results/m17_summary.json). M18 integration remains pending.
+
 ## Repository layout
 
 | Folder | Responsibility |

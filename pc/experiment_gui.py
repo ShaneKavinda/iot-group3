@@ -38,7 +38,7 @@ class ExperimentApp:
         frame = ttk.Frame(self.root, padding=16)
         frame.pack(fill='both', expand=True)
         ttk.Label(frame, text='Experiment console', font=('Segoe UI', 20, 'bold')).pack(anchor='w')
-        ttk.Label(frame, text='Pico W / BMP280  •  B0 / D1 / D2 telemetry  •  Verified TLS',
+        ttk.Label(frame, text='Pico W / BMP280  •  B0 / D1 / D2 / D3 telemetry  •  Verified TLS',
                   padding=(0, 3, 0, 12)).pack(anchor='w')
         setup = ttk.LabelFrame(frame, text='Experiment setup', padding=10)
         setup.pack(fill='x')
@@ -80,7 +80,7 @@ class ExperimentApp:
         defense_mode = ttk.Combobox(defense, textvariable=self.defense_mode,
                                    values=DEFENSE_MODES, width=8, state='readonly')
         defense_mode.pack(side='left')
-        ttk.Label(defense, text='D1 payload target (bytes)').pack(side='left', padx=8)
+        ttk.Label(defense, text='D1/D3 payload target (bytes)').pack(side='left', padx=8)
         target = ttk.Entry(defense, textvariable=self.padding_target, width=9)
         target.pack(side='left')
         self.inputs.extend([defense_mode, target])
