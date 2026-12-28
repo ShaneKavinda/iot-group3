@@ -21,7 +21,15 @@ encoder to the constant-rate publisher. Select D3 in the console or runner;
 `pc/check_m17.py --run RUN_FOLDER` audits size, slots and alert receipt together.
 M17 is complete: the accepted physical run delivered 124/124 padded messages
 with all 30 alarms and passing slot/capture checks. See the
-[acceptance evidence](results/m17_summary.json). M18 integration remains pending.
+[acceptance evidence](results/m17_summary.json).
+
+[M18 integration](docs/M18-integration.md) adds the `m18-integration` GUI workload
+and `pc/run_m18.py` sequential B0-D3 collector. Mode-specific audits reconcile
+LED commands, immediate/queued alarm outcomes, padding, captures and recovery;
+`pc/check_m18.py` requires a matching four-mode set before passing Gate 3.
+M18 is complete: [four physical integration recordings](results/m18_summary.json)
+passed the shared-source, delivery, LED-command, padding, capture and recovery
+checks. Gate 3 is passed; M19 protocol pilots/freezing are next.
 
 ## Repository layout
 

@@ -6,10 +6,10 @@ def validate_schedule(document):
     if not isinstance(document, dict) or document.get('schema_version') != 1:
         raise ValueError('Unsupported M10 schedule schema')
     profile = document.get('profile')
-    if profile not in (None, 'm16-stress-v1', 'm16-stress-v2'):
+    if profile not in (None, 'm16-stress-v1', 'm16-stress-v2', 'm18-integration-v1'):
         raise ValueError('Unsupported experiment profile')
     stress = profile is not None
-    analysis_ms = 420000 if profile == 'm16-stress-v2' else 300000
+    analysis_ms = 420000 if profile in ('m16-stress-v2', 'm18-integration-v1') else 300000
     if stress and (document.get('analysis_ms') != analysis_ms
                    or document.get('warmup_ms') != 15000
                    or document.get('stall_at_ms') != 94000
@@ -81,7 +81,7 @@ class Workload:
     def input(self, real_temp_c, real_pressure_pa):
         self.real = (real_temp_c, real_pressure_pa)
         now = self.now()
-        if (self.document.get('profile') in ('m16-stress-v1', 'm16-stress-v2') and not self.stall_done
+        if (self.document.get('profile') in ('m16-stress-v1', 'm16-stress-v2', 'm18-integration-v1') and not self.stall_done
                 and now >= self.document['stall_at_ms']):
             self.stall_done = True
             self.log('FAULT', {'action': 'loop_stall_begin', 'elapsed_ms': now,

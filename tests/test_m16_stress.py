@@ -62,11 +62,11 @@ class StressTests(unittest.TestCase):
     def write_rows(self, name, rows):
         (self.folder / name).write_text(''.join(json.dumps(row) + '\n' for row in rows), encoding='utf-8')
 
-    def simulate(self, profile=stress.LEGACY_PROFILE, reconnect_delay_ms=0):
+    def simulate(self, profile=stress.LEGACY_PROFILE, reconnect_delay_ms=0, mode='D2', document=None):
         """Run the actual loop, filter, workload, publisher and checker on a wrapping clock."""
-        document, clock = stress.schedule(22.5, 22.0, profile=profile), Clock()
+        document, clock = document or stress.schedule(22.5, 22.0, profile=profile), Clock()
         start = clock.absolute_ms
-        receipts, markers, packet_flows, output = [], [], [], io.StringIO()
+        receipts, markers, packet_flows, state_logs, output = [], [], [], [], io.StringIO()
         data = schedules.encode(document)
         digest = hashlib.sha256(data).hexdigest()
         (self.folder / 'events_private/schedule.json').write_bytes(data)
@@ -99,6 +99,9 @@ class StressTests(unittest.TestCase):
             receipts.append(dict(received_at_utc=datetime.fromtimestamp(stamp, timezone.utc).isoformat(),
                 valid=True, retained=False, topic=topic.decode(), payload_bytes=len(payload),
                 **{key: message.get(key) for key in ('session_id', 'seq', 'kind', 'event_id')}))
+            state_logs.append('M07 received_at_utc={} session_id={} seq={} kind={} event_id={} alarm={}'.format(
+                receipts[-1]['received_at_utc'], message['session_id'], message['seq'], message['kind'],
+                message.get('event_id', 'none'), message['alarm']))
             packet_flows.append('flow_0002' if len(actions) == 2 else 'flow_0001')
 
         client = SimpleNamespace(publish=publish, sock=None)
@@ -127,16 +130,18 @@ class StressTests(unittest.TestCase):
                         received_monotonic_s=1000 + now / 1000 + 0.01))
 
         publisher = load_publisher().TelemetryPublisher(client, 'iot/group3/sensor', 0,
-                    'test-pico', 'stress-session', reconnect=reconnect, defense_mode='D2')
+                    'test-pico', 'stress-session', reconnect=reconnect, defense_mode=mode, clock=clock)
+        led = Mock()
         with contextlib.redirect_stdout(output):
             workload = schedules.schema.Workload(document, clock, 'stress-session', digest, emit=emit)
             try:
-                load_loop().run_loop(SimpleNamespace(read=lambda: (20.25, 100000)), Mock(),
+                load_loop().run_loop(SimpleNamespace(read=lambda: (20.25, 100000)), led,
                     SimpleNamespace(**dict(SETTINGS, FILTER_WINDOW=3)), clock=clock,
                     heap=SimpleNamespace(mem_free=lambda: 40000), publisher=publisher, workload=workload, sync=Sync())
             except EndSimulation:
                 pass
         text = output.getvalue()
+        self.led_commands = [call.args[0] for call in led.value.call_args_list]
         records = [dict(json.loads(line.split(' ', 1)[1]), record_type=line.split(' ', 1)[0])
                    for line in text.splitlines() if line.startswith('M10_')]
         self.write_rows('events_private/device-private.jsonl', records)
@@ -150,11 +155,12 @@ class StressTests(unittest.TestCase):
         (self.folder / 'events_private/host-clock.json').write_text(json.dumps(dict(
             epoch_s=EPOCH, monotonic_s=1000, anchor_uncertainty_s=0.001,
             wall_clock_step_s=0, schedule_sha256=digest)))
-        (self.folder / 'manifest.json').write_text(json.dumps(dict(defense_mode='D2', on_c=22.5,
-                    off_c=22.0, schedule_sha256=digest)))
+        (self.folder / 'manifest.json').write_text(json.dumps(dict(defense_mode=mode, on_c=22.5,
+                    off_c=22.0, schedule_sha256=digest, padding_target_bytes=320 if mode in ('D1', 'D3') else None,
+                    deployed_sha256=dict.fromkeys(runner.SOURCES, 'a' * 64))))
         (self.folder / 'device.log').write_text('Sensor: BMP280 chip_id=0x58\n' + text +
             '\nM09 capture_complete=true\nM09 restored_config=true led_commanded=off\n')
-        (self.folder / 'subscriber.log').write_text('M07 subscriber_tls=verified\n')
+        (self.folder / 'subscriber.log').write_text('M07 subscriber_tls=verified\n' + '\n'.join(state_logs) + '\n')
         import csv
         packets = [(0.01, 'flow_0001', 500), (actions[1]['device_elapsed_ms'] / 1000 + 0.3, 'flow_0002', 500)]
         for row, flow in zip(receipts, packet_flows):

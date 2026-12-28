@@ -1,0 +1,1779 @@
+{
+  "milestone": "M18",
+  "ok": true,
+  "milestone_complete": true,
+  "gate3_passed": true,
+  "errors": [],
+  "modes": {
+    "B0": {
+      "run_directory": "data\\experiments\\20261228T114425_677776Z",
+      "audit": {
+        "milestone": "M18",
+        "ok": true,
+        "errors": [],
+        "scope": "Recorded physical integration run",
+        "defense_mode": "B0",
+        "led": {
+          "samples_checked": 273,
+          "closing_boundary_diagnostics": 1,
+          "observation": "Logged LED commands, not independent visual observation"
+        },
+        "subscriber_states": {
+          "alarm_states_checked": 13
+        },
+        "delivery": {
+          "attempted": 97,
+          "received": 62,
+          "failed_on_device": [
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68
+          ],
+          "lost_at_broker_stop": [
+            34
+          ],
+          "healthy_periodic_slots_checked": 40,
+          "max_healthy_alarm_receipt_delay_s": 0.10386439909894563,
+          "alarm_fates": {
+            "received": [
+              "e13920a9d1375963-e000001",
+              "e13920a9d1375963-e000002",
+              "e13920a9d1375963-e000003",
+              "e13920a9d1375963-e000004",
+              "e13920a9d1375963-e000005",
+              "e13920a9d1375963-e000006",
+              "e13920a9d1375963-e000007",
+              "e13920a9d1375963-e000008",
+              "e13920a9d1375963-e000009",
+              "e13920a9d1375963-e000010",
+              "e13920a9d1375963-e000011",
+              "e13920a9d1375963-e000012",
+              "e13920a9d1375963-e000022"
+            ],
+            "failed_during_outage": [
+              "e13920a9d1375963-e000013",
+              "e13920a9d1375963-e000014",
+              "e13920a9d1375963-e000015",
+              "e13920a9d1375963-e000016",
+              "e13920a9d1375963-e000017",
+              "e13920a9d1375963-e000018",
+              "e13920a9d1375963-e000019",
+              "e13920a9d1375963-e000020",
+              "e13920a9d1375963-e000021"
+            ],
+            "lost_at_broker_stop": []
+          }
+        },
+        "queue": {
+          "max_queue": 0,
+          "policy": "Immediate attempt, no replay after failure"
+        },
+        "session_id": "e13920a9d1375963",
+        "profile": "m18-integration-v1",
+        "publication_contract": {
+          "topic": "iot/group3/sensor",
+          "qos": 0
+        },
+        "padding_target_bytes": null,
+        "min_sampled_free_heap_bytes": 544,
+        "capture": {
+          "ok": true,
+          "errors": [],
+          "policy": "m16-outage-refusal-or-measured-timeout-v2",
+          "analyzer_sha256": "829c272b6aaf5e100047c558e187f02edf3e4173a3bb949c50ef42dd5b726217",
+          "capture_sha256": "429ce6c5e8e42bda5cda89ee1a4ecfd0ae957ee112fb05e545d1f3ffeaf84107",
+          "tshark_version": "TShark (Wireshark) 5.0.0 (v5.0.0-0-gf4f95f36ce2f).",
+          "complete_tls_flows": [
+            "flow_0001",
+            "flow_0035"
+          ],
+          "outage_refused_flows": [],
+          "outage_timeout_flows": [
+            {
+              "flow_id": "flow_0002",
+              "timeout_slot": "reconnect-1"
+            },
+            {
+              "flow_id": "flow_0003",
+              "timeout_slot": "reconnect-2"
+            },
+            {
+              "flow_id": "flow_0004",
+              "timeout_slot": "reconnect-3"
+            },
+            {
+              "flow_id": "flow_0005",
+              "timeout_slot": "reconnect-4"
+            },
+            {
+              "flow_id": "flow_0006",
+              "timeout_slot": "reconnect-5"
+            },
+            {
+              "flow_id": "flow_0007",
+              "timeout_slot": "reconnect-6"
+            },
+            {
+              "flow_id": "flow_0008",
+              "timeout_slot": "reconnect-7"
+            },
+            {
+              "flow_id": "flow_0009",
+              "timeout_slot": "reconnect-8"
+            },
+            {
+              "flow_id": "flow_0010",
+              "timeout_slot": "reconnect-9"
+            },
+            {
+              "flow_id": "flow_0011",
+              "timeout_slot": "reconnect-10"
+            },
+            {
+              "flow_id": "flow_0012",
+              "timeout_slot": "reconnect-11"
+            },
+            {
+              "flow_id": "flow_0013",
+              "timeout_slot": "reconnect-12"
+            },
+            {
+              "flow_id": "flow_0014",
+              "timeout_slot": "reconnect-13"
+            },
+            {
+              "flow_id": "flow_0015",
+              "timeout_slot": "reconnect-14"
+            },
+            {
+              "flow_id": "flow_0016",
+              "timeout_slot": "reconnect-15"
+            },
+            {
+              "flow_id": "flow_0017",
+              "timeout_slot": "reconnect-16"
+            },
+            {
+              "flow_id": "flow_0018",
+              "timeout_slot": "reconnect-17"
+            },
+            {
+              "flow_id": "flow_0019",
+              "timeout_slot": "reconnect-18"
+            },
+            {
+              "flow_id": "flow_0020",
+              "timeout_slot": "reconnect-19"
+            },
+            {
+              "flow_id": "flow_0021",
+              "timeout_slot": "reconnect-20"
+            },
+            {
+              "flow_id": "flow_0022",
+              "timeout_slot": "reconnect-21"
+            },
+            {
+              "flow_id": "flow_0023",
+              "timeout_slot": "reconnect-22"
+            },
+            {
+              "flow_id": "flow_0024",
+              "timeout_slot": "reconnect-23"
+            },
+            {
+              "flow_id": "flow_0025",
+              "timeout_slot": "reconnect-24"
+            },
+            {
+              "flow_id": "flow_0026",
+              "timeout_slot": "reconnect-25"
+            },
+            {
+              "flow_id": "flow_0027",
+              "timeout_slot": "reconnect-26"
+            },
+            {
+              "flow_id": "flow_0028",
+              "timeout_slot": "reconnect-27"
+            },
+            {
+              "flow_id": "flow_0029",
+              "timeout_slot": "reconnect-28"
+            },
+            {
+              "flow_id": "flow_0030",
+              "timeout_slot": "reconnect-29"
+            },
+            {
+              "flow_id": "flow_0031",
+              "timeout_slot": "reconnect-30"
+            },
+            {
+              "flow_id": "flow_0032",
+              "timeout_slot": "reconnect-31"
+            },
+            {
+              "flow_id": "flow_0033",
+              "timeout_slot": "reconnect-32"
+            },
+            {
+              "flow_id": "flow_0034",
+              "timeout_slot": "reconnect-33"
+            }
+          ],
+          "truncated_frames": 0,
+          "missing_segments": 0,
+          "fragmented_packets": 0,
+          "retransmitted_packets": 34,
+          "flow_count": 35,
+          "reconnect_flows": 34,
+          "capture_epoch_origin_s": "1798458286.443951500",
+          "selected_frames": 340,
+          "packets_dropped": 0,
+          "analysis_secrets_discarded": true,
+          "tls": {
+            "ok": false,
+            "protocol_policy": "TLS 1.3",
+            "streams": {
+              "0": {
+                "syn": true,
+                "syn_ack": true,
+                "client_hello": true,
+                "server_hello_tls13": true,
+                "encrypted_record_packets": 68
+              },
+              "1": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "2": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "3": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "4": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "5": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "6": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "7": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "8": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "9": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "10": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "11": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "12": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "13": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "14": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "15": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "16": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "17": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "18": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "19": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "20": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "21": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "22": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "23": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "24": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "25": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "26": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "27": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "28": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "29": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "30": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "31": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "32": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "33": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "34": {
+                "syn": true,
+                "syn_ack": true,
+                "client_hello": true,
+                "server_hello_tls13": true,
+                "encrypted_record_packets": 61
+              }
+            },
+            "decoded_mqtt_packets": 0
+          },
+          "metadata_sha256": "ea0a9c92d870d9eac6f837fe866ddad7920ee86b43cf2ee7f4736d0808e2f33d"
+        },
+        "clock_uncertainty_s": 0.02568164859258104,
+        "configuration_restored": true,
+        "timeout_attempts": 33
+      },
+      "evidence_sha256": {
+        "manifest.json": "f8f04302f92aae15215b5226cc3f47b6c6b9d561f3deb7931528f485bd4c9257",
+        "device.log": "1b1b2ccb2d11965d4cb1f16e0815463a34a44a8c36319deceab77321c9a75fa1",
+        "receipts.jsonl": "25ddc02f525e4a75090efc7a762fd83991997d6ceedfb543d124f4675d4dde84",
+        "pcaps/traffic.pcapng": "429ce6c5e8e42bda5cda89ee1a4ecfd0ae957ee112fb05e545d1f3ffeaf84107",
+        "events_private/schedule.json": "80e47097c7396ec1fd45f69fb75f3ebe5ea8edcd9bd5a0d21873463b30551ee1",
+        "events_private/sync.jsonl": "dd86e12a6dd94de6627cf9e20501518cf8aae853f0bc3d2f036983c4c6cb597b",
+        "events_private/device-private.jsonl": "f3b3e6a4a915cba4bbeed62d46931f7e8515b50563ad5e0ba5cea4dfbc58c7f5",
+        "events_private/host-clock.json": "f05d582c38de14e475bf86e12fa08671eaf97f0bff66cde8c2e5d83d889b3dff",
+        "events_private/m16-host-actions.jsonl": "181bdf485e85bd32c43a7f30f70bee2fca4e2b62df4c7bc35d03ebed16222961"
+      }
+    },
+    "D1": {
+      "run_directory": "data\\experiments\\20261228T115928_066854Z",
+      "audit": {
+        "milestone": "M18",
+        "ok": true,
+        "errors": [],
+        "scope": "Recorded physical integration run",
+        "defense_mode": "D1",
+        "led": {
+          "samples_checked": 273,
+          "closing_boundary_diagnostics": 1,
+          "observation": "Logged LED commands, not independent visual observation"
+        },
+        "subscriber_states": {
+          "alarm_states_checked": 13
+        },
+        "delivery": {
+          "attempted": 97,
+          "received": 63,
+          "failed_on_device": [
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67
+          ],
+          "lost_at_broker_stop": [],
+          "healthy_periodic_slots_checked": 41,
+          "max_healthy_alarm_receipt_delay_s": 0.10233806511163124,
+          "alarm_fates": {
+            "received": [
+              "2694ee31861e78da-e000001",
+              "2694ee31861e78da-e000002",
+              "2694ee31861e78da-e000003",
+              "2694ee31861e78da-e000004",
+              "2694ee31861e78da-e000005",
+              "2694ee31861e78da-e000006",
+              "2694ee31861e78da-e000007",
+              "2694ee31861e78da-e000008",
+              "2694ee31861e78da-e000009",
+              "2694ee31861e78da-e000010",
+              "2694ee31861e78da-e000011",
+              "2694ee31861e78da-e000012",
+              "2694ee31861e78da-e000022"
+            ],
+            "failed_during_outage": [
+              "2694ee31861e78da-e000013",
+              "2694ee31861e78da-e000014",
+              "2694ee31861e78da-e000015",
+              "2694ee31861e78da-e000016",
+              "2694ee31861e78da-e000017",
+              "2694ee31861e78da-e000018",
+              "2694ee31861e78da-e000019",
+              "2694ee31861e78da-e000020",
+              "2694ee31861e78da-e000021"
+            ],
+            "lost_at_broker_stop": []
+          }
+        },
+        "queue": {
+          "max_queue": 0,
+          "policy": "Immediate attempt, no replay after failure"
+        },
+        "session_id": "2694ee31861e78da",
+        "profile": "m18-integration-v1",
+        "publication_contract": {
+          "topic": "iot/group3/sensor",
+          "qos": 0
+        },
+        "padding_target_bytes": 320,
+        "min_sampled_free_heap_bytes": 192,
+        "capture": {
+          "ok": true,
+          "errors": [],
+          "policy": "m16-outage-refusal-or-measured-timeout-v2",
+          "analyzer_sha256": "829c272b6aaf5e100047c558e187f02edf3e4173a3bb949c50ef42dd5b726217",
+          "capture_sha256": "13603ffb231d8de9980c2837e5ef733f0e9b49ba2e06d6007ece60b6507ef7e8",
+          "tshark_version": "TShark (Wireshark) 5.0.0 (v5.0.0-0-gf4f95f36ce2f).",
+          "complete_tls_flows": [
+            "flow_0001",
+            "flow_0035"
+          ],
+          "outage_refused_flows": [],
+          "outage_timeout_flows": [
+            {
+              "flow_id": "flow_0002",
+              "timeout_slot": "reconnect-1"
+            },
+            {
+              "flow_id": "flow_0003",
+              "timeout_slot": "reconnect-2"
+            },
+            {
+              "flow_id": "flow_0004",
+              "timeout_slot": "reconnect-3"
+            },
+            {
+              "flow_id": "flow_0005",
+              "timeout_slot": "reconnect-4"
+            },
+            {
+              "flow_id": "flow_0006",
+              "timeout_slot": "reconnect-5"
+            },
+            {
+              "flow_id": "flow_0007",
+              "timeout_slot": "reconnect-6"
+            },
+            {
+              "flow_id": "flow_0008",
+              "timeout_slot": "reconnect-7"
+            },
+            {
+              "flow_id": "flow_0009",
+              "timeout_slot": "reconnect-8"
+            },
+            {
+              "flow_id": "flow_0010",
+              "timeout_slot": "reconnect-9"
+            },
+            {
+              "flow_id": "flow_0011",
+              "timeout_slot": "reconnect-10"
+            },
+            {
+              "flow_id": "flow_0012",
+              "timeout_slot": "reconnect-11"
+            },
+            {
+              "flow_id": "flow_0013",
+              "timeout_slot": "reconnect-12"
+            },
+            {
+              "flow_id": "flow_0014",
+              "timeout_slot": "reconnect-13"
+            },
+            {
+              "flow_id": "flow_0015",
+              "timeout_slot": "reconnect-14"
+            },
+            {
+              "flow_id": "flow_0016",
+              "timeout_slot": "reconnect-15"
+            },
+            {
+              "flow_id": "flow_0017",
+              "timeout_slot": "reconnect-16"
+            },
+            {
+              "flow_id": "flow_0018",
+              "timeout_slot": "reconnect-17"
+            },
+            {
+              "flow_id": "flow_0019",
+              "timeout_slot": "reconnect-18"
+            },
+            {
+              "flow_id": "flow_0020",
+              "timeout_slot": "reconnect-19"
+            },
+            {
+              "flow_id": "flow_0021",
+              "timeout_slot": "reconnect-20"
+            },
+            {
+              "flow_id": "flow_0022",
+              "timeout_slot": "reconnect-21"
+            },
+            {
+              "flow_id": "flow_0023",
+              "timeout_slot": "reconnect-22"
+            },
+            {
+              "flow_id": "flow_0024",
+              "timeout_slot": "reconnect-23"
+            },
+            {
+              "flow_id": "flow_0025",
+              "timeout_slot": "reconnect-24"
+            },
+            {
+              "flow_id": "flow_0026",
+              "timeout_slot": "reconnect-25"
+            },
+            {
+              "flow_id": "flow_0027",
+              "timeout_slot": "reconnect-26"
+            },
+            {
+              "flow_id": "flow_0028",
+              "timeout_slot": "reconnect-27"
+            },
+            {
+              "flow_id": "flow_0029",
+              "timeout_slot": "reconnect-28"
+            },
+            {
+              "flow_id": "flow_0030",
+              "timeout_slot": "reconnect-29"
+            },
+            {
+              "flow_id": "flow_0031",
+              "timeout_slot": "reconnect-30"
+            },
+            {
+              "flow_id": "flow_0032",
+              "timeout_slot": "reconnect-31"
+            },
+            {
+              "flow_id": "flow_0033",
+              "timeout_slot": "reconnect-32"
+            },
+            {
+              "flow_id": "flow_0034",
+              "timeout_slot": "reconnect-33"
+            }
+          ],
+          "truncated_frames": 0,
+          "missing_segments": 0,
+          "fragmented_packets": 0,
+          "retransmitted_packets": 34,
+          "flow_count": 35,
+          "reconnect_flows": 34,
+          "capture_epoch_origin_s": "1798459188.761777000",
+          "selected_frames": 352,
+          "packets_dropped": 0,
+          "analysis_secrets_discarded": true,
+          "tls": {
+            "ok": false,
+            "protocol_policy": "TLS 1.3",
+            "streams": {
+              "0": {
+                "syn": true,
+                "syn_ack": true,
+                "client_hello": true,
+                "server_hello_tls13": true,
+                "encrypted_record_packets": 71
+              },
+              "1": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "2": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "3": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "4": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "5": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "6": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "7": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "8": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "9": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "10": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "11": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "12": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "13": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "14": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "15": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "16": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "17": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "18": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "19": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "20": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "21": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "22": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "23": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "24": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "25": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "26": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "27": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "28": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "29": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "30": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "31": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "32": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "33": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "34": {
+                "syn": true,
+                "syn_ack": true,
+                "client_hello": true,
+                "server_hello_tls13": true,
+                "encrypted_record_packets": 65
+              }
+            },
+            "decoded_mqtt_packets": 0
+          },
+          "metadata_sha256": "e31ef80a9f97465e4adcfd4185b501e8a578f503e6f82a3b29c097a3dd927d31"
+        },
+        "clock_uncertainty_s": 0.02938038236788998,
+        "configuration_restored": true,
+        "timeout_attempts": 33
+      },
+      "evidence_sha256": {
+        "manifest.json": "1baf6d554a7e001d1515fabb464d64b8e241114a77c404ed6a61974548cc1be3",
+        "device.log": "5dcd585d20c2bc2c73451a13023ebfa498e1a7a4d7b972f714057c16980301b5",
+        "receipts.jsonl": "24db7869b9e5efa220b4c0b18e54ae3433ce1f51da62c7e0d64b88f7a97098aa",
+        "pcaps/traffic.pcapng": "13603ffb231d8de9980c2837e5ef733f0e9b49ba2e06d6007ece60b6507ef7e8",
+        "events_private/schedule.json": "80e47097c7396ec1fd45f69fb75f3ebe5ea8edcd9bd5a0d21873463b30551ee1",
+        "events_private/sync.jsonl": "9b71c27adbf4c37004f6d79a9d3423d11d3ce64466f2f5910342cd7163f00658",
+        "events_private/device-private.jsonl": "b6dec655fb760de9be6b9e52b257a38c585b16bc9a14411ad125b55057bbc33c",
+        "events_private/host-clock.json": "fc1737da43ee1db6ab6657de9417ead8aa5e5ad8a1e99fa8c892c96a5bc457fe",
+        "events_private/m16-host-actions.jsonl": "a7f804b058f28055dcf36d71b4e717b0417c6d5df95704f73d3ad1f3f170ec18"
+      }
+    },
+    "D2": {
+      "run_directory": "data\\experiments\\20261228T120731_576163Z",
+      "audit": {
+        "milestone": "M18",
+        "ok": true,
+        "errors": [],
+        "scope": "Recorded physical integration run",
+        "defense_mode": "D2",
+        "led": {
+          "samples_checked": 345,
+          "closing_boundary_diagnostics": 1,
+          "observation": "Logged LED commands, not independent visual observation"
+        },
+        "subscriber_states": {
+          "alarm_states_checked": 20
+        },
+        "delivery": {
+          "received": 46,
+          "surviving_alarms_received": 20,
+          "late_receipts": [],
+          "tolerance_s": 0.5,
+          "max_absolute_receipt_offset_s": 0.09326898909715453,
+          "outage_lost_telemetry_sequences": [
+            21
+          ],
+          "interpretation": "QoS 0 telemetry loss allowed only within 10 s of broker stop; no alarm loss allowed"
+        },
+        "queue": {
+          "slots": 68,
+          "missed_slots": [
+            19,
+            26,
+            28,
+            30,
+            32,
+            34,
+            36,
+            38,
+            40,
+            42,
+            44,
+            46,
+            48,
+            50,
+            52,
+            54,
+            56,
+            58,
+            60,
+            62
+          ],
+          "outcomes": {
+            "sent": 47,
+            "failed": 1,
+            "disconnected": 19,
+            "reconnected": 1
+          },
+          "max_queue": 8,
+          "healthy_burst_queue": 5,
+          "alarm_fates": {
+            "sent": 20,
+            "dropped": 2
+          },
+          "max_device_slot_offset_s": 0.0010000000000331966
+        },
+        "wire": {
+          "matched_publications": 47,
+          "off_slot_data_packets": 0,
+          "slots_without_packets": [],
+          "late_packets": [],
+          "tolerance_s": 0.5,
+          "connection_setup_or_closure_packets": 7,
+          "packets_per_matched_slot": {
+            "2": 47
+          }
+        },
+        "session_id": "b062b9e40c17796a",
+        "profile": "m18-integration-v1",
+        "publication_contract": {
+          "topic": "iot/group3/sensor",
+          "qos": 0
+        },
+        "padding_target_bytes": null,
+        "min_sampled_free_heap_bytes": 22320,
+        "capture": {
+          "ok": true,
+          "errors": [],
+          "policy": "m16-outage-refusal-or-measured-timeout-v2",
+          "analyzer_sha256": "829c272b6aaf5e100047c558e187f02edf3e4173a3bb949c50ef42dd5b726217",
+          "capture_sha256": "386d8e230fc1acdb9a0f765aa7118d8eb6882dba588a085092bb80ecb7c31ffe",
+          "tshark_version": "TShark (Wireshark) 5.0.0 (v5.0.0-0-gf4f95f36ce2f).",
+          "complete_tls_flows": [
+            "flow_0001",
+            "flow_0021"
+          ],
+          "outage_refused_flows": [],
+          "outage_timeout_flows": [
+            {
+              "flow_id": "flow_0002",
+              "timeout_slot": 25
+            },
+            {
+              "flow_id": "flow_0003",
+              "timeout_slot": 27
+            },
+            {
+              "flow_id": "flow_0004",
+              "timeout_slot": 29
+            },
+            {
+              "flow_id": "flow_0005",
+              "timeout_slot": 31
+            },
+            {
+              "flow_id": "flow_0006",
+              "timeout_slot": 33
+            },
+            {
+              "flow_id": "flow_0007",
+              "timeout_slot": 35
+            },
+            {
+              "flow_id": "flow_0008",
+              "timeout_slot": 37
+            },
+            {
+              "flow_id": "flow_0009",
+              "timeout_slot": 39
+            },
+            {
+              "flow_id": "flow_0010",
+              "timeout_slot": 41
+            },
+            {
+              "flow_id": "flow_0011",
+              "timeout_slot": 43
+            },
+            {
+              "flow_id": "flow_0012",
+              "timeout_slot": 45
+            },
+            {
+              "flow_id": "flow_0013",
+              "timeout_slot": 47
+            },
+            {
+              "flow_id": "flow_0014",
+              "timeout_slot": 49
+            },
+            {
+              "flow_id": "flow_0015",
+              "timeout_slot": 51
+            },
+            {
+              "flow_id": "flow_0016",
+              "timeout_slot": 53
+            },
+            {
+              "flow_id": "flow_0017",
+              "timeout_slot": 55
+            },
+            {
+              "flow_id": "flow_0018",
+              "timeout_slot": 57
+            },
+            {
+              "flow_id": "flow_0019",
+              "timeout_slot": 59
+            },
+            {
+              "flow_id": "flow_0020",
+              "timeout_slot": 61
+            }
+          ],
+          "truncated_frames": 0,
+          "missing_segments": 0,
+          "fragmented_packets": 0,
+          "retransmitted_packets": 19,
+          "flow_count": 21,
+          "reconnect_flows": 20,
+          "capture_epoch_origin_s": "1798459672.968958400",
+          "selected_frames": 267,
+          "packets_dropped": 0,
+          "analysis_secrets_discarded": true,
+          "tls": {
+            "ok": false,
+            "protocol_policy": "TLS 1.3",
+            "streams": {
+              "0": {
+                "syn": true,
+                "syn_ack": true,
+                "client_hello": true,
+                "server_hello_tls13": true,
+                "encrypted_record_packets": 49
+              },
+              "1": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "2": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "3": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "4": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "5": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "6": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "7": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "8": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "9": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "10": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "11": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "12": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "13": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "14": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "15": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "16": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "17": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "18": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "19": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "20": {
+                "syn": true,
+                "syn_ack": true,
+                "client_hello": true,
+                "server_hello_tls13": true,
+                "encrypted_record_packets": 57
+              }
+            },
+            "decoded_mqtt_packets": 0
+          },
+          "metadata_sha256": "0a14f6aa7b1269b35051436f4f5eb4bfd9199ab65143f8943e6bf05a569aacf7"
+        },
+        "clock_uncertainty_s": 0.059981091173540335,
+        "configuration_restored": true,
+        "timeout_attempts": 19
+      },
+      "evidence_sha256": {
+        "manifest.json": "c4ccb9369e05d694342313b5a7e8fbbac8c23e3faca6ff207d46c5ad1deccdb5",
+        "device.log": "9551e1f7186fefdb1e3460fe977b7d70e81193456f601736a8c0a5bcb919ec10",
+        "receipts.jsonl": "e924d0ecf35aced35cb38ff228ffb8d9fe99dd7fb7fd7867327bc7651882a091",
+        "pcaps/traffic.pcapng": "386d8e230fc1acdb9a0f765aa7118d8eb6882dba588a085092bb80ecb7c31ffe",
+        "events_private/schedule.json": "80e47097c7396ec1fd45f69fb75f3ebe5ea8edcd9bd5a0d21873463b30551ee1",
+        "events_private/sync.jsonl": "840df817a11f66f95ef4fb96c13dd918fb1685454fd46ac484fe7c0b8d9ebfd3",
+        "events_private/device-private.jsonl": "1d5311e77e0efd605fdb23e49c8705d6cb7b8dfda37f837d6962a7e6712cdf82",
+        "events_private/host-clock.json": "be75fa65570815dc42f455decdad305774a278176e9d0556c1fd98cede82a533",
+        "events_private/m16-host-actions.jsonl": "f6d201f0ea519bf38d403aedb670a3a9f9d1035bd81a6f3bfd213f876f1196b6"
+      }
+    },
+    "D3": {
+      "run_directory": "data\\experiments\\20261228T121535_588395Z",
+      "audit": {
+        "milestone": "M18",
+        "ok": true,
+        "errors": [],
+        "scope": "Recorded physical integration run",
+        "defense_mode": "D3",
+        "led": {
+          "samples_checked": 345,
+          "closing_boundary_diagnostics": 1,
+          "observation": "Logged LED commands, not independent visual observation"
+        },
+        "subscriber_states": {
+          "alarm_states_checked": 20
+        },
+        "delivery": {
+          "received": 47,
+          "surviving_alarms_received": 20,
+          "late_receipts": [],
+          "tolerance_s": 0.5,
+          "max_absolute_receipt_offset_s": 0.1780163384277671,
+          "outage_lost_telemetry_sequences": [],
+          "interpretation": "QoS 0 telemetry loss allowed only within 10 s of broker stop; no alarm loss allowed"
+        },
+        "queue": {
+          "slots": 68,
+          "missed_slots": [
+            19,
+            26,
+            28,
+            30,
+            32,
+            34,
+            36,
+            38,
+            40,
+            42,
+            44,
+            46,
+            48,
+            50,
+            52,
+            54,
+            56,
+            58,
+            60,
+            62
+          ],
+          "outcomes": {
+            "sent": 47,
+            "failed": 1,
+            "disconnected": 19,
+            "reconnected": 1
+          },
+          "max_queue": 8,
+          "healthy_burst_queue": 5,
+          "alarm_fates": {
+            "sent": 20,
+            "dropped": 2
+          },
+          "max_device_slot_offset_s": 0.0010000000000047748
+        },
+        "wire": {
+          "matched_publications": 47,
+          "off_slot_data_packets": 0,
+          "slots_without_packets": [],
+          "late_packets": [],
+          "tolerance_s": 0.5,
+          "connection_setup_or_closure_packets": 7,
+          "packets_per_matched_slot": {
+            "2": 47
+          }
+        },
+        "session_id": "4e8bc1b03a4ee2a1",
+        "profile": "m18-integration-v1",
+        "publication_contract": {
+          "topic": "iot/group3/sensor",
+          "qos": 0
+        },
+        "padding_target_bytes": 320,
+        "min_sampled_free_heap_bytes": 22448,
+        "capture": {
+          "ok": true,
+          "errors": [],
+          "policy": "m16-outage-refusal-or-measured-timeout-v2",
+          "analyzer_sha256": "829c272b6aaf5e100047c558e187f02edf3e4173a3bb949c50ef42dd5b726217",
+          "capture_sha256": "7a029f42eb77e14c81eac141978f820a38121bf3536d4bb5492e6286c6306a8c",
+          "tshark_version": "TShark (Wireshark) 5.0.0 (v5.0.0-0-gf4f95f36ce2f).",
+          "complete_tls_flows": [
+            "flow_0001",
+            "flow_0021"
+          ],
+          "outage_refused_flows": [],
+          "outage_timeout_flows": [
+            {
+              "flow_id": "flow_0002",
+              "timeout_slot": 25
+            },
+            {
+              "flow_id": "flow_0003",
+              "timeout_slot": 27
+            },
+            {
+              "flow_id": "flow_0004",
+              "timeout_slot": 29
+            },
+            {
+              "flow_id": "flow_0005",
+              "timeout_slot": 31
+            },
+            {
+              "flow_id": "flow_0006",
+              "timeout_slot": 33
+            },
+            {
+              "flow_id": "flow_0007",
+              "timeout_slot": 35
+            },
+            {
+              "flow_id": "flow_0008",
+              "timeout_slot": 37
+            },
+            {
+              "flow_id": "flow_0009",
+              "timeout_slot": 39
+            },
+            {
+              "flow_id": "flow_0010",
+              "timeout_slot": 41
+            },
+            {
+              "flow_id": "flow_0011",
+              "timeout_slot": 43
+            },
+            {
+              "flow_id": "flow_0012",
+              "timeout_slot": 45
+            },
+            {
+              "flow_id": "flow_0013",
+              "timeout_slot": 47
+            },
+            {
+              "flow_id": "flow_0014",
+              "timeout_slot": 49
+            },
+            {
+              "flow_id": "flow_0015",
+              "timeout_slot": 51
+            },
+            {
+              "flow_id": "flow_0016",
+              "timeout_slot": 53
+            },
+            {
+              "flow_id": "flow_0017",
+              "timeout_slot": 55
+            },
+            {
+              "flow_id": "flow_0018",
+              "timeout_slot": 57
+            },
+            {
+              "flow_id": "flow_0019",
+              "timeout_slot": 59
+            },
+            {
+              "flow_id": "flow_0020",
+              "timeout_slot": 61
+            }
+          ],
+          "truncated_frames": 0,
+          "missing_segments": 0,
+          "fragmented_packets": 0,
+          "retransmitted_packets": 19,
+          "flow_count": 21,
+          "reconnect_flows": 20,
+          "capture_epoch_origin_s": "1798460155.530601300",
+          "selected_frames": 266,
+          "packets_dropped": 0,
+          "analysis_secrets_discarded": true,
+          "tls": {
+            "ok": false,
+            "protocol_policy": "TLS 1.3",
+            "streams": {
+              "0": {
+                "syn": true,
+                "syn_ack": true,
+                "client_hello": true,
+                "server_hello_tls13": true,
+                "encrypted_record_packets": 49
+              },
+              "1": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "2": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "3": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "4": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "5": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "6": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "7": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "8": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "9": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "10": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "11": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "12": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "13": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "14": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "15": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "16": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "17": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "18": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "19": {
+                "syn": true,
+                "syn_ack": false,
+                "client_hello": false,
+                "server_hello_tls13": false,
+                "encrypted_record_packets": 0
+              },
+              "20": {
+                "syn": true,
+                "syn_ack": true,
+                "client_hello": true,
+                "server_hello_tls13": true,
+                "encrypted_record_packets": 57
+              }
+            },
+            "decoded_mqtt_packets": 0
+          },
+          "metadata_sha256": "c5388f8e57d681e6c2532d0cce54e431404b99826004588d642be8528213f228"
+        },
+        "clock_uncertainty_s": 0.0472233490927465,
+        "configuration_restored": true,
+        "timeout_attempts": 19
+      },
+      "evidence_sha256": {
+        "manifest.json": "ee3aab646a006a8d93758ed22bb054d4376298db96cb00ba7f7fb082c09b0403",
+        "device.log": "a8dcd936a460da48d1cc520a6d15ba101c432c5e6520bc8dc87d42ad93e5b471",
+        "receipts.jsonl": "29fdb53d3337117fdf4afd0876b702d4d21523b7fc1d896b579705adfb0c5554",
+        "pcaps/traffic.pcapng": "7a029f42eb77e14c81eac141978f820a38121bf3536d4bb5492e6286c6306a8c",
+        "events_private/schedule.json": "80e47097c7396ec1fd45f69fb75f3ebe5ea8edcd9bd5a0d21873463b30551ee1",
+        "events_private/sync.jsonl": "1cc59f900d8b0693393fb0a0ee88ab25bc3e58a34a1cb793e670c5809924c18b",
+        "events_private/device-private.jsonl": "02b020491dcbd113f561bc3baa1d57474031c59c226f69c2767f359013b0e3c0",
+        "events_private/host-clock.json": "6f4c14bace192b72d58450bcc92283f1ef2da842dbb6d53b000d76f52a1003bb",
+        "events_private/m16-host-actions.jsonl": "c88ce83768f27301138cc7aa239b1aa1c9390a4ef70977584f27aacd46182672"
+      }
+    }
+  },
+  "scope": "Physical recordings required; scheduled alarm inputs are simulated",
+  "limitations": [
+    "LED commands are verified from logs; no independent visual observation is inferred.",
+    "Sampled heap excludes transient allocation peaks; no long-term reliability claim.",
+    "Document network/driver settings separately; passing traces do not isolate transport causes."
+  ]
+}

@@ -44,13 +44,19 @@ class ExperimentSettings:
 
     def validate(self):
         run_m09.defense_options(self.defense_mode, self.padding_target_bytes)
-        if self.workload_mode not in ('real-demo', 'scheduled', 'm16-stress'):
-            raise ValueError('Select real-demo, scheduled or m16-stress workload mode')
+        if self.workload_mode not in ('real-demo', 'scheduled', 'm16-stress', 'm18-integration'):
+            raise ValueError('Select real-demo, scheduled, m16-stress or m18-integration workload mode')
         if self.workload_mode == 'm16-stress':
             from m16_stress import ANALYSIS_S
             if (self.defense_mode != 'D2' or self.duration_s != ANALYSIS_S or not self.manage_broker
                     or not self.deploy_sources or self.capture_config is None or self.schedule_file is not None):
                 raise ValueError('M16 stress requires D2, duration 420 s, source upload, managed '
+                                 'local broker, packet capture and an empty replay path')
+        if self.workload_mode == 'm18-integration':
+            from m18_integration import ANALYSIS_S
+            if (self.duration_s != ANALYSIS_S or not self.manage_broker or not self.deploy_sources
+                    or self.capture_config is None or self.schedule_file is not None):
+                raise ValueError('M18 integration requires duration 420 s, source upload, managed '
                                  'local broker, packet capture and an empty replay path')
         if self.schedule_file is not None and self.workload_mode != 'scheduled':
             raise ValueError('Select scheduled workload mode to replay a schedule, '
@@ -63,7 +69,7 @@ class ExperimentSettings:
             raise ValueError('Use duration >= 10 s and -40 < OFF < ON < 85 degrees C.')
         if not Path(self.client_config).is_file():
             raise ValueError('Select the provisioned PC client JSON configuration.')
-        if self.workload_mode in ('scheduled', 'm16-stress'):
+        if self.workload_mode in ('scheduled', 'm16-stress', 'm18-integration'):
             self.schedule_document()
         if self.capture_config is not None:
             self.capture_config.validate()
@@ -76,6 +82,9 @@ class ExperimentSettings:
             broker_configuration(Path(self.broker_config))
 
     def schedule_document(self):
+        if self.workload_mode == 'm18-integration':
+            from m18_integration import schedule
+            return schedule(self.on_c, self.off_c)
         if self.workload_mode == 'm16-stress':
             from m16_stress import schedule
             return schedule(self.on_c, self.off_c)
@@ -186,7 +195,7 @@ class ExperimentController:
                      'broker-check.log', 25)
         if self.broker is not None and self.broker.poll() is not None:
             raise RuntimeError('The managed broker exited; inspect broker.log.')
-        if self.settings.workload_mode in ('scheduled', 'm16-stress'):
+        if self.settings.workload_mode in ('scheduled', 'm16-stress', 'm18-integration'):
             self.schedule_document = self.settings.schedule_document()
             self.schedule = self.output / 'events_private/schedule.json'
             save(self.schedule_document, self.schedule)
@@ -235,7 +244,7 @@ class ExperimentController:
             if self.schedule is not None:
                 args.schedule = self.schedule
                 args.duration_s = self.schedule_document['total_ms'] // 1000 + 2
-            if self.settings.workload_mode == 'm16-stress':
+            if self.settings.workload_mode in ('m16-stress', 'm18-integration'):
                 from m16_stress import BrokerOutage
                 args.m16_stress = BrokerOutage(self)
                 self.status('stress', 'Automatic burst, 2 s loop stall at 94 s, '
@@ -279,10 +288,11 @@ class ExperimentController:
                 session_file.write_text(json.dumps(result, indent=2), encoding='utf-8')
                 self.finished = True
         audit = self.audit()
-        if self.settings.workload_mode == 'm16-stress':
-            result['m16_stress_ok'] = audit['ok']
+        if self.settings.workload_mode in ('m16-stress', 'm18-integration'):
+            key = 'm16_stress_ok' if self.settings.workload_mode == 'm16-stress' else 'm18_ok'
+            result[key] = audit['ok']
             session_file.write_text(json.dumps(result, indent=2), encoding='utf-8')
-        if self.packet_capture is not None and self.settings.workload_mode != 'm16-stress':
+        if self.packet_capture is not None and self.settings.workload_mode not in ('m16-stress', 'm18-integration'):
             try:
                 capture_report = self.packet_capture.export()
             except Exception as error:
@@ -295,9 +305,10 @@ class ExperimentController:
                    'failed': 'Experiment failed.'}[result['status']]
         if result.get('error') or result.get('cleanup_error'):
             message += ' ' + result.get('cleanup_error', result.get('error', ''))
-        label = {'scheduled': 'M10', 'real-demo': 'M09', 'm16-stress': 'M16 stress'}[self.settings.workload_mode]
+        label = {'scheduled': 'M10', 'real-demo': 'M09', 'm16-stress': 'M16 stress',
+                 'm18-integration': 'M18 integration'}[self.settings.workload_mode]
         message += ' ' + label + ' audit: ' + ('passed.' if audit['ok'] else 'pending; see summary.json.')
-        if self.packet_capture is not None and self.settings.workload_mode != 'm16-stress':
+        if self.packet_capture is not None and self.settings.workload_mode not in ('m16-stress', 'm18-integration'):
             message += ' M11: ' + ('passed.' if result['m11_ok'] else 'incomplete; see pcaps/quality-report.json.')
         self.status(result['status'], message)
         return result
@@ -306,7 +317,12 @@ class ExperimentController:
         if self.output is None:
             raise ValueError('Start an experiment first.')
         try:
-            if self.settings.workload_mode == 'm16-stress':
+            if self.settings.workload_mode == 'm18-integration':
+                from check_m18_run import assess as assess_integration
+                report = assess_integration(self.output)
+                (self.output / 'm18-summary.json').write_text(
+                    json.dumps(report, indent=2), encoding='utf-8')
+            elif self.settings.workload_mode == 'm16-stress':
                 from check_m16_stress import assess as assess_stress
                 report = assess_stress(self.output)
                 (self.output / 'm16-stress-summary.json').write_text(

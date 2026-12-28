@@ -71,7 +71,7 @@ PCAP. See the [aggregate acceptance evidence](../results/m17_summary.json).
 
 Fresh M17 results equal the saved `m17-summary.json`. Independently re-extracted
 capture and metadata hashes match the saved M11 evidence, and all nine deployed
-application source hashes match the current firmware files. Private review
+application source hashes match the firmware files at that review. Private review
 artifacts are under `data/m17_review_20261228/`; failed earlier runs stay separate.
 
 The board, BMP280 readings and network are real; scheduled simulated temperature
@@ -110,4 +110,5 @@ quality and source hashes using the existing M16 procedure before sign-off.
 Application padding does not guarantee identical TCP/TLS/IP packet lengths.
 Report captured wire distributions separately. Sampled heap does not measure
 transient allocation peaks. Physical acceptance above applies to the recorded D3
-run; M18 cross-mode integration and Gate 3 remain pending.
+run; [M18 cross-mode integration](M18-integration.md) subsequently passed Gate 3
+with its own source-matched physical recordings.

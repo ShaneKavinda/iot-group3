@@ -13,7 +13,7 @@ import m16_capture
 import m16_stress
 
 
-def ledger(lines, period):
+def ledger(lines, period, expected_mode='D2'):
     """Replay the bounded FIFO and verify every slot, attempt, drop and alarm fate."""
     queue, alarms, attempts, slots, missed = [], {}, {}, [], []
     pending, next_slot, max_queue, burst_queue = None, 1, 0, 0
@@ -46,7 +46,7 @@ def ledger(lines, period):
                 raise ValueError('Queue bound or queued-event count is wrong')
         elif line.startswith('M07 publish_attempt '):
             seq = int(row['seq'])
-            if pending is not None or seq in attempts or row.get('defense_mode') != 'D2':
+            if pending is not None or seq in attempts or row.get('defense_mode') != expected_mode:
                 raise ValueError('Extra/duplicate publication or wrong defense mode')
             attempts[seq] = dict(row)
             pending = attempts[seq]
@@ -134,15 +134,17 @@ def timeout_windows(folder, device, mapping):
     return windows
 
 
-def workload_evidence(folder):
+def workload_evidence(folder, expected_mode='D2', expected_schedule=None):
     """Validate the frozen profile, observed transitions, clocks, fault and real samples."""
     private = folder / 'events_private'
     manifest = json.loads((folder / 'manifest.json').read_text())
     schedule = json.loads((private / 'schedule.json').read_text())
-    if manifest.get('defense_mode') != 'D2' or schedule != m16_stress.schedule(
-            manifest['on_c'], manifest['off_c'], profile=schedule.get('profile')):
+    expected = (expected_schedule(manifest['on_c'], manifest['off_c']) if expected_schedule is not None
+                else m16_stress.schedule(manifest['on_c'], manifest['off_c'], profile=schedule.get('profile')))
+    if manifest.get('defense_mode') != expected_mode or schedule != expected:
         raise ValueError('Run is not the fixed D2 M16 stress profile')
     legacy = schedule['profile'] == m16_stress.LEGACY_PROFILE
+    immediate = expected_mode in ('B0', 'D1') and expected_schedule is not None
     planned_up_s = 225 if legacy else m16_stress.BROKER_UP_MS / 1000
     digest = hashlib.sha256((private / 'schedule.json').read_bytes()).hexdigest()
     records = m10_evidence.rows(private / 'device-private.jsonl')
@@ -163,7 +165,8 @@ def workload_evidence(folder):
                          'missing step IDs {}'.format(len(schedule['steps']) - 1, len(events), missing))
     for event, step in zip(events, schedule['steps'][1:]):
         # Five seconds of blocking connect + two filtered samples + 0.5 s margin.
-        max_delay_ms = 7500 if not legacy and 115000 <= step['at_ms'] < planned_up_s * 1000 else 2500
+        fault_step = 115000 <= step['at_ms'] < (planned_up_s + (20 if immediate else 0)) * 1000
+        max_delay_ms = (12500 if immediate else 7500) if not legacy and fault_step else 2500
         if (event['step_id'] != step['step_id'] or event['transition'] != step['transition']
                 or event['planned_elapsed_ms'] != step['at_ms'] or event['schedule_sha256'] != digest
                 or not 0 <= event['elapsed_ms'] - step['at_ms'] <= max_delay_ms):
@@ -176,7 +179,7 @@ def workload_evidence(folder):
     for first, last in zip(samples, samples[1:]):
         fault_window = (90000 <= first['elapsed_ms'] <= 100000
                         or 110000 <= first['elapsed_ms'] <= (planned_up_s + 20) * 1000)
-        if not 0 < last['elapsed_ms'] - first['elapsed_ms'] <= (8000 if fault_window else 2500):
+        if not 0 < last['elapsed_ms'] - first['elapsed_ms'] <= ((13000 if immediate else 8000) if fault_window else 2500):
             raise ValueError('Unexplained sensor sample gap')
     faults = [row for row in records if row['record_type'] == 'M10_FAULT']
     if ([row['action'] for row in faults] != ['loop_stall_begin', 'loop_stall_end']
@@ -199,7 +202,7 @@ def workload_evidence(folder):
     actions = m10_evidence.rows(private / 'm16-host-actions.jsonl')
     if ([row['action'] for row in actions] != ['broker_down', 'broker_up']
             or not 115000 <= actions[0]['device_elapsed_ms'] <= 123000
-            or not planned_up_s * 1000 <= actions[1]['device_elapsed_ms'] <= (planned_up_s + 8) * 1000):
+            or not planned_up_s * 1000 <= actions[1]['device_elapsed_ms'] <= (planned_up_s + (13 if immediate else 8)) * 1000):
         raise ValueError('Missing or mistimed broker stop/restart')
     down_s, up_s = [row['device_elapsed_ms'] / 1000 for row in actions]
     return dict(manifest=manifest, mapping=mapping, records=records, events=events,
@@ -374,14 +377,16 @@ def transport_diagnostics(receipts, packets):
                                'a wired-PC or independent network observation is required.')
 
 
-def assess(folder):
+def assess(folder, expected_mode='D2', expected_schedule=None):
     """Require every physical stress criterion; return a fail-closed report."""
     folder = Path(folder)
     report = dict(milestone='M16', profile=None, ok=False, errors=[],
                   scope='Physical board/network recording with simulated alarm inputs and a deliberate loop stall')
     try:
         report['profile'] = json.loads((folder / 'events_private/schedule.json').read_text()).get('profile')
-        workload = workload_evidence(folder)
+        if expected_mode not in ('D2', 'D3'):
+            raise ValueError('Fixed-rate stress audit requires D2 or D3')
+        workload = workload_evidence(folder, expected_mode, expected_schedule)
         report['profile'] = workload['profile']
         lines = (folder / 'device.log').read_text(encoding='utf-8').splitlines()
         text = '\n'.join(lines)
@@ -389,7 +394,7 @@ def assess(folder):
                 'M09 capture_complete=true', 'M09 restored_config=true led_commanded=off'))
                 or any(marker in text for marker in ('Traceback', 'publish_callback=failed'))):
             raise ValueError('Missing physical initialization, complete recording, restoration or runtime failure')
-        device = ledger(lines, workload['period'])
+        device = ledger(lines, workload['period'], expected_mode)
         if any(row['session_id'] != workload['session_id'] for row in device['attempts'].values()):
             raise ValueError('Publication session differs from workload session')
         if any(row.get('session_id') != workload['session_id'] for row in fields(lines, 'M16 ')):

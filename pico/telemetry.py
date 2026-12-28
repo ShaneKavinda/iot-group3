@@ -1,6 +1,8 @@
 """M07 B0 telemetry schema and MQTT publisher helpers."""
 import binascii
+import errno
 import os
+import time
 
 try:
     import ujson as json
@@ -47,7 +49,7 @@ def check_client_writes(client):
 
 class TelemetryPublisher:
     def __init__(self, client, topic, qos, device_id, session_id=None,
-                 reconnect=None, defense_mode="B0", padding_target_bytes=None):
+                 reconnect=None, defense_mode="B0", padding_target_bytes=None, clock=None):
         if (not isinstance(topic, str) or not topic or "+" in topic
             or "#" in topic or "\x00" in topic):
             raise ValueError("MQTT_TOPIC must be a concrete topic")
@@ -69,6 +71,7 @@ class TelemetryPublisher:
         self.reconnect = reconnect
         self.connected = client is not None
         self.reconnect_count = 0
+        self.clock = clock if clock is not None else time
         self.defense_mode = defense.validate_mode(defense_mode)
         if defense.mode_uses_padding(self.defense_mode):
             if padding_target_bytes is None:
@@ -95,14 +98,25 @@ class TelemetryPublisher:
 
     def _try_reconnect(self):
         """One reconnect attempt; called at most once per publish attempt."""
+        ticks = getattr(self.clock, 'ticks_ms', None)
+        if ticks is not None:
+            print('M18 reconnect_start session_id={} pico_ticks_ms={}'.format(
+                self.session_id, ticks()))
         try:
             self.client = self.reconnect()
             check_client_writes(self.client)
         except Exception as error:
+            if ticks is not None:
+                timeout = 'ETIMEDOUT' in str(error) or error.args == (errno.ETIMEDOUT,)
+                print('M18 reconnect_finish session_id={} pico_ticks_ms={} outcome=failed timeout={}'.format(
+                    self.session_id, ticks(), int(timeout)))
             print("M08 reconnect=failed session_id={} error={}".format(
                 self.session_id, str(error).replace("\n", " ").replace("\r", " ")))
             return False
         self.connected = True
+        if ticks is not None:
+            print('M18 reconnect_finish session_id={} pico_ticks_ms={} outcome=ok timeout=0'.format(
+                self.session_id, ticks()))
         self.reconnect_count += 1
         print("M08 reconnect=ok session_id={} reconnect_count={}".format(
             self.session_id, self.reconnect_count))

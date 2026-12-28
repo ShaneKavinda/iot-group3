@@ -100,7 +100,7 @@ class ExperimentApp:
         workload.grid(row=8, column=0, columnspan=3, sticky='w', pady=8)
         ttk.Label(workload, text='Workload').pack(side='left', padx=(0, 8))
         mode = ttk.Combobox(workload, textvariable=self.workload_mode,
-                            values=('real-demo', 'scheduled', 'm16-stress'), width=14, state='readonly')
+                            values=('real-demo', 'scheduled', 'm16-stress', 'm18-integration'), width=18, state='readonly')
         mode.pack(side='left')
         self.inputs.append(mode)
         for label, variable in (('Seed', self.seed), ('Episodes', self.episodes)):
@@ -110,7 +110,7 @@ class ExperimentApp:
             self.inputs.append(entry)
         self.entry(setup, 9, 'Replay schedule (optional)', self.schedule_file, browse=True)
         ttk.Label(setup, text='Scheduled modes add 15 s warm-up and 5 s tail.\n'
-                  'M16 stress v2: select D2, 420 s, source upload, local broker and capture; leave replay empty.',
+                  'M16 stress: D2; M18 integration: B0/D1/D2/D3. Use 420 s, source upload, local broker, capture; replay empty.',
                   foreground='#555555').grid(row=10, column=0, columnspan=3, sticky='w')
         self.capture_enabled = tk.BooleanVar(value=False)
         capture_checkbox = ttk.Checkbutton(setup, text='Capture Pico/broker packets (M11) — configure Capture setup tab',
@@ -258,7 +258,7 @@ class ExperimentApp:
         self.first_elapsed = None
         self.led_on.set(False)
         self.led_off.set(False)
-        extra = 22 if settings.workload_mode in ('scheduled', 'm16-stress') else 0
+        extra = 22 if settings.workload_mode in ('scheduled', 'm16-stress', 'm18-integration') else 0
         self.progress.configure(maximum=settings.duration_s + extra, value=0)
         for pane in self.panes.values():
             pane.configure(state='normal')

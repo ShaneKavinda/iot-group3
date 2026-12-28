@@ -13,10 +13,10 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 0. Setup and TLS feasibility | M01-M05 | 5/5 | Real sensor readings and verified device-to-broker TLS; Gate 0 passed |
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
-| 3. Privacy defenses | M15-M18 | 3/4 | M15-M17 accepted; defense integration pending |
+| 3. Privacy defenses | M15-M18 | 4/4 | Four-mode integration accepted; Gate 3 passed |
 | 4. Controlled evaluation | M19-M23 | 0/5 | Reproducible privacy and overhead measurements |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **17/27** | Gates 0–2 passed; Gates 3–5 pending |
+| **Core total** | **M01-M27** | **18/27** | Gates 0–3 passed; Gates 4–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -462,18 +462,30 @@ PCAP-to-M11 extraction pass; capture/metadata hashes and all nine deployed
 source hashes match. Verified TLS 1.3, topic/QoS, sampled heap and configuration
 restoration pass. Board, sensor reads and transport are physical; alarm inputs
 are scheduled simulations. Windows SMPS setting was not recorded, so no setting
-attribution is made. M18 integration and Gate 3 remain pending.
+attribution is made. M18 subsequently passed its separate integration gate below.
 
 ### M18 - Pass defense integration checks
 
-- [ ] **Milestone complete**
-- [ ] Exercise normal readings, alarms, bursts, and reconnects in B0, D1, D2, and D3.
-- [ ] Confirm LED state and reconcile expected event/message delivery under each mode's documented policy.
-- [ ] Review captures, memory, queue bounds, and failures before full data collection.
+- [x] **Milestone complete** — physical four-mode integration passed 2026-12-28.
+- [x] Exercise normal readings, alarms, bursts, and reconnects in B0, D1, D2, and D3.
+- [x] Confirm LED state and reconcile expected event/message delivery under each mode's documented policy.
+- [x] Review captures, memory, queue bounds, and failures before full data collection.
 
 **Depends on:** M17.  
 **Done when:** Core modes preserve application correctness and their documented delivery semantics. **Gate 3 passed.**  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex, 2026-12-28: [M18 integration and acceptance](M18-integration.md)
+and [four-mode Gate 3 evidence](../results/m18_summary.json). Accepted B0
+`20261228T114425_677776Z`, D1 `20261228T115928_066854Z`, D2
+`20261228T120731_576163Z`, D3 `20261228T121535_588395Z`. All four fresh
+audits pass with identical deployed source/schedule hashes and shared topic/QoS.
+Each exercises 22 simulated alarm transitions through the physical board/sensor
+and TLS path. B0/D1 each deliver 13 alarms and explicitly fail nine during the
+outage; D2/D3 each deliver 20 alarms and account for two oldest-event drops.
+LED commands and delivered historical alarm states match; D2/D3 have zero
+off-slot packets, with unchanged 0.5 s limits. TLS 1.3 captures, restoration and
+sampled heap pass. B0/D1 minima of 544/192 bytes remain headroom limitations;
+no exhaustion was observed. No independent visual LED observation is inferred.
+**Gate 3 passed.**
 
 ## Phase 4: Controlled evaluation
 
