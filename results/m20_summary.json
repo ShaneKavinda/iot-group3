@@ -1,0 +1,14 @@
+{
+  "milestone": "M20",
+  "ok": true,
+  "milestone_complete": true,
+  "errors": [],
+  "accepted_recordings": 32,
+  "protocol_sha256": "e8b10d7a5015fd98164b77b0abce4ecf0ca7d1d53f6a9bcbfffb9f4367c075e8",
+  "reservations_sha256": "846ca5bfe320d9ed1e3cda1f6fcf2c55c4f50ccaed346788ca0581edb6a1730c",
+  "dataset_manifest_sha256": "dc294b8cb4b0e0a1888b7db950dc89de13b0ae230b56b5aeee9a4169a57cdce0",
+  "limitations": [
+    "Labels and split metadata remain private; no model training or final scoring performed.",
+    "LED evidence is logged commands; sampled heap does not measure transient allocation peaks."
+  ]
+}

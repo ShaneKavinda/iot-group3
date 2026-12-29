@@ -37,7 +37,11 @@ protocol freeze. The [M19 plan](docs/M19-plan.md) defines the milestone scope.
 M19 is complete: [pilot review](results/m19_summary.json),
 [frozen four-mode protocol](experiments/phase4_protocol.json) and
 [manifest template](experiments/phase4_manifest.example.json) are saved. The
-32 final recordings are reserved privately; M20 collection is next.
+32 final recordings are reserved privately. The [M20 collection runbook](docs/M20-collection.md)
+provides commands for automated collection, retries, dataset building and final audit.
+M20 is complete: all 32 accepted recordings passed the independent audit
+([summary](results/m20_summary.json): `ok: true`, `milestone_complete: true`);
+the private dataset is in `data/phase4_dataset_v1/`.
 
 ## Repository layout
 

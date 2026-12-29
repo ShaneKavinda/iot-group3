@@ -14,9 +14,9 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
 | 3. Privacy defenses | M15-M18 | 4/4 | Four-mode integration accepted; Gate 3 passed |
-| 4. Controlled evaluation | M19-M23 | 1/5 | Protocol frozen; final collection and evaluation pending |
+| 4. Controlled evaluation | M19-M23 | 2/5 | Protocol frozen; final dataset collected and audited; evaluation pending |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **19/27** | Gates 0–3 passed; Gates 4–5 pending |
+| **Core total** | **M01-M27** | **20/27** | Gates 0–3 passed; Gates 4–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -515,14 +515,30 @@ the pilots did not save driver settings. M20 collection has not started.
 
 ### M20 - Collect and audit the final dataset
 
-- [ ] **Milestone complete**
-- [ ] Collect repeated B0-D3 sessions in the planned order, using comparable schedules across modes and distinct schedules across splits.
-- [ ] Save captures, private events, subscriber/device logs, manifests, versions, configuration checksums, and faults.
-- [ ] Check completeness, time alignment, reconnects, and exclusions; document reruns and deviations.
+- [x] **Milestone complete** — 32 final recordings accepted and audited, 2026-12-29.
+- [x] Collect repeated B0-D3 sessions in the planned order, using comparable schedules across modes and distinct schedules across splits.
+- [x] Save captures, private events, subscriber/device logs, manifests, versions, configuration checksums, and faults.
+- [x] Check completeness, time alignment, reconnects, and exclusions; document reruns and deviations.
 
 **Depends on:** M19.  
 **Done when:** Every included session has traceable artifacts and sufficient independent data for the declared splits.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Shane (physical collection), Claude (tooling fixes and
+audit), 2026-12-29: [M20 plan](M20-plan.md),
+[collection and audit instructions](M20-collection.md) and
+[audit summary](../results/m20_summary.json). Private
+`data/m20_collection/state.json` records 32 accepted assignments in the reserved
+order; private `data/phase4_dataset_v1/dataset-manifest.json` (SHA-256
+`dc294b8cb4b0e0a1888b7db950dc89de13b0ae230b56b5aeee9a4169a57cdce0`) holds 32
+sessions: four train, two validation and two test sessions per mode, with 3,840
+windows (960 positive, 2,880 negative). `pc/build_phase4_dataset.py` built 32
+records and independent `pc/check_m20.py` passed with `ok: true`,
+`milestone_complete: true`, zero errors and exit code 0. Only `block_06_D1` has
+excluded attempts, both retained with sealed evidence and retry reasons:
+attempts 1 and 2 failed device-version and network-interface observation checks
+before recording acceptance; attempt 3 was accepted. No-SMPS adapter context was
+observed before and after every run. Labels and split metadata remain private;
+LED evidence is logged commands; sampled heap does not measure transient
+allocation peaks. No model training or final scoring was performed.
 
 ### M21 - Evaluate a knowledgeable attacker per defense
 
