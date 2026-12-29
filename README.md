@@ -43,6 +43,12 @@ M20 is complete: all 32 accepted recordings passed the independent audit
 ([summary](results/m20_summary.json): `ok: true`, `milestone_complete: true`);
 the private dataset is in `data/phase4_dataset_v1/`.
 
+M21 is complete: [per-mode attacker evaluation](docs/M21-evaluation.md) implements
+selection, freezing, prediction and scoring with a persistent test-access guard.
+The [independent audit](results/m21_summary.json) reproduced all four modes'
+frozen predictions and reports. Cost accounting and consolidated comparisons
+remain M22/M23 work.
+
 ## Repository layout
 
 | Folder | Responsibility |

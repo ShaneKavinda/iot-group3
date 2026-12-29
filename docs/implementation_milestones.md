@@ -14,9 +14,9 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
 | 3. Privacy defenses | M15-M18 | 4/4 | Four-mode integration accepted; Gate 3 passed |
-| 4. Controlled evaluation | M19-M23 | 2/5 | Protocol frozen; final dataset collected and audited; evaluation pending |
+| 4. Controlled evaluation | M19-M23 | 3/5 | Per-defense attacker evaluation audited; cost accounting and comparison pending |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **20/27** | Gates 0–3 passed; Gates 4–5 pending |
+| **Core total** | **M01-M27** | **21/27** | Gates 0–3 passed; Gates 4–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -542,14 +542,25 @@ allocation peaks. No model training or final scoring was performed.
 
 ### M21 - Evaluate a knowledgeable attacker per defense
 
-- [ ] **Milestone complete**
-- [ ] Train and evaluate separate attackers for B0, D1, D2, and D3 using the fixed session-separated protocol.
-- [ ] Compare timing-only, size-only, and combined features using matched metrics and reference baselines.
-- [ ] Save held-out reports, confusion matrices, class prevalence, and session-level uncertainty where feasible.
+- [x] **Milestone complete** — staged evaluation and independent audit passed, 2026-12-29.
+- [x] Train and evaluate separate attackers for B0, D1, D2, and D3 using the fixed session-separated protocol.
+- [x] Compare count/timing (including packet/burst counts), size and combined features using matched metrics and reference baselines.
+- [x] Save held-out reports, confusion matrices, class prevalence, and session-level uncertainty where feasible.
 
 **Depends on:** M20.  
 **Done when:** Each defense is assessed against an attacker trained for that mode, with test labels used only for final scoring.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex, 2026-12-29: [implementation plan](M21-plan.md),
+[evaluation workflow and results](M21-evaluation.md),
+[prospective analysis protocol](../experiments/m21_protocol.json) and
+[independent audit](../results/m21_summary.json). Private `data/m21_analysis_v1/`
+retains all four modes' frozen choices, committed predictions and reports.
+Each mode uses four train/two validation/two test sessions; test labels were
+accessed only after all predictions were committed. The audit regenerated
+predictions and reproduced validation and held-out metrics with no errors.
+All 407 host tests passed (13 skipped), including 11 M21 tests. Primary held-out
+F1: B0 1.0000, D1 1.0000, D2 0.3295, D3 0.4000. D3's primary is always positive;
+D2 and D3 primary balanced accuracy is 0.5000. Only two test sessions per mode;
+no window bootstrap or population confidence interval is claimed. M22/M23 remain open.
 
 ### M22 - Measure bandwidth, latency, memory, and reliability
 
