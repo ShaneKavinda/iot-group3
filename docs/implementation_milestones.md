@@ -14,9 +14,9 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
 | 3. Privacy defenses | M15-M18 | 4/4 | Four-mode integration accepted; Gate 3 passed |
-| 4. Controlled evaluation | M19-M23 | 3/5 | Per-defense attacker evaluation audited; cost accounting and comparison pending |
+| 4. Controlled evaluation | M19-M23 | 4/5 | Attacker evaluation and cost accounting audited; consolidated comparison pending |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **21/27** | Gates 0–3 passed; Gates 4–5 pending |
+| **Core total** | **M01-M27** | **22/27** | Gates 0–3 passed; Gates 4–5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -560,18 +560,32 @@ predictions and reproduced validation and held-out metrics with no errors.
 All 407 host tests passed (13 skipped), including 11 M21 tests. Primary held-out
 F1: B0 1.0000, D1 1.0000, D2 0.3295, D3 0.4000. D3's primary is always positive;
 D2 and D3 primary balanced accuracy is 0.5000. Only two test sessions per mode;
-no window bootstrap or population confidence interval is claimed. M22/M23 remain open.
+no window bootstrap or population confidence interval is claimed. M22/M23 are tracked below.
 
 ### M22 - Measure bandwidth, latency, memory, and reliability
 
-- [ ] **Milestone complete**
-- [ ] Calculate Pico-to-broker wire bytes at one declared network layer and overhead relative to matched B0 conditions.
-- [ ] Calculate common-clock/calibrated event latency, median/p95, and timing uncertainty.
-- [ ] Summarize minimum free heap, useful readings, genuine sent/delivered messages, event losses/merges, resets, and reconnects.
+- [x] **Milestone complete** — cost analysis and independent rebuild passed, 2026-12-29.
+- [x] Calculate Pico-to-broker wire bytes at one declared network layer and overhead relative to matched B0 conditions.
+- [x] Calculate common-clock/calibrated event latency, median/p95, and timing uncertainty.
+- [x] Summarize minimum free heap, useful readings, genuine sent/delivered messages, event losses/merges, resets, and reconnects.
 
 **Depends on:** M20.  
 **Done when:** Every reported cost traces to actual run artifacts and explicit counting rules; no energy claim is made without instrumentation.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex: [M22 implementation plan](M22-plan.md).
+[Accounting rules](../experiments/m22_protocol.json),
+[commands, observations and limitations](M22-costs.md) and
+[independent audit](../results/m22_summary.json) cover all 32 accepted M20 sessions
+and eight matched blocks per mode. Private `data/m22_analysis_v2/` retains
+per-session costs, calibrated event latencies, paired overhead and sealed
+provenance; the partial failed v1 analysis is retained separately.
+Mean paired IPv4 overhead versus B0: D1 +30.99%, D2 −18.83%, D3 +5.07%.
+Median/p95 actual-onset latency (ms): B0 89.74/103.09, D1 85.95/101.23,
+D2 3048.99/5034.62, D3 3051.41/5034.24, with clock bounds retained.
+Each mode accounts for all 240 events; all logged sent messages were delivered.
+Sampled heap minima (bytes): B0 64, D1 96, D2 21328, D3 21456. Distinct delivered
+sample IDs and explicit merge/crash/reset-cause instrumentation are not invented;
+missing counters remain null. No energy claim is made. All 423 host tests ran
+successfully (13 skipped), including 16 M22 tests. M23 and Gate 4 remain open.
 
 ### M23 - Produce reproducible comparison results
 

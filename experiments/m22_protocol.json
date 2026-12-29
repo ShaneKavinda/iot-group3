@@ -1,0 +1,37 @@
+{
+  "revision": "m22-costs-v1",
+  "dataset_manifest_sha256": "dc294b8cb4b0e0a1888b7db950dc89de13b0ae230b56b5aeee9a4169a57cdce0",
+  "phase4_protocol_sha256": "e8b10d7a5015fd98164b77b0abce4ecf0ca7d1d53f6a9bcbfffb9f4367c075e8",
+  "modes": ["B0", "D1", "D2", "D3"],
+  "sessions": 32,
+  "paired_blocks": 8,
+  "bandwidth": {
+    "byte_layer": "IPv4 total length",
+    "direction": "pico_to_broker",
+    "anchor": "first_pico_syn",
+    "start_s": 15,
+    "end_s": 615,
+    "boundary": "half_open",
+    "keep_ack_only_packets": true,
+    "keep_retransmissions": true,
+    "secondary_scope": "whole selected capture including connection setup and closure"
+  },
+  "overhead": "100 * (mode_bytes - matched_B0_bytes) / matched_B0_bytes; pair by reserved block",
+  "latency": {
+    "reference": "actual M10 transition via affine USB mapping plus host clock anchor",
+    "receipt": "subscriber received_at_utc corroborated against sealed subscriber.log",
+    "selection": "actual onset inside primary bandwidth interval; receipt may follow its end",
+    "unit": "milliseconds",
+    "receipt_resolution_s": 0.000001,
+    "uncertainty": "per-onset recorded mapping uncertainty plus receipt resolution; symmetric bounds",
+    "negative_estimates": "retain within uncertainty; reject outside uncertainty"
+  },
+  "reliability_scope": "whole accepted device session including warmup and tail",
+  "heap_scope": "minimum of elapsed_s and M08 diagnostic free_heap_bytes samples; not transient peak allocation",
+  "quantiles": "linear; descriptive pooled event p95 and per-session summaries; no window/event bootstrap",
+  "useful_readings": "valid real sensor samples and unique delivered reading-bearing messages separately; distinct delivered sample count unavailable",
+  "merges_and_resets": "event-ID bijection and continuous workload ticks; uninstrumented counters remain null",
+  "receipt_provenance": "seal current receipts in M22; cross-check timestamp and identity with M20-sealed subscriber.log and length with device.log",
+  "energy": "not measured",
+  "extensions": "none; no new workloads, intervals, densities, firmware, models or M23 tradeoff plots"
+}

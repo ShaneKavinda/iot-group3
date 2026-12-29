@@ -46,8 +46,13 @@ the private dataset is in `data/phase4_dataset_v1/`.
 M21 is complete: [per-mode attacker evaluation](docs/M21-evaluation.md) implements
 selection, freezing, prediction and scoring with a persistent test-access guard.
 The [independent audit](results/m21_summary.json) reproduced all four modes'
-frozen predictions and reports. Cost accounting and consolidated comparisons
-remain M22/M23 work.
+frozen predictions and reports.
+
+M22 is complete: [cost accounting](docs/M22-costs.md) measures observed IPv4
+bytes, paired overhead, calibrated onset latency, sampled heap and reliability
+from all 32 accepted recordings. The [cost audit](results/m22_summary.json)
+independently rebuilt the results without changing M20/M21 evidence.
+Consolidated privacy/cost comparisons remain M23 work.
 
 ## Repository layout
 
