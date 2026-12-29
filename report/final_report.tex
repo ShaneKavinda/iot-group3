@@ -196,9 +196,9 @@ The standard MicroPython firmware for the Pico W offered only TLS 1.2, which our
 
 \subsubsection{Sensor Processing}
 
-The device samples the sensor every second. It discards readings outside the valid range of the sensor, which is $-40$ to 85~$^{\circ}$C and 300 to 1100~hPa. A moving average over three samples then reduces noise. The alarm logic uses the averaged temperature, so a single noisy reading has less influence on the alarm state. The alarm activates above an upper threshold and clears below a lower one. This hysteresis prevents repeated switching when the temperature stays close to a single limit. The onboard LED follows the alarm state.
+Every second, the device samples the sensor. The device rejects values beyond its valid range ($-40$ to 85~$^{\circ}$C and 300 to 1100~hPa). Moving averages over three samples decrease noise. A single noisy reading has less impact on the alarm state because the alarm logic uses the averaged temperature. The alarm activates above an upper threshold and clears below a lower one. The hysteresis prevents repeated switching when the temperature is near a limit. The onboard LED shows the alarm state.
 
-Every message is a JSON object with a sequence number, a session identifier, the two measurements, and the alarm state. Alarm messages also contain an event identifier and state that show which transition occurred. These two extra fields make an alarm message longer than a telemetry message.
+The messages are JSON objects including the sequence number, session identifier, two measurements, and alarm state. Alarm messages also include an event identifier and a state indicating which transition took place. An alarm message is longer than a telemetry message because it includes two additional fields.
 
 \subsubsection{Encrypted Communication}
 
