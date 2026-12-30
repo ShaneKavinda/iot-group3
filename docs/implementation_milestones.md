@@ -15,8 +15,8 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
 | 3. Privacy defenses | M15-M18 | 4/4 | Four-mode integration accepted; Gate 3 passed |
 | 4. Controlled evaluation | M19-M23 | 5/5 | Frozen inference/cost comparisons and figures independently reproduced; Gate 4 passed |
-| 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **23/27** | Gates 0–4 passed; Gate 5 pending |
+| 5. Report and demonstration | M24-M27 | 1/4 | Architecture/threat boundaries documented; report, demonstration and reproduction pending |
+| **Core total** | **M01-M27** | **24/27** | Gates 0–4 passed; Gate 5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -616,14 +616,20 @@ recordings or model selection were performed.
 
 ### M24 - Document architecture and threat boundaries
 
-- [ ] **Milestone complete**
-- [ ] Create the hardware/network/data-flow diagram and component descriptions.
-- [ ] Explain the metadata-only attacker, forbidden inputs, private labels, and PC-capture proxy limitations.
-- [ ] Document real versus simulated workloads, TLS validation, and each defense's delivery policy.
+- [x] **Milestone complete** — documentation/source review completed, 2026-12-30.
+- [x] Create the hardware/network/data-flow diagram and component descriptions.
+- [x] Explain the metadata-only attacker, forbidden inputs, private labels, and PC-capture proxy limitations.
+- [x] Document real versus simulated workloads, TLS validation, and each defense's delivery policy.
 
 **Depends on:** M18.  
 **Done when:** Documentation matches the implemented system and makes the observer/evaluator boundary explicit.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex: [architecture and threat boundaries](M24-architecture.md).
+Two Mermaid diagrams, hardware/component references, the prediction-input
+permission table, training/test-access boundary, TLS identity/time assumptions
+and B0-D3 queue/padding/failure policies were checked against implementation.
+All 28 local references resolve. Existing M18/M21-M23 and real-sensor demo
+evidence are linked with their limitations; no new hardware test is claimed.
+M25-M27 and Gate 5 remain open.
 
 ### M25 - Write the results and limitations
 
