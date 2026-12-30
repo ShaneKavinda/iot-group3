@@ -15,8 +15,8 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
 | 3. Privacy defenses | M15-M18 | 4/4 | Four-mode integration accepted; Gate 3 passed |
 | 4. Controlled evaluation | M19-M23 | 5/5 | Frozen inference/cost comparisons and figures independently reproduced; Gate 4 passed |
-| 5. Report and demonstration | M24-M27 | 2/4 | Architecture and results report complete; demonstration and reproduction pending |
-| **Core total** | **M01-M27** | **25/27** | Gates 0–4 passed; Gate 5 pending |
+| 5. Report and demonstration | M24-M27 | 3/4 | Architecture, report and recorded-evidence demo prepared; peer reproduction/final review pending |
+| **Core total** | **M01-M27** | **26/27** | Gates 0–4 passed; Gate 5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -653,19 +653,25 @@ unverified. M26, M27 and Gate 5 remain open.
 
 ### M26 - Prepare the live/recorded demonstration
 
-- [ ] **Milestone complete**
-- [ ] Demonstrate the real sensor, threshold processing, LED alarm, and TLS subscriber receipt.
-- [ ] Show baseline inference and compare the required padding/rate defenses using recorded measurements.
-- [ ] Save a demonstration script/video and recovery steps for connection or device failures.
+- [x] **Milestone complete** — recorded-evidence demonstration prepared, 2026-12-30.
+- [x] Demonstrate the real sensor, threshold processing, LED alarm, and TLS subscriber receipt.
+- [x] Show baseline inference and compare the required padding/rate defenses using recorded measurements.
+- [x] Save a demonstration script/video and recovery steps for connection or device failures.
 
 **Depends on:** M23, M24.  
 **Done when:** The demonstration covers the course requirements and the privacy/performance comparison.  
-**Owner / evidence:** _Unassigned / pending._
-Partial evidence: [completed real-sensor demo analysis](live-demo-results-20261230.md)
-and [figures/summary](../results/live_demo_completed_20261230/summary.json),
-2026-12-30. All four captures passed; 60 saved feature/prediction windows
-reproduced. D1-D3 retain strict replay failures from 100 ns SYN-anchor
-differences. M26 remains open; no calibrated onset-accuracy claim is made.
+**Owner / evidence:** Codex: [preparation and acceptance record](M26-preparation.md),
+[eight-slide local presentation](../results/m26/index.html),
+[timed script](M26-demo-script.md), [recovery steps](M26-recovery.md) and
+[preparation summary](../results/m26/summary.json). The accepted historical M09
+physical recording passes a fresh audit: 602 valid samples over 601.001 seconds,
+130/130 delivered messages and session-specific independent LED ON/OFF evidence.
+Accepted M23 figures provide the B0-D3 privacy/cost comparison. The supplementary
+recent demo retains its D1-D3 strict replay failures; they are not accepted or
+hidden by this recorded-evidence route. The script alternative is supplied;
+no new live presentation, video or physical observation is claimed. The host
+suite ran 450 tests with 13 skips and no failures, including four M26 tests.
+M27 peer reproduction/final review and Gate 5 remain open.
 
 ### M27 - Verify reproduction and final deliverables
 

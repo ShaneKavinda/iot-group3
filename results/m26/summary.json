@@ -1,0 +1,3840 @@
+{
+  "milestone": "M26",
+  "milestone_complete": true,
+  "prepared": true,
+  "route": "Recorded accepted physical evidence + controlled comparison + saved presenter script",
+  "new_hardware_test": false,
+  "new_presentation_performed": false,
+  "video_created": false,
+  "physical_system": {
+    "fresh_application_audit_ok": true,
+    "independent_led_on_then_off": true,
+    "historical_observation_date": "2026-12-24",
+    "valid_samples": 602,
+    "sensor_span_s": 601.001,
+    "telemetry_receipts": 120,
+    "alarm_receipts": 10,
+    "returned_attempts": 130,
+    "receipts": 130,
+    "minimum_sampled_heap_bytes": 352,
+    "tls_subscriber_evidence_verified": true
+  },
+  "controlled": {
+    "revision": "m23-comparison-v1",
+    "scopes": {
+      "inference": "two held-out sessions per mode",
+      "all": "eight accepted sessions per mode",
+      "test": "two held-out sessions per mode; matched test-block B0 costs"
+    },
+    "inference": {
+      "B0": {
+        "primary": "rule",
+        "models": {
+          "rule": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 1.0,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_count_timing": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  8,
+                  52
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 1.0,
+              "recall": 0.8666666666666667,
+              "f1": 0.9285714285714286,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 0.9333333333333333,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    4,
+                    26
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 0.8666666666666667,
+                "f1": 0.9285714285714286,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.9333333333333333,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    4,
+                    26
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 0.8666666666666667,
+                "f1": 0.9285714285714286,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.9333333333333333,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_size": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 1.0,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_combined": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 1.0,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "majority": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  60,
+                  0
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 0.5,
+              "flags": {
+                "undefined_precision": true,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    30,
+                    0
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": true,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    30,
+                    0
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": true,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "schedule_position": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  130,
+                  50
+                ],
+                [
+                  4,
+                  56
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.5283018867924528,
+              "recall": 0.9333333333333333,
+              "f1": 0.6746987951807228,
+              "false_positive_rate": 0.2777777777777778,
+              "balanced_accuracy": 0.8277777777777777,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    66,
+                    24
+                  ],
+                  [
+                    1,
+                    29
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.5471698113207547,
+                "recall": 0.9666666666666667,
+                "f1": 0.6987951807228916,
+                "false_positive_rate": 0.26666666666666666,
+                "balanced_accuracy": 0.85,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    64,
+                    26
+                  ],
+                  [
+                    3,
+                    27
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.5094339622641509,
+                "recall": 0.9,
+                "f1": 0.6506024096385542,
+                "false_positive_rate": 0.28888888888888886,
+                "balanced_accuracy": 0.8055555555555556,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          }
+        },
+        "random_reference": {
+          "precision": {
+            "mean": 0.2514835824391415,
+            "median": 0.25,
+            "p05": 0.1694915254237288,
+            "p95": 0.3333333333333333,
+            "defined": 1000
+          },
+          "recall": {
+            "mean": 0.25288333333333335,
+            "median": 0.25,
+            "p05": 0.16666666666666666,
+            "p95": 0.35,
+            "defined": 1000
+          },
+          "f1": {
+            "mean": 0.251454923790288,
+            "median": 0.25,
+            "p05": 0.16806722689075632,
+            "p95": 0.33622913954314115,
+            "defined": 1000
+          },
+          "false_positive_rate": {
+            "mean": 0.2511833333333333,
+            "median": 0.25,
+            "p05": 0.2,
+            "p95": 0.3055555555555556,
+            "defined": 1000
+          },
+          "balanced_accuracy": {
+            "mean": 0.50085,
+            "median": 0.5,
+            "p05": 0.4472222222222222,
+            "p95": 0.5555555555555556,
+            "defined": 1000
+          }
+        }
+      },
+      "D1": {
+        "primary": "rule",
+        "models": {
+          "rule": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 1.0,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_count_timing": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 1.0,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_size": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 1.0,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_combined": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 1.0,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 1.0,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "majority": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  60,
+                  0
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 0.5,
+              "flags": {
+                "undefined_precision": true,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    30,
+                    0
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": true,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    30,
+                    0
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": true,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "schedule_position": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  130,
+                  50
+                ],
+                [
+                  4,
+                  56
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.5283018867924528,
+              "recall": 0.9333333333333333,
+              "f1": 0.6746987951807228,
+              "false_positive_rate": 0.2777777777777778,
+              "balanced_accuracy": 0.8277777777777777,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    66,
+                    24
+                  ],
+                  [
+                    1,
+                    29
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.5471698113207547,
+                "recall": 0.9666666666666667,
+                "f1": 0.6987951807228916,
+                "false_positive_rate": 0.26666666666666666,
+                "balanced_accuracy": 0.85,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    64,
+                    26
+                  ],
+                  [
+                    3,
+                    27
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.5094339622641509,
+                "recall": 0.9,
+                "f1": 0.6506024096385542,
+                "false_positive_rate": 0.28888888888888886,
+                "balanced_accuracy": 0.8055555555555556,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          }
+        },
+        "random_reference": {
+          "precision": {
+            "mean": 0.2514835824391415,
+            "median": 0.25,
+            "p05": 0.1694915254237288,
+            "p95": 0.3333333333333333,
+            "defined": 1000
+          },
+          "recall": {
+            "mean": 0.25288333333333335,
+            "median": 0.25,
+            "p05": 0.16666666666666666,
+            "p95": 0.35,
+            "defined": 1000
+          },
+          "f1": {
+            "mean": 0.251454923790288,
+            "median": 0.25,
+            "p05": 0.16806722689075632,
+            "p95": 0.33622913954314115,
+            "defined": 1000
+          },
+          "false_positive_rate": {
+            "mean": 0.2511833333333333,
+            "median": 0.25,
+            "p05": 0.2,
+            "p95": 0.3055555555555556,
+            "defined": 1000
+          },
+          "balanced_accuracy": {
+            "mean": 0.50085,
+            "median": 0.5,
+            "p05": 0.4472222222222222,
+            "p95": 0.5555555555555556,
+            "defined": 1000
+          }
+        }
+      },
+      "D2": {
+        "primary": "logistic_combined",
+        "models": {
+          "rule": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  180
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4,
+              "false_positive_rate": 1.0,
+              "balanced_accuracy": 0.5,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    0,
+                    90
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "false_positive_rate": 1.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    0,
+                    90
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "false_positive_rate": 1.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_count_timing": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  133,
+                  47
+                ],
+                [
+                  42,
+                  18
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.27692307692307694,
+              "recall": 0.3,
+              "f1": 0.288,
+              "false_positive_rate": 0.2611111111111111,
+              "balanced_accuracy": 0.5194444444444445,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    61,
+                    29
+                  ],
+                  [
+                    20,
+                    10
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.2564102564102564,
+                "recall": 0.3333333333333333,
+                "f1": 0.2898550724637681,
+                "false_positive_rate": 0.32222222222222224,
+                "balanced_accuracy": 0.5055555555555555,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    72,
+                    18
+                  ],
+                  [
+                    22,
+                    8
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.3076923076923077,
+                "recall": 0.26666666666666666,
+                "f1": 0.2857142857142857,
+                "false_positive_rate": 0.2,
+                "balanced_accuracy": 0.5333333333333333,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_size": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  42,
+                  138
+                ],
+                [
+                  18,
+                  42
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.23333333333333334,
+              "recall": 0.7,
+              "f1": 0.35,
+              "false_positive_rate": 0.7666666666666667,
+              "balanced_accuracy": 0.4666666666666667,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    19,
+                    71
+                  ],
+                  [
+                    11,
+                    19
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.2111111111111111,
+                "recall": 0.6333333333333333,
+                "f1": 0.31666666666666665,
+                "false_positive_rate": 0.7888888888888889,
+                "balanced_accuracy": 0.4222222222222222,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    23,
+                    67
+                  ],
+                  [
+                    7,
+                    23
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.25555555555555554,
+                "recall": 0.7666666666666667,
+                "f1": 0.38333333333333336,
+                "false_positive_rate": 0.7444444444444445,
+                "balanced_accuracy": 0.5111111111111111,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_combined": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  93,
+                  87
+                ],
+                [
+                  31,
+                  29
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.25,
+              "recall": 0.48333333333333334,
+              "f1": 0.32954545454545453,
+              "false_positive_rate": 0.48333333333333334,
+              "balanced_accuracy": 0.5,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    53,
+                    37
+                  ],
+                  [
+                    19,
+                    11
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.22916666666666666,
+                "recall": 0.36666666666666664,
+                "f1": 0.28205128205128205,
+                "false_positive_rate": 0.4111111111111111,
+                "balanced_accuracy": 0.47777777777777775,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    40,
+                    50
+                  ],
+                  [
+                    12,
+                    18
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.2647058823529412,
+                "recall": 0.6,
+                "f1": 0.3673469387755102,
+                "false_positive_rate": 0.5555555555555556,
+                "balanced_accuracy": 0.5222222222222221,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "majority": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  60,
+                  0
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 0.5,
+              "flags": {
+                "undefined_precision": true,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    30,
+                    0
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": true,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    30,
+                    0
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": true,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "schedule_position": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  130,
+                  50
+                ],
+                [
+                  4,
+                  56
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.5283018867924528,
+              "recall": 0.9333333333333333,
+              "f1": 0.6746987951807228,
+              "false_positive_rate": 0.2777777777777778,
+              "balanced_accuracy": 0.8277777777777777,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    66,
+                    24
+                  ],
+                  [
+                    1,
+                    29
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.5471698113207547,
+                "recall": 0.9666666666666667,
+                "f1": 0.6987951807228916,
+                "false_positive_rate": 0.26666666666666666,
+                "balanced_accuracy": 0.85,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    64,
+                    26
+                  ],
+                  [
+                    3,
+                    27
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.5094339622641509,
+                "recall": 0.9,
+                "f1": 0.6506024096385542,
+                "false_positive_rate": 0.28888888888888886,
+                "balanced_accuracy": 0.8055555555555556,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          }
+        },
+        "random_reference": {
+          "precision": {
+            "mean": 0.2514835824391415,
+            "median": 0.25,
+            "p05": 0.1694915254237288,
+            "p95": 0.3333333333333333,
+            "defined": 1000
+          },
+          "recall": {
+            "mean": 0.25288333333333335,
+            "median": 0.25,
+            "p05": 0.16666666666666666,
+            "p95": 0.35,
+            "defined": 1000
+          },
+          "f1": {
+            "mean": 0.251454923790288,
+            "median": 0.25,
+            "p05": 0.16806722689075632,
+            "p95": 0.33622913954314115,
+            "defined": 1000
+          },
+          "false_positive_rate": {
+            "mean": 0.2511833333333333,
+            "median": 0.25,
+            "p05": 0.2,
+            "p95": 0.3055555555555556,
+            "defined": 1000
+          },
+          "balanced_accuracy": {
+            "mean": 0.50085,
+            "median": 0.5,
+            "p05": 0.4472222222222222,
+            "p95": 0.5555555555555556,
+            "defined": 1000
+          }
+        }
+      },
+      "D3": {
+        "primary": "rule",
+        "models": {
+          "rule": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  180
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4,
+              "false_positive_rate": 1.0,
+              "balanced_accuracy": 0.5,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    0,
+                    90
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "false_positive_rate": 1.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    0,
+                    90
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "false_positive_rate": 1.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_count_timing": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  130,
+                  50
+                ],
+                [
+                  41,
+                  19
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.2753623188405797,
+              "recall": 0.31666666666666665,
+              "f1": 0.29457364341085274,
+              "false_positive_rate": 0.2777777777777778,
+              "balanced_accuracy": 0.5194444444444444,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    54,
+                    36
+                  ],
+                  [
+                    17,
+                    13
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.2653061224489796,
+                "recall": 0.43333333333333335,
+                "f1": 0.3291139240506329,
+                "false_positive_rate": 0.4,
+                "balanced_accuracy": 0.5166666666666666,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    76,
+                    14
+                  ],
+                  [
+                    24,
+                    6
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.3,
+                "recall": 0.2,
+                "f1": 0.24,
+                "false_positive_rate": 0.15555555555555556,
+                "balanced_accuracy": 0.5222222222222223,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_size": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  0,
+                  180
+                ],
+                [
+                  0,
+                  60
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4,
+              "false_positive_rate": 1.0,
+              "balanced_accuracy": 0.5,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    0,
+                    90
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "false_positive_rate": 1.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    0,
+                    90
+                  ],
+                  [
+                    0,
+                    30
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "false_positive_rate": 1.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "logistic_combined": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  130,
+                  50
+                ],
+                [
+                  41,
+                  19
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.2753623188405797,
+              "recall": 0.31666666666666665,
+              "f1": 0.29457364341085274,
+              "false_positive_rate": 0.2777777777777778,
+              "balanced_accuracy": 0.5194444444444444,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    54,
+                    36
+                  ],
+                  [
+                    17,
+                    13
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.2653061224489796,
+                "recall": 0.43333333333333335,
+                "f1": 0.3291139240506329,
+                "false_positive_rate": 0.4,
+                "balanced_accuracy": 0.5166666666666666,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    76,
+                    14
+                  ],
+                  [
+                    24,
+                    6
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.3,
+                "recall": 0.2,
+                "f1": 0.24,
+                "false_positive_rate": 0.15555555555555556,
+                "balanced_accuracy": 0.5222222222222223,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "majority": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  180,
+                  0
+                ],
+                [
+                  60,
+                  0
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0,
+              "balanced_accuracy": 0.5,
+              "flags": {
+                "undefined_precision": true,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    30,
+                    0
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": true,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    90,
+                    0
+                  ],
+                  [
+                    30,
+                    0
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "false_positive_rate": 0.0,
+                "balanced_accuracy": 0.5,
+                "flags": {
+                  "undefined_precision": true,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          },
+          "schedule_position": {
+            "pooled": {
+              "class_order": [
+                0,
+                1
+              ],
+              "confusion_matrix": [
+                [
+                  130,
+                  50
+                ],
+                [
+                  4,
+                  56
+                ]
+              ],
+              "support": 240,
+              "positive": 60,
+              "negative": 180,
+              "prevalence": 0.25,
+              "excluded_windows": 0,
+              "precision": 0.5283018867924528,
+              "recall": 0.9333333333333333,
+              "f1": 0.6746987951807228,
+              "false_positive_rate": 0.2777777777777778,
+              "balanced_accuracy": 0.8277777777777777,
+              "flags": {
+                "undefined_precision": false,
+                "undefined_f1": false,
+                "no_positive_support": false,
+                "no_negative_support": false
+              }
+            },
+            "held_out_sessions": [
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    66,
+                    24
+                  ],
+                  [
+                    1,
+                    29
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.5471698113207547,
+                "recall": 0.9666666666666667,
+                "f1": 0.6987951807228916,
+                "false_positive_rate": 0.26666666666666666,
+                "balanced_accuracy": 0.85,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              },
+              {
+                "class_order": [
+                  0,
+                  1
+                ],
+                "confusion_matrix": [
+                  [
+                    64,
+                    26
+                  ],
+                  [
+                    3,
+                    27
+                  ]
+                ],
+                "support": 120,
+                "positive": 30,
+                "negative": 90,
+                "prevalence": 0.25,
+                "excluded_windows": 0,
+                "precision": 0.5094339622641509,
+                "recall": 0.9,
+                "f1": 0.6506024096385542,
+                "false_positive_rate": 0.28888888888888886,
+                "balanced_accuracy": 0.8055555555555556,
+                "flags": {
+                  "undefined_precision": false,
+                  "undefined_f1": false,
+                  "no_positive_support": false,
+                  "no_negative_support": false
+                }
+              }
+            ]
+          }
+        },
+        "random_reference": {
+          "precision": {
+            "mean": 0.2514835824391415,
+            "median": 0.25,
+            "p05": 0.1694915254237288,
+            "p95": 0.3333333333333333,
+            "defined": 1000
+          },
+          "recall": {
+            "mean": 0.25288333333333335,
+            "median": 0.25,
+            "p05": 0.16666666666666666,
+            "p95": 0.35,
+            "defined": 1000
+          },
+          "f1": {
+            "mean": 0.251454923790288,
+            "median": 0.25,
+            "p05": 0.16806722689075632,
+            "p95": 0.33622913954314115,
+            "defined": 1000
+          },
+          "false_positive_rate": {
+            "mean": 0.2511833333333333,
+            "median": 0.25,
+            "p05": 0.2,
+            "p95": 0.3055555555555556,
+            "defined": 1000
+          },
+          "balanced_accuracy": {
+            "mean": 0.50085,
+            "median": 0.5,
+            "p05": 0.4472222222222222,
+            "p95": 0.5555555555555556,
+            "defined": 1000
+          }
+        }
+      }
+    },
+    "privacy_gain": {
+      "B0": {
+        "f1_reduction_pp": 0.0,
+        "balanced_accuracy_reduction_pp": 0.0
+      },
+      "D1": {
+        "f1_reduction_pp": 0.0,
+        "balanced_accuracy_reduction_pp": 0.0
+      },
+      "D2": {
+        "f1_reduction_pp": 67.04545454545455,
+        "balanced_accuracy_reduction_pp": 50.0
+      },
+      "D3": {
+        "f1_reduction_pp": 60.0,
+        "balanced_accuracy_reduction_pp": 50.0
+      }
+    },
+    "costs": {
+      "all": {
+        "B0": {
+          "sessions": 8,
+          "paired_blocks": 8,
+          "primary_ipv4_bytes": {
+            "count": 8,
+            "minimum": 64104,
+            "maximum": 64712,
+            "mean": 64414.0,
+            "median": 64472.0,
+            "p95": 64656.0
+          },
+          "whole_capture_ipv4_bytes": {
+            "count": 8,
+            "minimum": 67100,
+            "maximum": 67708,
+            "mean": 67398.0,
+            "median": 67448.0,
+            "p95": 67652.0
+          },
+          "paired_overhead_percent": {
+            "count": 8,
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "p95": 0.0
+          },
+          "ratio_of_totals_overhead_percent": 0.0,
+          "event_latency_ms": {
+            "count": 240,
+            "minimum": 78.86052131652832,
+            "maximum": 231.40215873718262,
+            "mean": 91.51937961578369,
+            "median": 89.73562717437744,
+            "p95": 103.08543443679808
+          },
+          "event_latency_lower_bound_ms": {
+            "count": 240,
+            "minimum": -90.50428148077825,
+            "maximum": 115.14500592272472,
+            "mean": 36.52545496449623,
+            "median": 47.835394860496514,
+            "p95": 70.72448928917964
+          },
+          "event_latency_upper_bound_ms": {
+            "count": 240,
+            "minimum": 97.65682022009767,
+            "maximum": 404.95120759772163,
+            "mean": 146.5133042670712,
+            "median": 132.2461757696399,
+            "p95": 267.4427318172346
+          },
+          "max_clock_uncertainty_ms": 173.549048860539,
+          "session_latency_medians_ms": {
+            "count": 8,
+            "minimum": 85.33787727355957,
+            "maximum": 93.18995475769043,
+            "mean": 89.91286158561707,
+            "median": 90.19505977630615,
+            "p95": 93.05281043052673
+          },
+          "session_minimum_free_heap_bytes": {
+            "count": 8,
+            "minimum": 64,
+            "maximum": 672,
+            "mean": 278.0,
+            "median": 240.0,
+            "p95": 593.5999999999999
+          },
+          "reliability": {
+            "real_sensor_samples": 4984,
+            "valid_real_sensor_samples": 4984,
+            "invalid_real_sensor_samples": 0,
+            "genuine_publish_attempts": 1232,
+            "sent_genuine_messages": 1232,
+            "publish_failures_logged": 0,
+            "delivered_unique_messages": 1232,
+            "reading_bearing_delivered_messages": 1232,
+            "telemetry_receipts": 992,
+            "alarm_receipts": 240,
+            "invalid_receipts": 0,
+            "failed_on_device": 0,
+            "lost_after_send": 0,
+            "unexpected_receipts": 0,
+            "duplicate_message_ids": 0,
+            "actual_events": 240,
+            "events_missing": 0,
+            "unexpected_event_ids": 0,
+            "duplicate_event_receipts": 0,
+            "explicit_queue_drops": 0,
+            "missed_slots": 0,
+            "stale_telemetry_slots": 0,
+            "reconnect_successes": 0,
+            "reconnect_attempts_logged": 0,
+            "disconnected_diagnostic_samples": 0,
+            "runtime_restarts_detected": 0,
+            "tracebacks_logged": 0,
+            "distinct_delivered_sensor_samples": null,
+            "merged_event_counter": null,
+            "independent_crash_counter": null,
+            "event_bijection_verified": true,
+            "continuous_ticks_verified": true,
+            "reset_cause_observations": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "delivery_rate_percent": 100.0
+          },
+          "session_values": [
+            {
+              "ipv4_bytes": 64456,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 92.79811382293701,
+              "latency_p95_ms": 102.62839794158934,
+              "minimum_free_heap_bytes": 672
+            },
+            {
+              "ipv4_bytes": 64168,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 91.23754501342773,
+              "latency_p95_ms": 101.14208459854126,
+              "minimum_free_heap_bytes": 224
+            },
+            {
+              "ipv4_bytes": 64488,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 93.18995475769043,
+              "latency_p95_ms": 142.81065464019758,
+              "minimum_free_heap_bytes": 64
+            },
+            {
+              "ipv4_bytes": 64104,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 85.33787727355957,
+              "latency_p95_ms": 108.61198902130127,
+              "minimum_free_heap_bytes": 448
+            },
+            {
+              "ipv4_bytes": 64328,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 89.14327621459961,
+              "latency_p95_ms": 101.53257846832273,
+              "minimum_free_heap_bytes": 144
+            },
+            {
+              "ipv4_bytes": 64712,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 91.37475490570068,
+              "latency_p95_ms": 100.90155601501465,
+              "minimum_free_heap_bytes": 256
+            },
+            {
+              "ipv4_bytes": 64552,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 87.06879615783691,
+              "latency_p95_ms": 94.23723220825195,
+              "minimum_free_heap_bytes": 160
+            },
+            {
+              "ipv4_bytes": 64504,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 89.15257453918457,
+              "latency_p95_ms": 99.43209886550903,
+              "minimum_free_heap_bytes": 256
+            }
+          ]
+        },
+        "D1": {
+          "sessions": 8,
+          "paired_blocks": 8,
+          "primary_ipv4_bytes": {
+            "count": 8,
+            "minimum": 84200,
+            "maximum": 84520,
+            "mean": 84375.0,
+            "median": 84400.0,
+            "p95": 84492.0
+          },
+          "whole_capture_ipv4_bytes": {
+            "count": 8,
+            "minimum": 87732,
+            "maximum": 88052,
+            "mean": 87922.0,
+            "median": 87952.0,
+            "p95": 88038.0
+          },
+          "paired_overhead_percent": {
+            "count": 8,
+            "minimum": 30.60946965014217,
+            "maximum": 31.349057781105703,
+            "mean": 30.989307218239404,
+            "median": 30.92432421108002,
+            "p95": 31.3468414288071
+          },
+          "ratio_of_totals_overhead_percent": 30.9886049616543,
+          "event_latency_ms": {
+            "count": 240,
+            "minimum": 54.505348205566406,
+            "maximum": 200.06370544433594,
+            "mean": 84.75763400395711,
+            "median": 85.95144748687744,
+            "p95": 101.23423337936401
+          },
+          "event_latency_lower_bound_ms": {
+            "count": 240,
+            "minimum": -7.725703787971522,
+            "maximum": 152.89001472808397,
+            "mean": 39.59860381519825,
+            "median": 39.9146279527233,
+            "p95": 60.93164493429159
+          },
+          "event_latency_upper_bound_ms": {
+            "count": 240,
+            "minimum": 83.2359059819535,
+            "maximum": 247.2373961605879,
+            "mean": 129.91666419271598,
+            "median": 130.39679521500855,
+            "p95": 159.46084268109897
+          },
+          "max_clock_uncertainty_ms": 65.74701077954867,
+          "session_latency_medians_ms": {
+            "count": 8,
+            "minimum": 83.44900608062744,
+            "maximum": 90.86465835571289,
+            "mean": 86.81121468544006,
+            "median": 86.73614263534546,
+            "p95": 90.16066193580627
+          },
+          "session_minimum_free_heap_bytes": {
+            "count": 8,
+            "minimum": 96,
+            "maximum": 560,
+            "mean": 322.0,
+            "median": 312.0,
+            "p95": 543.1999999999999
+          },
+          "reliability": {
+            "real_sensor_samples": 4984,
+            "valid_real_sensor_samples": 4984,
+            "invalid_real_sensor_samples": 0,
+            "genuine_publish_attempts": 1232,
+            "sent_genuine_messages": 1232,
+            "publish_failures_logged": 0,
+            "delivered_unique_messages": 1232,
+            "reading_bearing_delivered_messages": 1232,
+            "telemetry_receipts": 992,
+            "alarm_receipts": 240,
+            "invalid_receipts": 0,
+            "failed_on_device": 0,
+            "lost_after_send": 0,
+            "unexpected_receipts": 0,
+            "duplicate_message_ids": 0,
+            "actual_events": 240,
+            "events_missing": 0,
+            "unexpected_event_ids": 0,
+            "duplicate_event_receipts": 0,
+            "explicit_queue_drops": 0,
+            "missed_slots": 0,
+            "stale_telemetry_slots": 0,
+            "reconnect_successes": 0,
+            "reconnect_attempts_logged": 0,
+            "disconnected_diagnostic_samples": 0,
+            "runtime_restarts_detected": 0,
+            "tracebacks_logged": 0,
+            "distinct_delivered_sensor_samples": null,
+            "merged_event_counter": null,
+            "independent_crash_counter": null,
+            "event_bijection_verified": true,
+            "continuous_ticks_verified": true,
+            "reset_cause_observations": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "delivery_rate_percent": 100.0
+          },
+          "session_values": [
+            {
+              "ipv4_bytes": 84400,
+              "overhead_percent": 30.942037979396797,
+              "latency_median_ms": 87.02337741851807,
+              "latency_p95_ms": 94.36599016189574,
+              "minimum_free_heap_bytes": 320
+            },
+            {
+              "ipv4_bytes": 84280,
+              "overhead_percent": 31.342725345966837,
+              "latency_median_ms": 90.86465835571289,
+              "latency_p95_ms": 105.90842962265013,
+              "minimum_free_heap_bytes": 512
+            },
+            {
+              "ipv4_bytes": 84400,
+              "overhead_percent": 30.877062399206054,
+              "latency_median_ms": 88.85324001312256,
+              "latency_p95_ms": 105.39069175720213,
+              "minimum_free_heap_bytes": 128
+            },
+            {
+              "ipv4_bytes": 84200,
+              "overhead_percent": 31.349057781105703,
+              "latency_median_ms": 86.44890785217285,
+              "latency_p95_ms": 97.20302820205686,
+              "minimum_free_heap_bytes": 304
+            },
+            {
+              "ipv4_bytes": 84320,
+              "overhead_percent": 31.078224101479915,
+              "latency_median_ms": 85.95144748687744,
+              "latency_p95_ms": 100.12522935867308,
+              "minimum_free_heap_bytes": 224
+            },
+            {
+              "ipv4_bytes": 84520,
+              "overhead_percent": 30.60946965014217,
+              "latency_median_ms": 83.44900608062744,
+              "latency_p95_ms": 97.41344451904295,
+              "minimum_free_heap_bytes": 96
+            },
+            {
+              "ipv4_bytes": 84440,
+              "overhead_percent": 30.809270045854504,
+              "latency_median_ms": 83.56010913848877,
+              "latency_p95_ms": 94.86374855041502,
+              "minimum_free_heap_bytes": 432
+            },
+            {
+              "ipv4_bytes": 84440,
+              "overhead_percent": 30.906610442763238,
+              "latency_median_ms": 88.33897113800049,
+              "latency_p95_ms": 98.0437397956848,
+              "minimum_free_heap_bytes": 560
+            }
+          ]
+        },
+        "D2": {
+          "sessions": 8,
+          "paired_blocks": 8,
+          "primary_ipv4_bytes": {
+            "count": 8,
+            "minimum": 52256,
+            "maximum": 52304,
+            "mean": 52286.0,
+            "median": 52288.0,
+            "p95": 52304.0
+          },
+          "whole_capture_ipv4_bytes": {
+            "count": 8,
+            "minimum": 55228,
+            "maximum": 55300,
+            "mean": 55267.0,
+            "median": 55264.0,
+            "p95": 55300.0
+          },
+          "paired_overhead_percent": {
+            "count": 8,
+            "minimum": -19.24836197304982,
+            "maximum": -18.40758767003619,
+            "mean": -18.827453092920333,
+            "median": -18.910526732239347,
+            "p95": -18.444797338970723
+          },
+          "ratio_of_totals_overhead_percent": -18.828205048591922,
+          "event_latency_ms": {
+            "count": 240,
+            "minimum": 1046.6861724853516,
+            "maximum": 5044.0216064453125,
+            "mean": 2895.0581669807434,
+            "median": 3048.994302749634,
+            "p95": 5034.615612030029
+          },
+          "event_latency_lower_bound_ms": {
+            "count": 240,
+            "minimum": 982.7831013793659,
+            "maximum": 4989.440054727649,
+            "mean": 2842.117127675531,
+            "median": 2990.5822289205134,
+            "p95": 4983.538561490215
+          },
+          "event_latency_upper_bound_ms": {
+            "count": 240,
+            "minimum": 1099.6328683501158,
+            "maximum": 5107.924677551298,
+            "mean": 2947.999206285956,
+            "median": 3101.105766257777,
+            "p95": 5088.056303680449
+          },
+          "max_clock_uncertainty_ms": 63.90307110598567,
+          "session_latency_medians_ms": {
+            "count": 8,
+            "minimum": 2060.59467792511,
+            "maximum": 3548.8518476486206,
+            "mean": 2685.4585111141205,
+            "median": 2576.4461755752563,
+            "p95": 3376.0170757770534
+          },
+          "session_minimum_free_heap_bytes": {
+            "count": 8,
+            "minimum": 21328,
+            "maximum": 21360,
+            "mean": 21340.0,
+            "median": 21328.0,
+            "p95": 21360.0
+          },
+          "reliability": {
+            "real_sensor_samples": 4984,
+            "valid_real_sensor_samples": 4984,
+            "invalid_real_sensor_samples": 0,
+            "genuine_publish_attempts": 992,
+            "sent_genuine_messages": 992,
+            "publish_failures_logged": 0,
+            "delivered_unique_messages": 992,
+            "reading_bearing_delivered_messages": 992,
+            "telemetry_receipts": 752,
+            "alarm_receipts": 240,
+            "invalid_receipts": 0,
+            "failed_on_device": 0,
+            "lost_after_send": 0,
+            "unexpected_receipts": 0,
+            "duplicate_message_ids": 0,
+            "actual_events": 240,
+            "events_missing": 0,
+            "unexpected_event_ids": 0,
+            "duplicate_event_receipts": 0,
+            "explicit_queue_drops": 0,
+            "missed_slots": 0,
+            "stale_telemetry_slots": 0,
+            "reconnect_successes": 0,
+            "reconnect_attempts_logged": 0,
+            "disconnected_diagnostic_samples": 0,
+            "runtime_restarts_detected": 0,
+            "tracebacks_logged": 0,
+            "distinct_delivered_sensor_samples": null,
+            "merged_event_counter": null,
+            "independent_crash_counter": null,
+            "event_bijection_verified": true,
+            "continuous_ticks_verified": true,
+            "reset_cause_observations": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "delivery_rate_percent": 100.0
+          },
+          "session_values": [
+            {
+              "ipv4_bytes": 52288,
+              "overhead_percent": -18.877994290678913,
+              "latency_median_ms": 2060.9970092773438,
+              "latency_p95_ms": 5032.186579704285,
+              "minimum_free_heap_bytes": 21328
+            },
+            {
+              "ipv4_bytes": 52288,
+              "overhead_percent": -18.513901009849146,
+              "latency_median_ms": 3054.744839668274,
+              "latency_p95_ms": 5035.572457313538,
+              "minimum_free_heap_bytes": 21360
+            },
+            {
+              "ipv4_bytes": 52272,
+              "overhead_percent": -18.943059173799778,
+              "latency_median_ms": 3055.0382137298584,
+              "latency_p95_ms": 5033.199787139893,
+              "minimum_free_heap_bytes": 21360
+            },
+            {
+              "ipv4_bytes": 52304,
+              "overhead_percent": -18.40758767003619,
+              "latency_median_ms": 3548.8518476486206,
+              "latency_p95_ms": 5030.869424343109,
+              "minimum_free_heap_bytes": 21328
+            },
+            {
+              "ipv4_bytes": 52304,
+              "overhead_percent": -18.691705011814452,
+              "latency_median_ms": 2569.097399711609,
+              "latency_p95_ms": 5036.994302272797,
+              "minimum_free_heap_bytes": 21360
+            },
+            {
+              "ipv4_bytes": 52256,
+              "overhead_percent": -19.24836197304982,
+              "latency_median_ms": 2583.794951438904,
+              "latency_p95_ms": 4624.691176414487,
+              "minimum_free_heap_bytes": 21328
+            },
+            {
+              "ipv4_bytes": 52304,
+              "overhead_percent": -18.973850539100262,
+              "latency_median_ms": 2550.5491495132446,
+              "latency_p95_ms": 5026.237058639526,
+              "minimum_free_heap_bytes": 21328
+            },
+            {
+              "ipv4_bytes": 52272,
+              "overhead_percent": -18.963165075034105,
+              "latency_median_ms": 2060.59467792511,
+              "latency_p95_ms": 5033.466279506683,
+              "minimum_free_heap_bytes": 21328
+            }
+          ]
+        },
+        "D3": {
+          "sessions": 8,
+          "paired_blocks": 8,
+          "primary_ipv4_bytes": {
+            "count": 8,
+            "minimum": 67680,
+            "maximum": 67680,
+            "mean": 67680.0,
+            "median": 67680.0,
+            "p95": 67680.0
+          },
+          "whole_capture_ipv4_bytes": {
+            "count": 8,
+            "minimum": 71212,
+            "maximum": 71252,
+            "mean": 71247.0,
+            "median": 71252.0,
+            "p95": 71252.0
+          },
+          "paired_overhead_percent": {
+            "count": 8,
+            "minimum": 4.586475460501916,
+            "maximum": 5.578435043055036,
+            "mean": 5.0712361855394725,
+            "median": 4.975809914833182,
+            "p95": 5.541579337018312
+          },
+          "ratio_of_totals_overhead_percent": 5.0703263265749685,
+          "event_latency_ms": {
+            "count": 240,
+            "minimum": 1048.0406284332275,
+            "maximum": 5064.564228057861,
+            "mean": 2895.4454640547433,
+            "median": 3051.4060258865356,
+            "p95": 5034.241354465485
+          },
+          "event_latency_lower_bound_ms": {
+            "count": 240,
+            "minimum": 989.1408641309429,
+            "maximum": 5015.040850852867,
+            "mean": 2841.7503623903385,
+            "median": 2997.386075960432,
+            "p95": 4982.378093070631
+          },
+          "event_latency_upper_bound_ms": {
+            "count": 240,
+            "minimum": 1101.7406663010004,
+            "maximum": 5115.420969930372,
+            "mean": 2949.1405657191485,
+            "median": 3102.225895521431,
+            "p95": 5087.987496454869
+          },
+          "max_clock_uncertainty_ms": 62.691334965736836,
+          "session_latency_medians_ms": {
+            "count": 8,
+            "minimum": 2062.8849267959595,
+            "maximum": 3563.5721683502197,
+            "mean": 2684.648483991623,
+            "median": 2560.2740049362183,
+            "p95": 3386.397093534469
+          },
+          "session_minimum_free_heap_bytes": {
+            "count": 8,
+            "minimum": 21456,
+            "maximum": 21648,
+            "mean": 21500.0,
+            "median": 21488.0,
+            "p95": 21603.2
+          },
+          "reliability": {
+            "real_sensor_samples": 4984,
+            "valid_real_sensor_samples": 4984,
+            "invalid_real_sensor_samples": 0,
+            "genuine_publish_attempts": 992,
+            "sent_genuine_messages": 992,
+            "publish_failures_logged": 0,
+            "delivered_unique_messages": 992,
+            "reading_bearing_delivered_messages": 992,
+            "telemetry_receipts": 752,
+            "alarm_receipts": 240,
+            "invalid_receipts": 0,
+            "failed_on_device": 0,
+            "lost_after_send": 0,
+            "unexpected_receipts": 0,
+            "duplicate_message_ids": 0,
+            "actual_events": 240,
+            "events_missing": 0,
+            "unexpected_event_ids": 0,
+            "duplicate_event_receipts": 0,
+            "explicit_queue_drops": 0,
+            "missed_slots": 0,
+            "stale_telemetry_slots": 0,
+            "reconnect_successes": 0,
+            "reconnect_attempts_logged": 0,
+            "disconnected_diagnostic_samples": 0,
+            "runtime_restarts_detected": 0,
+            "tracebacks_logged": 0,
+            "distinct_delivered_sensor_samples": null,
+            "merged_event_counter": null,
+            "independent_crash_counter": null,
+            "event_bijection_verified": true,
+            "continuous_ticks_verified": true,
+            "reset_cause_observations": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "delivery_rate_percent": 100.0
+          },
+          "session_values": [
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 5.0018617351371475,
+              "latency_median_ms": 2062.8849267959595,
+              "latency_p95_ms": 5034.179222583771,
+              "minimum_free_heap_bytes": 21648
+            },
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 5.473133025807256,
+              "latency_median_ms": 3057.357668876648,
+              "latency_p95_ms": 5036.62269115448,
+              "minimum_free_heap_bytes": 21488
+            },
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 4.949758094529215,
+              "latency_median_ms": 3053.691029548645,
+              "latency_p95_ms": 5034.5457553863525,
+              "minimum_free_heap_bytes": 21520
+            },
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 5.578435043055036,
+              "latency_median_ms": 3563.5721683502197,
+              "latency_p95_ms": 5039.57896232605,
+              "minimum_free_heap_bytes": 21456
+            },
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 5.210794677278946,
+              "latency_median_ms": 2561.403274536133,
+              "latency_p95_ms": 5034.5033168792725,
+              "minimum_free_heap_bytes": 21488
+            },
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 4.586475460501916,
+              "latency_median_ms": 2559.1447353363037,
+              "latency_p95_ms": 4595.182025432584,
+              "minimum_free_heap_bytes": 21456
+            },
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 4.845705787582104,
+              "latency_median_ms": 2553.362727165222,
+              "latency_p95_ms": 5024.641370773315,
+              "minimum_free_heap_bytes": 21456
+            },
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 4.92372566042416,
+              "latency_median_ms": 2065.7713413238525,
+              "latency_p95_ms": 5031.866252422333,
+              "minimum_free_heap_bytes": 21488
+            }
+          ]
+        }
+      },
+      "test": {
+        "B0": {
+          "sessions": 2,
+          "paired_blocks": 2,
+          "primary_ipv4_bytes": {
+            "count": 2,
+            "minimum": 64504,
+            "maximum": 64552,
+            "mean": 64528.0,
+            "median": 64528.0,
+            "p95": 64549.6
+          },
+          "whole_capture_ipv4_bytes": {
+            "count": 2,
+            "minimum": 67500,
+            "maximum": 67548,
+            "mean": 67524.0,
+            "median": 67524.0,
+            "p95": 67545.6
+          },
+          "paired_overhead_percent": {
+            "count": 2,
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "mean": 0.0,
+            "median": 0.0,
+            "p95": 0.0
+          },
+          "ratio_of_totals_overhead_percent": 0.0,
+          "event_latency_ms": {
+            "count": 60,
+            "minimum": 80.41262626647949,
+            "maximum": 102.45513916015625,
+            "mean": 88.62011035283406,
+            "median": 87.8535509109497,
+            "p95": 96.44968509674071
+          },
+          "event_latency_lower_bound_ms": {
+            "count": 60,
+            "minimum": 35.305607507664014,
+            "maximum": 79.07142837609373,
+            "mean": 56.370189879185595,
+            "median": 59.183962239669405,
+            "p95": 75.92996557320677
+          },
+          "event_latency_upper_bound_ms": {
+            "count": 60,
+            "minimum": 97.65682022009767,
+            "maximum": 149.71078615383502,
+            "mean": 120.87003082648253,
+            "median": 121.68835888917582,
+            "p95": 143.2142851849019
+          },
+          "max_clock_uncertainty_ms": 47.25564699367876,
+          "session_latency_medians_ms": {
+            "count": 2,
+            "minimum": 87.06879615783691,
+            "maximum": 89.15257453918457,
+            "mean": 88.11068534851074,
+            "median": 88.11068534851074,
+            "p95": 89.04838562011719
+          },
+          "session_minimum_free_heap_bytes": {
+            "count": 2,
+            "minimum": 160,
+            "maximum": 256,
+            "mean": 208.0,
+            "median": 208.0,
+            "p95": 251.2
+          },
+          "reliability": {
+            "real_sensor_samples": 1246,
+            "valid_real_sensor_samples": 1246,
+            "invalid_real_sensor_samples": 0,
+            "genuine_publish_attempts": 308,
+            "sent_genuine_messages": 308,
+            "publish_failures_logged": 0,
+            "delivered_unique_messages": 308,
+            "reading_bearing_delivered_messages": 308,
+            "telemetry_receipts": 248,
+            "alarm_receipts": 60,
+            "invalid_receipts": 0,
+            "failed_on_device": 0,
+            "lost_after_send": 0,
+            "unexpected_receipts": 0,
+            "duplicate_message_ids": 0,
+            "actual_events": 60,
+            "events_missing": 0,
+            "unexpected_event_ids": 0,
+            "duplicate_event_receipts": 0,
+            "explicit_queue_drops": 0,
+            "missed_slots": 0,
+            "stale_telemetry_slots": 0,
+            "reconnect_successes": 0,
+            "reconnect_attempts_logged": 0,
+            "disconnected_diagnostic_samples": 0,
+            "runtime_restarts_detected": 0,
+            "tracebacks_logged": 0,
+            "distinct_delivered_sensor_samples": null,
+            "merged_event_counter": null,
+            "independent_crash_counter": null,
+            "event_bijection_verified": true,
+            "continuous_ticks_verified": true,
+            "reset_cause_observations": [
+              null,
+              null
+            ],
+            "delivery_rate_percent": 100.0
+          },
+          "session_values": [
+            {
+              "ipv4_bytes": 64552,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 87.06879615783691,
+              "latency_p95_ms": 94.23723220825195,
+              "minimum_free_heap_bytes": 160
+            },
+            {
+              "ipv4_bytes": 64504,
+              "overhead_percent": 0.0,
+              "latency_median_ms": 89.15257453918457,
+              "latency_p95_ms": 99.43209886550903,
+              "minimum_free_heap_bytes": 256
+            }
+          ]
+        },
+        "D1": {
+          "sessions": 2,
+          "paired_blocks": 2,
+          "primary_ipv4_bytes": {
+            "count": 2,
+            "minimum": 84440,
+            "maximum": 84440,
+            "mean": 84440.0,
+            "median": 84440.0,
+            "p95": 84440.0
+          },
+          "whole_capture_ipv4_bytes": {
+            "count": 2,
+            "minimum": 87972,
+            "maximum": 88012,
+            "mean": 87992.0,
+            "median": 87992.0,
+            "p95": 88010.0
+          },
+          "paired_overhead_percent": {
+            "count": 2,
+            "minimum": 30.809270045854504,
+            "maximum": 30.906610442763238,
+            "mean": 30.85794024430887,
+            "median": 30.85794024430887,
+            "p95": 30.9017434229178
+          },
+          "ratio_of_totals_overhead_percent": 30.857922142325812,
+          "event_latency_ms": {
+            "count": 60,
+            "minimum": 56.59770965576172,
+            "maximum": 120.6674575805664,
+            "mean": 84.41812594731648,
+            "median": 84.49995517730713,
+            "p95": 97.46155738830566
+          },
+          "event_latency_lower_bound_ms": {
+            "count": 60,
+            "minimum": -7.725703787971522,
+            "maximum": 74.59170975596155,
+            "mean": 38.225522394446266,
+            "median": 31.176847969956928,
+            "p95": 65.14189400583948
+          },
+          "event_latency_upper_bound_ms": {
+            "count": 60,
+            "minimum": 83.2359059819535,
+            "maximum": 186.41446836011508,
+            "mean": 130.61072950018672,
+            "median": 124.1236500387711,
+            "p95": 161.4695788146744
+          },
+          "max_clock_uncertainty_ms": 65.74701077954867,
+          "session_latency_medians_ms": {
+            "count": 2,
+            "minimum": 83.56010913848877,
+            "maximum": 88.33897113800049,
+            "mean": 85.94954013824463,
+            "median": 85.94954013824463,
+            "p95": 88.1000280380249
+          },
+          "session_minimum_free_heap_bytes": {
+            "count": 2,
+            "minimum": 432,
+            "maximum": 560,
+            "mean": 496.0,
+            "median": 496.0,
+            "p95": 553.6
+          },
+          "reliability": {
+            "real_sensor_samples": 1246,
+            "valid_real_sensor_samples": 1246,
+            "invalid_real_sensor_samples": 0,
+            "genuine_publish_attempts": 308,
+            "sent_genuine_messages": 308,
+            "publish_failures_logged": 0,
+            "delivered_unique_messages": 308,
+            "reading_bearing_delivered_messages": 308,
+            "telemetry_receipts": 248,
+            "alarm_receipts": 60,
+            "invalid_receipts": 0,
+            "failed_on_device": 0,
+            "lost_after_send": 0,
+            "unexpected_receipts": 0,
+            "duplicate_message_ids": 0,
+            "actual_events": 60,
+            "events_missing": 0,
+            "unexpected_event_ids": 0,
+            "duplicate_event_receipts": 0,
+            "explicit_queue_drops": 0,
+            "missed_slots": 0,
+            "stale_telemetry_slots": 0,
+            "reconnect_successes": 0,
+            "reconnect_attempts_logged": 0,
+            "disconnected_diagnostic_samples": 0,
+            "runtime_restarts_detected": 0,
+            "tracebacks_logged": 0,
+            "distinct_delivered_sensor_samples": null,
+            "merged_event_counter": null,
+            "independent_crash_counter": null,
+            "event_bijection_verified": true,
+            "continuous_ticks_verified": true,
+            "reset_cause_observations": [
+              null,
+              null
+            ],
+            "delivery_rate_percent": 100.0
+          },
+          "session_values": [
+            {
+              "ipv4_bytes": 84440,
+              "overhead_percent": 30.809270045854504,
+              "latency_median_ms": 83.56010913848877,
+              "latency_p95_ms": 94.86374855041502,
+              "minimum_free_heap_bytes": 432
+            },
+            {
+              "ipv4_bytes": 84440,
+              "overhead_percent": 30.906610442763238,
+              "latency_median_ms": 88.33897113800049,
+              "latency_p95_ms": 98.0437397956848,
+              "minimum_free_heap_bytes": 560
+            }
+          ]
+        },
+        "D2": {
+          "sessions": 2,
+          "paired_blocks": 2,
+          "primary_ipv4_bytes": {
+            "count": 2,
+            "minimum": 52272,
+            "maximum": 52304,
+            "mean": 52288.0,
+            "median": 52288.0,
+            "p95": 52302.4
+          },
+          "whole_capture_ipv4_bytes": {
+            "count": 2,
+            "minimum": 55268,
+            "maximum": 55300,
+            "mean": 55284.0,
+            "median": 55284.0,
+            "p95": 55298.4
+          },
+          "paired_overhead_percent": {
+            "count": 2,
+            "minimum": -18.973850539100262,
+            "maximum": -18.963165075034105,
+            "mean": -18.968507807067184,
+            "median": -18.968507807067184,
+            "p95": -18.963699348237412
+          },
+          "ratio_of_totals_overhead_percent": -18.968509794197868,
+          "event_latency_ms": {
+            "count": 60,
+            "minimum": 1049.1139888763428,
+            "maximum": 5037.440299987793,
+            "mean": 2718.566373984019,
+            "median": 2060.59467792511,
+            "p95": 5033.19388628006
+          },
+          "event_latency_lower_bound_ms": {
+            "count": 60,
+            "minimum": 996.1929123240882,
+            "maximum": 4984.519223435538,
+            "mean": 2665.241825673219,
+            "median": 2006.866657855764,
+            "p95": 4979.465866210714
+          },
+          "event_latency_upper_bound_ms": {
+            "count": 60,
+            "minimum": 1102.0350654285974,
+            "maximum": 5090.361376540048,
+            "mean": 2771.890922294819,
+            "median": 2114.3226979944557,
+            "p95": 5086.921906349406
+          },
+          "max_clock_uncertainty_ms": 53.7280200693456,
+          "session_latency_medians_ms": {
+            "count": 2,
+            "minimum": 2060.59467792511,
+            "maximum": 2550.5491495132446,
+            "mean": 2305.5719137191772,
+            "median": 2305.5719137191772,
+            "p95": 2526.051425933838
+          },
+          "session_minimum_free_heap_bytes": {
+            "count": 2,
+            "minimum": 21328,
+            "maximum": 21328,
+            "mean": 21328.0,
+            "median": 21328.0,
+            "p95": 21328.0
+          },
+          "reliability": {
+            "real_sensor_samples": 1246,
+            "valid_real_sensor_samples": 1246,
+            "invalid_real_sensor_samples": 0,
+            "genuine_publish_attempts": 248,
+            "sent_genuine_messages": 248,
+            "publish_failures_logged": 0,
+            "delivered_unique_messages": 248,
+            "reading_bearing_delivered_messages": 248,
+            "telemetry_receipts": 188,
+            "alarm_receipts": 60,
+            "invalid_receipts": 0,
+            "failed_on_device": 0,
+            "lost_after_send": 0,
+            "unexpected_receipts": 0,
+            "duplicate_message_ids": 0,
+            "actual_events": 60,
+            "events_missing": 0,
+            "unexpected_event_ids": 0,
+            "duplicate_event_receipts": 0,
+            "explicit_queue_drops": 0,
+            "missed_slots": 0,
+            "stale_telemetry_slots": 0,
+            "reconnect_successes": 0,
+            "reconnect_attempts_logged": 0,
+            "disconnected_diagnostic_samples": 0,
+            "runtime_restarts_detected": 0,
+            "tracebacks_logged": 0,
+            "distinct_delivered_sensor_samples": null,
+            "merged_event_counter": null,
+            "independent_crash_counter": null,
+            "event_bijection_verified": true,
+            "continuous_ticks_verified": true,
+            "reset_cause_observations": [
+              null,
+              null
+            ],
+            "delivery_rate_percent": 100.0
+          },
+          "session_values": [
+            {
+              "ipv4_bytes": 52304,
+              "overhead_percent": -18.973850539100262,
+              "latency_median_ms": 2550.5491495132446,
+              "latency_p95_ms": 5026.237058639526,
+              "minimum_free_heap_bytes": 21328
+            },
+            {
+              "ipv4_bytes": 52272,
+              "overhead_percent": -18.963165075034105,
+              "latency_median_ms": 2060.59467792511,
+              "latency_p95_ms": 5033.466279506683,
+              "minimum_free_heap_bytes": 21328
+            }
+          ]
+        },
+        "D3": {
+          "sessions": 2,
+          "paired_blocks": 2,
+          "primary_ipv4_bytes": {
+            "count": 2,
+            "minimum": 67680,
+            "maximum": 67680,
+            "mean": 67680.0,
+            "median": 67680.0,
+            "p95": 67680.0
+          },
+          "whole_capture_ipv4_bytes": {
+            "count": 2,
+            "minimum": 71212,
+            "maximum": 71252,
+            "mean": 71232.0,
+            "median": 71232.0,
+            "p95": 71250.0
+          },
+          "paired_overhead_percent": {
+            "count": 2,
+            "minimum": 4.845705787582104,
+            "maximum": 4.92372566042416,
+            "mean": 4.884715724003132,
+            "median": 4.884715724003132,
+            "p95": 4.919824666782057
+          },
+          "ratio_of_totals_overhead_percent": 4.884701214976444,
+          "event_latency_ms": {
+            "count": 60,
+            "minimum": 1048.0406284332275,
+            "maximum": 5035.192251205444,
+            "mean": 2721.0325638453164,
+            "median": 2065.7713413238525,
+            "p95": 5029.187345504761
+          },
+          "event_latency_lower_bound_ms": {
+            "count": 60,
+            "minimum": 992.4650429533106,
+            "maximum": 4986.7117724719465,
+            "mean": 2669.0045317386093,
+            "median": 2017.2908625903547,
+            "p95": 4979.693289786857
+          },
+          "event_latency_upper_bound_ms": {
+            "count": 60,
+            "minimum": 1101.9265331921158,
+            "maximum": 5086.346602554502,
+            "mean": 2773.060595952024,
+            "median": 2114.2518200573504,
+            "p95": 5082.004737556079
+          },
+          "max_clock_uncertainty_ms": 55.575585479917,
+          "session_latency_medians_ms": {
+            "count": 2,
+            "minimum": 2065.7713413238525,
+            "maximum": 2553.362727165222,
+            "mean": 2309.5670342445374,
+            "median": 2309.5670342445374,
+            "p95": 2528.9831578731537
+          },
+          "session_minimum_free_heap_bytes": {
+            "count": 2,
+            "minimum": 21456,
+            "maximum": 21488,
+            "mean": 21472.0,
+            "median": 21472.0,
+            "p95": 21486.4
+          },
+          "reliability": {
+            "real_sensor_samples": 1246,
+            "valid_real_sensor_samples": 1246,
+            "invalid_real_sensor_samples": 0,
+            "genuine_publish_attempts": 248,
+            "sent_genuine_messages": 248,
+            "publish_failures_logged": 0,
+            "delivered_unique_messages": 248,
+            "reading_bearing_delivered_messages": 248,
+            "telemetry_receipts": 188,
+            "alarm_receipts": 60,
+            "invalid_receipts": 0,
+            "failed_on_device": 0,
+            "lost_after_send": 0,
+            "unexpected_receipts": 0,
+            "duplicate_message_ids": 0,
+            "actual_events": 60,
+            "events_missing": 0,
+            "unexpected_event_ids": 0,
+            "duplicate_event_receipts": 0,
+            "explicit_queue_drops": 0,
+            "missed_slots": 0,
+            "stale_telemetry_slots": 0,
+            "reconnect_successes": 0,
+            "reconnect_attempts_logged": 0,
+            "disconnected_diagnostic_samples": 0,
+            "runtime_restarts_detected": 0,
+            "tracebacks_logged": 0,
+            "distinct_delivered_sensor_samples": null,
+            "merged_event_counter": null,
+            "independent_crash_counter": null,
+            "event_bijection_verified": true,
+            "continuous_ticks_verified": true,
+            "reset_cause_observations": [
+              null,
+              null
+            ],
+            "delivery_rate_percent": 100.0
+          },
+          "session_values": [
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 4.845705787582104,
+              "latency_median_ms": 2553.362727165222,
+              "latency_p95_ms": 5024.641370773315,
+              "minimum_free_heap_bytes": 21456
+            },
+            {
+              "ipv4_bytes": 67680,
+              "overhead_percent": 4.92372566042416,
+              "latency_median_ms": 2065.7713413238525,
+              "latency_p95_ms": 5031.866252422333,
+              "minimum_free_heap_bytes": 21488
+            }
+          ]
+        }
+      }
+    },
+    "limitations": [
+      "Two held-out sessions per mode; descriptive results, no population confidence intervals.",
+      "Simulated workload onsets and PC-capture observer proxy; no general privacy claim.",
+      "Latency clock bounds are calibration uncertainty, not statistical confidence intervals.",
+      "Bandwidth uses a 600 s interval; heap and reliability cover whole sessions.",
+      "Accepted healthy recordings do not establish deployment failure rates.",
+      "Sampled free heap does not measure transient allocation peaks; null counters are unmeasured.",
+      "Energy, radio power and Wi-Fi airtime are unmeasured.",
+      "D3's always-positive primary has no observed discrimination despite nonzero F1."
+    ]
+  },
+  "checks": {
+    "physical_application_fresh_audit": true,
+    "m23_saved_artifact_bindings": true,
+    "presenter_script_saved": true,
+    "recovery_steps_saved": true
+  },
+  "limitations": [
+    "M23 independent audit is saved evidence; M26 checks its bound public artifacts, not a fresh model/cost rebuild.",
+    "Physical LED observation belongs to the accepted historical session, not the recent four-mode demo.",
+    "Recent D1-D3 strict live replay failures remain unchanged; supplementary slides are explicitly qualified.",
+    "No new video, live presentation, onset accuracy or physical LED observation is claimed.",
+    "M27 peer reproduction and Gate 5 remain open."
+  ],
+  "slides": 8
+}

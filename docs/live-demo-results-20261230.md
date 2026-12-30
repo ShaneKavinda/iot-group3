@@ -101,8 +101,10 @@ preserved. Reproduce into new directories from the repository root:
 Existing output directories are refused. Original captures and frozen models
 must be available locally; analysis is offline and starts no hardware. The
 earlier `results/live_demo_20261230/` includes stopped runs and is not pooled
-here. M23 results remain unchanged. M26 remains open because strict replay
-and the remaining demonstration deliverables are not all accepted.
+here. M23 results remain unchanged. At this analysis stage M26 was still open.
+The subsequent [M26 preparation](M26-preparation.md) uses accepted historical
+physical evidence and controlled comparisons, with this recent collection as
+qualified supplementary evidence. Its failed strict replay flags remain unchanged.
 
 Validation: syntax checks and four focused analysis tests passed. The full host
 suite ran 446 tests with 13 skips and no failures (exit code zero). Regenerating
