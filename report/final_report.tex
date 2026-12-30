@@ -283,9 +283,9 @@ We implemented two kinds of attackers. One is to compare a feature with a thresh
 
 \subsection{Experimental Workload}
 
-A sensor alone does not produce enough alarms at controlled times for a repeatable experiment. We therefore generated event schedules from a random seed. During a recording, the device continues to read the real sensor, but the temperature given to the alarm logic follows the schedule. The filter, threshold detection, LED control, and publication code are the same as in normal operation. The alarms in these experiments are thus simulated, while the board, the sensor readings, and the encrypted network traffic are real.
+A sensor will not produce sufficient alarms within a controlled time to do a reproducible experiment. We therefore generated event schedules from a random seed. During a recording, the device continues to read the real sensor, but the temperature given to the alarm logic follows the schedule. The filter, threshold detection, LED control, and publication code are the same as in normal operation. In these experiments, the board, sensor readings, and encrypted network traffic are real; only the alarms are artificial.
 
-Each recording lasts 600 seconds, excluding the warm-up, and contains 15 alarm periods. This gives 30 state changes, because each period has one activation and one clearing.
+Each recording lasts 600 seconds, with no warm-up and 15 alarm periods. There are 30 state changes because each interval has an activation and a deactivation.
 
 \subsection{Implementation Phases}
 
@@ -296,7 +296,8 @@ The project was carried out in five phases:
     \item Establish MQTT communication over TLS.
     \item Implement the passive traffic inference experiment.
     \item Implement the traffic obfuscation defenses.
-    \item Evaluate inference success and communication performance. The protocol and the pilot recordings are complete, and the final recordings remain to be collected.
+    \item Evaluate inference success and communication performance. All 32 final recordings were accepted; frozen attacker evaluation, cost accounting, and consolidated comparison were independently reproduced.
+(M20–M23).
 \end{enumerate}
 
 \section{Evaluation}
