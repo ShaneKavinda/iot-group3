@@ -302,7 +302,7 @@ The project was carried out in five phases:
 
 \section{Evaluation}
 
-The evaluation measures how far each defense reduces event inference and what it costs in bandwidth, latency, memory, and reliability. We evaluated the system in two stages. The first stage tested the attack against the unprotected baseline. The second stage applies the same method to all four modes under a protocol that was fixed before the final recordings.
+We evaluate each defense's ability to restrict event inference and the defenses' cost in terms of bandwidth, latency, memory, and reliability. The system was evaluated in two phases. The first stage tested the attack against the unprotected baseline. The second stage used the same method for all four modes under a protocol that was fixed before the final recordings.
 
 \subsection{Privacy Metrics}
 
@@ -311,12 +311,13 @@ The evaluation measures how far each defense reduces event inference and what it
     \item \textbf{Recall:} the share of real events that the attacker found.
     \item \textbf{F1-score:} the harmonic mean of precision and recall.
     \item \textbf{False-positive rate:} the share of event-free windows that the attacker marked as events.
-    \item \textbf{Balanced accuracy:} the mean of the recall for event windows and the recall for event-free windows. A value of 0.5 corresponds to guessing.
+    \item \textbf{Balanced accuracy:} the mean of the recall for event windows and the recall for event-free windows.
+A value of 0.5 corresponds to guessing.
 \end{itemize}
 
 Plain accuracy is misleading here because only 25\% of the windows contain an event. An attacker who never predicts an event would still be correct in 75\% of the windows. We therefore use F1 and balanced accuracy as the main measures.
 
-We compare each attacker with three references. The first always predicts that no event occurred. The second guesses at random with the event frequency of the training data. The third uses only the position of a window in the event schedule and ignores the traffic. The last reference is necessary because our schedules contain one alarm period in every 40 seconds, which makes the events partly predictable. We added it after the baseline test had been scored, and it did not influence the choice of any attacker.
+We evaluate baselines for majority, random (according to the training), as well as the schedule position for each attacker. The historical M14 schedule control was added after the earlier baseline evaluation. The final M21 run tests use the training-position frequencies and cutoff selected in validation, not the realized schedule for testing. It is reported separately in the metadata traffic models. All mode model choices and predictions were fixed before seeing the final test labels.
 
 \subsection{Performance Metrics}
 
