@@ -15,8 +15,8 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
 | 3. Privacy defenses | M15-M18 | 4/4 | Four-mode integration accepted; Gate 3 passed |
 | 4. Controlled evaluation | M19-M23 | 5/5 | Frozen inference/cost comparisons and figures independently reproduced; Gate 4 passed |
-| 5. Report and demonstration | M24-M27 | 1/4 | Architecture/threat boundaries documented; report, demonstration and reproduction pending |
-| **Core total** | **M01-M27** | **24/27** | Gates 0–4 passed; Gate 5 pending |
+| 5. Report and demonstration | M24-M27 | 2/4 | Architecture and results report complete; demonstration and reproduction pending |
+| **Core total** | **M01-M27** | **25/27** | Gates 0–4 passed; Gate 5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -633,14 +633,23 @@ M25-M27 and Gate 5 remain open.
 
 ### M25 - Write the results and limitations
 
-- [ ] **Milestone complete**
-- [ ] Add actual settings, held-out metrics, overhead tables, and figures to the report.
-- [ ] Discuss residual leakage, failed defenses, latency/reliability tradeoffs, memory limits, and measurement uncertainty.
-- [ ] Attribute team responsibilities and distinguish measured findings from hypotheses or broader privacy claims.
+- [x] **Milestone complete** — results/report source and evidence checks completed, 2026-12-30.
+- [x] Add actual settings, held-out metrics, overhead tables, and figures to the report.
+- [x] Discuss residual leakage, failed defenses, latency/reliability tradeoffs, memory limits, and measurement uncertainty.
+- [x] Attribute team responsibilities and distinguish measured findings from hypotheses or broader privacy claims.
 
 **Depends on:** M23, M24.  
 **Done when:** Every result is supported by evidence, with no claim of universal privacy or unmeasured battery savings.  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex: [report/evidence index](M25-results-report.md),
+[updated LaTeX report](../report/final_report.tex) and
+[results addendum](../report/results_addendum.tex). Final primary/feature-group
+tables and six cost rows match saved M23 JSON; all 16 figure references resolve,
+20 cross-references resolve, and no TBD markers remain. All five human authors'
+recorded contributions cite Git history; AI assistance is disclosed separately.
+Controlled evaluation and the real-sensor demo retain distinct scopes and
+verification limitations. [Static checker](../pc/check_m25_report.py) passed;
+no TeX compiler was available, so PDF compilation/page-layout review remains
+unverified. M26, M27 and Gate 5 remain open.
 
 ### M26 - Prepare the live/recorded demonstration
 

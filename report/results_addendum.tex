@@ -1,0 +1,109 @@
+% M25: final session-level results, figures and separate real-sensor demo.
+\subsection{Session variation and measurement uncertainty}
+
+Both independent held-out sessions are reported, rather than treating windows
+as independent trials. Each primary confusion matrix below is pooled in the
+order TN, FP, FN, TP. Session 1/2 denotes anonymous held-out session order.
+
+\begin{table}[htbp]
+\centering
+\caption{Final primary confusion counts and both held-out session scores}
+\begin{tabular}{|l|rrrr|c|c|}
+\hline
+Mode & TN & FP & FN & TP & F1 (1 / 2) & Bal. acc. (1 / 2) \\
+\hline
+B0 & 180 & 0 & 0 & 60 & 1.0000 / 1.0000 & 1.0000 / 1.0000 \\
+D1 & 180 & 0 & 0 & 60 & 1.0000 / 1.0000 & 1.0000 / 1.0000 \\
+D2 & 93 & 87 & 31 & 29 & 0.2821 / 0.3673 & 0.4778 / 0.5222 \\
+D3 & 0 & 180 & 0 & 60 & 0.4000 / 0.4000 & 0.5000 / 0.5000 \\
+\hline
+\end{tabular}
+\end{table}
+
+The final random reference averages 1,000 fixed-seed draws; its quantiles
+describe random guesses, not uncertainty across independent sessions.
+Majority predicts no onset: F1 is 0 and balanced accuracy 0.5 in every mode.
+Calibrated latency bounds retain device/PC clock uncertainty; the maximum
+bound is 173.55 ms across all sessions and 65.75 ms in the held-out subset.
+All-session latency pools 240 observations per mode; the held-out subset has
+60. No event/window bootstrap or population confidence interval is claimed.
+
+Figure~\ref{fig:final-tradeoff} uses only the two test blocks per mode so that
+privacy and costs refer to the same population. Its mean paired overhead is
+D1 +30.86\%, D2 $-18.97$\% and D3 +4.88\%. Held-out median/p95 latencies
+(ms) are B0 87.85/96.45, D1 84.50/97.46, D2 2060.59/5033.19 and
+D3 2065.77/5029.19. These are deliberately distinguished from the all-session
+values in Table~\ref{tab:final-overhead}.
+
+Each mode's eight complete recordings contain 4,984 valid real sensor samples.
+All 240 recorded transitions per mode have one alarm receipt; no queue drops,
+reconnects or detected runtime restarts occur in this accepted healthy set.
+An initial boot reset flag is not counted as a runtime reset. Distinct delivered
+sensor samples, explicit merge counts and independent crash counters remain
+unmeasured; message counts are not substituted for those measurements.
+
+\subsection{Additional controlled comparison figures}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../results/m23/bytes_overhead.png}
+\includegraphics[width=\linewidth]{../results/m23/latency.png}
+\caption{Observed IPv4 bytes/paired overhead and latency distributions. All-session
+and held-out scopes are labeled. Clock bounds are calibration uncertainty.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../results/m23/heap.png}
+\includegraphics[width=\linewidth]{../results/m23/reliability.png}
+\caption{Sampled heap minima and send/delivery counts. Healthy accepted recordings
+do not estimate general deployment failure rates; allocation peaks are unmeasured.}
+\end{figure}
+
+\subsection{Separate completed real-sensor demo}
+
+The second real-sensor collection completed one 90-second run in each mode,
+using ON 22.5 and OFF 22.0 degrees Celsius. Each has one logged activation,
+one clearing, two alarm receipts and 15 prediction windows over [15,90) s.
+The frozen primary predicts positive in 2 windows for B0, 2 for D1, 4 for D2
+and all 15 for D3. D3 shows the strongest over-triggering pattern, but D2 also
+has surplus positive windows relative to the two logged transitions.
+
+B0/D1 positives coincide with receipt-bearing windows. D2 has four positives
+without a receipt in those same windows and negatives in its two receipt-bearing
+windows; fixed-slot delivery can move a receipt after its actual onset window.
+These are delivery correspondences, not onset false-positive/false-negative
+counts. The demo lacks calibrated device-to-PC onset clocks; onset F1 and
+actual-onset latency remain unmeasured. D3's primary was already constant
+positive before the demo. No model selection or training was repeated.
+
+All four capture-quality audits pass with zero reported drops. All 60 numeric
+feature vectors and every detector output reproduce from fresh packet metadata.
+B0 passes strict live replay. D1--D3 retain failures because live and saved
+SYN anchors differ by +100 ns, despite matching relative features/predictions.
+The cause was not established; neither tolerance nor acceptance flags changed.
+Whole-session delivery counts are 20/20 messages for B0/D1 and 18/18 for D2/D3.
+Their different manual workloads preclude interpreting byte differences as
+controlled defense overhead. Earlier stopped runs are not pooled with this set.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../results/live_demo_completed_20261230/prediction_timeline.png}
+\caption{Separate real-sensor demo: frozen detectors and alarm receipts. Receipts
+are not onset labels; per-mode capture and strict replay statuses remain visible.}
+\end{figure}
+
+\subsection{Evidence provenance}
+
+Final numerical tables use the saved M21/M22/M23 audits and
+\texttt{results/m23/comparison.json}; the figures use the same sealed comparison.
+The accepted dataset manifest SHA-256 is
+\texttt{dc294b8cb4b0e0a1888b7db950dc89de13b0ae230b56b5aeee9a4169a57cdce0}.
+The comparison revision is \texttt{m23-comparison-v1}. M23's independent check
+reproduced the comparison for all 32 sessions and all 15 public artifacts,
+including six PNG/SVG figure families. Raw captures, schedules, labels,
+model bundles and identifying logs stay private. The live-demo summary is
+\texttt{results/live\_demo\_completed\_20261230/summary.json}.
+The companion \texttt{docs/M25-results-report.md} links the complete evidence
+and contribution records. This report does not claim new hardware validation,
+peer reproduction or completion of the remaining demonstration deliverables.

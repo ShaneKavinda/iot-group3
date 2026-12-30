@@ -5,7 +5,10 @@ This course project evaluates how MQTT payload padding and constant-rate publica
 [Architecture and threat boundaries](docs/M24-architecture.md) documents the
 hardware/network flow, trusted endpoints, metadata-only attacker, private
 evaluation data, TLS assumptions and each defense's delivery/failure policy.
-M24 is complete; the final report, demonstration and reproduction remain open.
+M24 and M25 are complete. The [results report and evidence index](docs/M25-results-report.md)
+links the updated LaTeX report, final metrics/figures and Git-based team
+attribution. Demonstration and peer reproduction remain open; PDF compilation
+and page-layout review have not been performed in this environment.
 
 [M15 D1 padding](docs/M15-pi.md) is available in the experiment console and runner.
 Select D1 for 320-byte MQTT payloads with baseline publication timing; B0 remains
