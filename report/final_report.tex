@@ -221,7 +221,7 @@ A Python subscriber outputs the structure of every message, adds a timestamp for
 
 \subsubsection{Defense Implementations}
 
-The firmware supports four modes, listed in Table~\ref{tab:modes}. The sensor processing, logical message content, topic, and encryption are the same in all of them, which allows a direct comparison.
+The firmware supports four modes, as listed in Table~\ref{tab:modes}. The sensor processing, logical message content, topic, and encryption are the same across all of them, which allows for a direct comparison.
 
 \begin{table}[htbp]
     \centering
@@ -242,16 +242,28 @@ The firmware supports four modes, listed in Table~\ref{tab:modes}. The sensor pr
 
 \begin{enumerate}
     \item \textbf{Payload padding (D1):}
-    The device serializes the message and then adds a padding field until the payload is exactly 320 bytes. We chose this size because the longest measured alarm payload was 247 bytes, which leaves room for the padding field and for longer values. A message that exceeds the target is not sent, since truncating it would corrupt the data and sending it unpadded would reveal its size.
+    The device serializes the message and then adds a padding field until the
+    payload exactly matches 320 bytes. We picked this size because the largest
+    alarm payload we measured is 247 bytes, and this would provide room for the
+    padding field and larger values. If it exceeds the target, no message is sent
+    because truncating would corrupt the data, and sending without padding would
+    leak the message size.
 
     \item \textbf{Constant-rate communication (D2):}
-    The device sends exactly one message in every five-second slot. An alarm does not cause an extra transmission. It enters a queue and replaces the telemetry message in the next available slot. The queue holds eight alarms. If it is full, the device drops the oldest alarm and logs the loss, so that the receiver still learns the most recent state. The device skips a slot that it cannot meet on time, because sending the missed messages together would create a visible burst.
+    The device sends one application message per five-second slot while connected
+    and able to publish. An alarm enters an eight-event FIFO and replaces telemetry
+    in a slot. Overflow drops and logs the oldest alarm. A failed alarm has its own
+    queue (it doesn't produce an application message; it's just queued by the
+    reconnect-only slot). The stalls do not lead to catch-up bursts in late slots.
+    Hence, fixed rate is not a continuous stream for packet interruption/failure
+    policy.
 
     \item \textbf{Combined defense (D3):}
     This mode applies both techniques. Each slot contains one message, and each message has a payload of 320 bytes.
 \end{enumerate}
 
-The project plan listed dummy traffic as an optional defense. We did not implement it. In D2 and D3, routine telemetry already fills every slot that does not carry an alarm, and it therefore provides a similar cover for alarm messages.
+The project plan listed dummy traffic as an optional defense. We did not
+implement it. In D2 and D3, routine telemetry already fills every slot that does not carry an alarm, thereby providing similar coverage for alarm messages.
 
 \subsubsection{Inference Attack}
 \label{sec:attack}
