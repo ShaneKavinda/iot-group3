@@ -242,6 +242,16 @@ thonny-5.0.1-windows-portable-x64/
 *.der
 *.uf2
 
+# LaTeX build output (recreated from report/final_report.tex on every build)
+/report/*.aux
+/report/*.fdb_latexmk
+/report/*.fls
+/report/*.log
+/report/*.out
+/report/*.toc
+/report/*.synctex.gz
+/report/final_report.pdf
+
 # Raw experiment data, private labels/logs, and TLS key logs
 /data/
 /experiments/runs/

@@ -210,13 +210,13 @@ If a publication fails, disconnect from the current publication and reconnect to
 
 \subsubsection{Data Collection on the PC}
 
-A Python subscriber checks the structure of every message, records its arrival time, and writes it to a log. An experiment console starts each recording and displays the device and subscriber output as it arrives (Figure~\ref{fig:subscriber}). It stores the packet capture and the experiment settings in one folder per run. Ground-truth event logs are kept separately from the packet metadata.
+A Python subscriber outputs the structure of every message, adds a timestamp for each message's arrival, and writes them to a private log. Console outputs from the device/subscriber and saves captures/settings per run. Ground-truth event logs are separate from packet metadata. Figure~\ref{fig:delivery} displays the measured final send/delivery counts. The PC broker/subscriber can read this plaintext, while the attacker can't access these payloads or receipt logs. The full observer/evaluator boundary is documented under docs/M24-architecture.md. 
 
 \begin{figure}[htbp]
     \centering
-    \figureorspace{figures/subscriber-view.png}{5cm}{screenshot of the experiment console or a live plot of the sensor readings}
-    \caption{Sensor readings received by the PC subscriber}
-    \label{fig:subscriber}
+    \includegraphics[width=\linewidth]{figures/message-delivery.png}
+    \caption{Observed final message delivery; this does not count distinct delivered sensor samples.}
+    \label{fig:delivery}
 \end{figure}
 
 \subsubsection{Defense Implementations}
