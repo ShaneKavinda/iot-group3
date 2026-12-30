@@ -1,0 +1,27 @@
+{
+  "revision": "m23-comparison-v1",
+  "status": "post-evaluation synthesis of frozen M21/M22 evidence",
+  "modes": ["B0", "D1", "D2", "D3"],
+  "privacy_gain": "100 * (B0 metric - defense metric), percentage points; signed F1 and balanced accuracy",
+  "primary": "retain each mode's validation-selected detector; no reselection or refitting",
+  "populations": {"inference": "two held-out sessions per mode", "all": "eight accepted sessions per mode", "test": "two held-out sessions per mode; matched test-block B0 costs"},
+  "bandwidth": "IPv4 total length including ACKs/retransmissions, [15,615) s after selected Pico SYN",
+  "overhead": "mean paired percentages and ratio of total bytes separately; retain negatives",
+  "latency": "actual simulated onset to receipt in ms; empirical distribution, median, linear p95 and clock bounds",
+  "heap_reliability": "full-session counts and sampled free heap in bytes",
+  "missing": "preserve null as unmeasured; reject missing required comparisons",
+  "uncertainty": "show both held-out sessions; no event/window bootstrap or population confidence intervals",
+  "public_schema": "aggregate metrics and anonymous session values only; no paths, IDs, labels, raw timestamps or per-event records",
+  "plots": {"backend": "Agg", "formats": ["png", "svg"], "dpi": 130, "svg_hashsalt": "m23-v1", "font_family": "DejaVu Sans"},
+  "required_figures": ["inference", "bytes_overhead", "latency", "heap", "reliability", "tradeoffs"],
+  "limitations": [
+    "Two held-out sessions per mode; descriptive results, no population confidence intervals.",
+    "Simulated workload onsets and PC-capture observer proxy; no general privacy claim.",
+    "Latency clock bounds are calibration uncertainty, not statistical confidence intervals.",
+    "Bandwidth uses a 600 s interval; heap and reliability cover whole sessions.",
+    "Accepted healthy recordings do not establish deployment failure rates.",
+    "Sampled free heap does not measure transient allocation peaks; null counters are unmeasured.",
+    "Energy, radio power and Wi-Fi airtime are unmeasured.",
+    "D3's always-positive primary has no observed discrimination despite nonzero F1."
+  ]
+}

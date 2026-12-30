@@ -14,9 +14,9 @@ Update the counts as milestones are completed. Optional work does not count towa
 | 1. IoT application | M06-M09 | 4/4 | Stable 10-minute telemetry and alarm demonstration; Gate 1 passed |
 | 2. Capture and baseline attack | M10-M14 | 5/5 | Measurable held-out baseline event inference; Gate 2 passed |
 | 3. Privacy defenses | M15-M18 | 4/4 | Four-mode integration accepted; Gate 3 passed |
-| 4. Controlled evaluation | M19-M23 | 4/5 | Attacker evaluation and cost accounting audited; consolidated comparison pending |
+| 4. Controlled evaluation | M19-M23 | 5/5 | Frozen inference/cost comparisons and figures independently reproduced; Gate 4 passed |
 | 5. Report and demonstration | M24-M27 | 0/4 | Reproducible run, report, and demonstration |
-| **Core total** | **M01-M27** | **22/27** | Gates 0–3 passed; Gates 4–5 pending |
+| **Core total** | **M01-M27** | **23/27** | Gates 0–4 passed; Gate 5 pending |
 
 M01 and M02 can start independently. Broker setup in M03 can proceed alongside hardware work. Subsequent dependencies identify the minimum prerequisites; capture and evaluation must retain the source plan's TLS and attack-validity gates.
 
@@ -585,18 +585,32 @@ Each mode accounts for all 240 events; all logged sent messages were delivered.
 Sampled heap minima (bytes): B0 64, D1 96, D2 21328, D3 21456. Distinct delivered
 sample IDs and explicit merge/crash/reset-cause instrumentation are not invented;
 missing counters remain null. No energy claim is made. All 423 host tests ran
-successfully (13 skipped), including 16 M22 tests. M23 and Gate 4 remain open.
+successfully (13 skipped), including 16 M22 tests. Consolidated comparisons
+and Gate 4 are tracked in M23 below.
 
 ### M23 - Produce reproducible comparison results
 
-- [ ] **Milestone complete**
-- [ ] Generate summary tables and plots for inference performance, bytes/overhead, latency distributions, heap, and reliability.
-- [ ] Quantify privacy gain and tradeoffs; interpret negative overhead or ineffective defenses as observed.
-- [ ] Re-run analysis from saved manifests and record the analysis revision; flag missing measurements rather than inventing values.
+- [x] **Milestone complete** — independent comparison rebuild passed, 2026-12-30; **Gate 4 passed**.
+- [x] Generate summary tables and plots for inference performance, bytes/overhead, latency distributions, heap, and reliability.
+- [x] Quantify privacy gain and tradeoffs; interpret negative overhead or ineffective defenses as observed.
+- [x] Re-run analysis from saved manifests and record the analysis revision; flag missing measurements rather than inventing values.
 
 **Depends on:** M21, M22.  
 **Done when:** Reproducible artifacts support the comparisons and any stated limitations. **Gate 4 passed.**  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex: [implementation plan](M23-plan.md),
+[rules](../experiments/m23_protocol.json), [results and reproduction](M23-results.md),
+[public tables/figures](../results/m23/comparison.json) and
+[independent audit](../results/m23_summary.json). Private `data/m23_analysis_v4/`
+retains keyed joins, sealed manifests and fresh M21/M22 audits for all 32 sessions.
+The checker rebuilt comparisons and all 15 public artifacts, including six
+PNG/SVG figure families, with identical hashes. Held-out tradeoffs use matching
+test blocks; the eight-session cost view remains separate. Primary F1 reductions
+versus B0 (percentage points): D1 0.00, D2 67.05, D3 60.00; balanced-accuracy
+reductions: 0.00, 50.00, 50.00. Negative overhead, D3's always-positive primary,
+clock uncertainty, unavailable counters and healthy-run limits remain explicit.
+The host suite ran 429 tests with 13 skips and no failures, including six M23
+tests. No new hardware
+recordings or model selection were performed.
 
 ## Phase 5: Report and demonstration
 

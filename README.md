@@ -52,7 +52,15 @@ M22 is complete: [cost accounting](docs/M22-costs.md) measures observed IPv4
 bytes, paired overhead, calibrated onset latency, sampled heap and reliability
 from all 32 accepted recordings. The [cost audit](results/m22_summary.json)
 independently rebuilt the results without changing M20/M21 evidence.
-Consolidated privacy/cost comparisons remain M23 work.
+
+M23 is complete: [reproducible comparisons](docs/M23-results.md) combine frozen
+inference results with all-session and matched held-out costs. Tables and six
+PNG/SVG figure families cover inference, IPv4 bytes/overhead, latency, heap,
+reliability and tradeoffs. The [independent audit](results/m23_summary.json)
+reproduced all 32 recordings' comparisons and every public output. Gate 4 passed.
+D1 leaves the tested primary attack fully effective; D2/D3 reduce observed primary
+balanced accuracy to 0.5 while delaying alerts. See the results guide for scopes,
+clock uncertainty and limits on privacy and reliability claims.
 
 ## Repository layout
 

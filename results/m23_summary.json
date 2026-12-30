@@ -1,0 +1,76 @@
+{
+  "milestone": "M23",
+  "ok": true,
+  "milestone_complete": true,
+  "gate4_passed": true,
+  "errors": [],
+  "recordings": 32,
+  "held_out_sessions_per_mode": 2,
+  "figure_families": [
+    "inference",
+    "bytes_overhead",
+    "latency",
+    "heap",
+    "reliability",
+    "tradeoffs"
+  ],
+  "dataset_manifest_sha256": "dc294b8cb4b0e0a1888b7db950dc89de13b0ae230b56b5aeee9a4169a57cdce0",
+  "input_sha256": {
+    "dataset": "dc294b8cb4b0e0a1888b7db950dc89de13b0ae230b56b5aeee9a4169a57cdce0",
+    "m21_protocol": "94cdf4486ede79fbc1f9d3246e0f2756856f8efaf12cb5c155bd0cee3a9165d4",
+    "m21_report": "d1ac8c72c8b6393e7d3233944c5a09ea234cf272590f93f8e583de8e72fad1e5",
+    "m21_lock": "cc89b534bdeb88fb8f38c0241f8565f21e8056a35c4cdcbbb89cebc5b96d42b6",
+    "m22_protocol": "0d2133c2f6d5a2d57e979c0674db6e9fba7b3b6d3014a7d22972a4c9f8f9e94e",
+    "m22_report": "d809176ae9039592cb64260ec3f94d67f1fbfc2a59b5e2a8f54316bc4d1f37fa",
+    "m22_manifest": "35823f65a4b0585b0363c840ae2a836ff799466aeae14a3890bcc32ca21a8427"
+  },
+  "source_sha256": {
+    "pc/m23_comparison.py": "35eb7223915700ecfdd1eeb23779ee315d213937cf38be6cc2b8f9cdc4332d0f",
+    "pc/run_m23.py": "ae65aaae09a0fed3196cd6db943060aba8ce8d8207d11c1d0030a8c0f263c764",
+    "pc/check_m23.py": "025c892d386391f978f0c34669fcda9d78af949d9bba38b35de5e31a8eb84077",
+    "pc/plot_m23.py": "908ea14b905dbbf62722321b980eac5f42587e727a9567f15ef3aa47acf4ed7b",
+    "pc/m22_metrics.py": "22e8ad74bed539c4c16ba768d389ee2e38d919ff3cb0d9817a67cebbfdc0f6dd",
+    "pc/m20_common.py": "7c0229b176a421fd3c0300fc023796ceeb8298f7870781bfac05934864a019e2",
+    "pc/train_attacker.py": "5a511e23ae4a314afe7389431e963af38ea4450607ecf55775f16244c70e70e8",
+    "experiments/m23_protocol.json": "34cd03f3ccf0f2bec7dd0d14737914e33687688bf703011277a4cafdc04f1076"
+  },
+  "public_sha256": {
+    "bytes_overhead.png": "82109368c860ddce718f4ce926db4ec41017980ec2c70133bc33210e3935c070",
+    "bytes_overhead.svg": "a6487175a2beb42891c6d6b72bb76b0725b9c7e263c19c293646152ab7b27aa9",
+    "comparison.json": "bd8cd4d7020be947e8e8c6018ad527a94cb1f1817dcb813007592d272ede936b",
+    "costs.csv": "b0109e112e6f15e4d6719448dcc760f390e2bf3d3ab485ead5615c36fd45d08d",
+    "heap.png": "8cf89a4743e510eef0e2748a0baec49c467b14d632ec10788e5b4774a073f656",
+    "heap.svg": "168089826f9bc6115292d57fc559940ad71ae0d7767a3ad2c5f19330c10dc7e7",
+    "inference.csv": "8bcc9f10de6311e08591963fc14ea7dd6b27524920015781cc823e4b174e0e18",
+    "inference.png": "e1ead972fd24fb736e8d0332091d78610638771c6258bc85cd68f24dec90abb0",
+    "inference.svg": "dfc3f24bf3e1634fd3482a8c1a88867389c1da023b016099791e3d27a6f431cf",
+    "latency.png": "f61967355635c12a1726c9497672246aadf95bcc2a2e085b4bd109e488b9709a",
+    "latency.svg": "547c8e670249c2fc84b5f5556365a68c9590d1ad63e37ea72b107c67d4d2a9d9",
+    "reliability.png": "2654a68b878d94f53189a279af425fcdfe37d97f4e5f3481194843ba38dccfd6",
+    "reliability.svg": "fdd1ebc78186425d6d60114f2330c5738ca92eb32a304736a293ec4e46cd058e",
+    "tradeoffs.png": "72f8cf75cdfd947ec78ad45b200154ea72eac345e66bd589aeebe2153c9b34b6",
+    "tradeoffs.svg": "c9e4f516c377e9ed10ba62103264245c6e92ef505e70a20489f6b2f6a05c15a8"
+  },
+  "analysis_git": {
+    "revision": "a216e762a524ad2afedd467fb76acde2139ba5f1",
+    "dirty": true
+  },
+  "versions": {
+    "python": "3.14.3",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "pillow": "13.0.0",
+    "fonttools": "4.69.1",
+    "contourpy": "1.4.0"
+  },
+  "limitations": [
+    "Two held-out sessions per mode; descriptive results, no population confidence intervals.",
+    "Simulated workload onsets and PC-capture observer proxy; no general privacy claim.",
+    "Latency clock bounds are calibration uncertainty, not statistical confidence intervals.",
+    "Bandwidth uses a 600 s interval; heap and reliability cover whole sessions.",
+    "Accepted healthy recordings do not establish deployment failure rates.",
+    "Sampled free heap does not measure transient allocation peaks; null counters are unmeasured.",
+    "Energy, radio power and Wi-Fi airtime are unmeasured.",
+    "D3's always-positive primary has no observed discrimination despite nonzero F1."
+  ]
+}

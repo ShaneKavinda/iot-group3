@@ -1,0 +1,19 @@
+# Preserve bytes bound by the M21/M22 evidence seals and new M23 manifests.
+pc/phase4_attacker_data.py text eol=lf
+pc/m21_analysis.py text eol=lf
+pc/run_m21.py text eol=lf
+pc/check_m21.py text eol=lf
+pc/run_m22.py text eol=lf
+pc/check_m22.py text eol=lf
+pc/m22_metrics.py text eol=lf
+pc/m20_common.py text eol=lf
+pc/build_phase4_dataset.py text eol=lf
+experiments/m22_protocol.json text eol=lf
+experiments/m23_protocol.json text eol=lf
+pc/m23_comparison.py text eol=lf
+pc/run_m23.py text eol=lf
+pc/check_m23.py text eol=lf
+pc/plot_m23.py text eol=lf
+# Generated output hashes bind exact bytes, including CSV line endings.
+results/m23/* -text
+results/m23_summary.json -text
