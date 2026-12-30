@@ -273,13 +273,13 @@ The attack turns a packet capture into a series of predictions. It consists of t
 \begin{enumerate}
     \item \textbf{Capture:} We record the traffic between the Pico W and the broker. Traffic between the subscriber and the broker is excluded.
     \item \textbf{Metadata extraction:} Only timestamps, directions, lengths, and basic TCP information are exported. Lengths are IPv4 packet lengths, which include the TCP and TLS overhead.
-    \item \textbf{Windowing:} Each recording is divided into windows of five seconds. The first 15 seconds are excluded because they contain the connection setup.
-    \item \textbf{Feature calculation:} Each window is described by 20 features. For each direction, these cover the number of packets, the number of bytes, the packet lengths, the times between packets, and the bursts.
-    \item \textbf{Labeling:} A window is positive if the alarm activated or cleared during that window. The labels come from the device log, whose clock is aligned with the clock of the PC through periodic synchronization messages over USB.
+    \item \textbf{Windowing:} Each recording is divided into 5-second windows. The first 15 seconds are excluded because they contain the connection setup.
+    \item \textbf{Feature calculation:}  Each window is described by 20 features. For each direction, these cover the number of packets, the number of bytes, the packet lengths, interpacket times, and bursts.
+    \item \textbf{Labeling:} A window is positive if the alarm was activated or cleared during that window. The labels come from the device log, whose clock is aligned with the clock of the PC through periodic synchronization messages over USB.
     \item \textbf{Classification:} The attacker predicts whether each window contains an event.
 \end{enumerate}
 
-We implemented two kinds of attacker. The first is a rule that compares one feature with a threshold. The second is a logistic regression classifier, trained separately on count and timing features, on size features, and on all features together. This separation shows which type of metadata causes the leakage.
+We implemented two kinds of attackers. One is to compare a feature with a threshold. The second is a logistic regression classifier on count features, per-timing features, per-size features, and all features combined. This separation shows which type of metadata causes the leakage.
 
 \subsection{Experimental Workload}
 
