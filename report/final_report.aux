@@ -1,0 +1,81 @@
+\relax 
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Architecture}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Methods \& Tools}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Design Choices}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.1}Hardware}{4}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Raspberry Pi Pico W connected to the BMP280 sensor module}}{4}{}\protected@file@percent }
+\newlabel{fig:wiring}{{1}{4}{}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.2}Software and Libraries}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Implementation}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.1}Sensor Processing}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.2}Encrypted Communication}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.3}Data Collection on the PC}{5}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Sensor readings received by the PC subscriber}}{6}{}\protected@file@percent }
+\newlabel{fig:subscriber}{{2}{6}{}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.4}Defense Implementations}{6}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Traffic obfuscation modes}}{6}{}\protected@file@percent }
+\newlabel{tab:modes}{{1}{6}{}{table.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.5}Inference Attack}{7}{}\protected@file@percent }
+\newlabel{sec:attack}{{3.2.5}{7}{}{subsubsection.3.2.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Experimental Workload}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Implementation Phases}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Evaluation}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Privacy Metrics}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Performance Metrics}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Scenario 1: Event Inference}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Scenario 2: Communication Overhead}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Experimental Settings}{10}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Experimental settings}}{10}{}\protected@file@percent }
+\newlabel{tab:settings}{{2}{10}{}{table.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Results}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Baseline System}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Inference Attack on the Baseline}{10}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Event inference on unprotected traffic (B0), two test sessions}}{11}{}\protected@file@percent }
+\newlabel{tab:baseline}{{3}{11}{}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Packet sizes and logged alarm changes in the two test sessions (B0)}}{11}{}\protected@file@percent }
+\newlabel{fig:timeline}{{3}{11}{}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Traffic in the seconds around all 60 alarm changes in the test sessions (B0)}}{12}{}\protected@file@percent }
+\newlabel{fig:eventcentred}{{4}{12}{}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Verification of the Defenses}{12}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.1}Payload Padding (D1)}{12}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Attacker predictions for alarms triggered by the real sensor (B0)}}{13}{}\protected@file@percent }
+\newlabel{fig:physical}{{5}{13}{}{figure.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Baseline and payload padding with the same event schedule}}{13}{}\protected@file@percent }
+\newlabel{tab:padding}{{4}{13}{}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Free heap memory and outgoing packet lengths in B0 and D1}}{13}{}\protected@file@percent }
+\newlabel{fig:padding}{{6}{13}{}{figure.6}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.2}Constant-Rate Publishing (D2)}{14}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Messages per slot and deviation from the slot time (D2, earlier recording). The label M16 is an internal milestone number.}}{14}{}\protected@file@percent }
+\newlabel{fig:cadence}{{7}{14}{}{figure.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.3}Combined Defense (D3)}{14}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Alarm notification delay (D2, earlier recording)}}{15}{}\protected@file@percent }
+\newlabel{fig:delay}{{8}{15}{}{figure.8}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.4}Behavior During a Broker Outage}{15}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Alarm delivery with a temporary broker outage}}{15}{}\protected@file@percent }
+\newlabel{tab:outage}{{5}{15}{}{table.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.5}Memory Use}{15}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Lowest sampled free heap memory in the pilot recordings (bytes)}}{16}{}\protected@file@percent }
+\newlabel{tab:heap}{{6}{16}{}{table.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Scenario 1: Event Inference Under Each Defense}{16}{}\protected@file@percent }
+\newlabel{sec:final-inference}{{5.4}{16}{}{subsection.5.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Event inference for each mode in the final test sessions}}{16}{}\protected@file@percent }
+\newlabel{tab:final-inference}{{7}{16}{}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces F1-score by feature group in the final test sessions}}{16}{}\protected@file@percent }
+\newlabel{tab:final-features}{{8}{16}{}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Scenario 2: Communication Overhead}{16}{}\protected@file@percent }
+\newlabel{sec:final-overhead}{{5.5}{16}{}{subsection.5.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion}{16}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Leakage from Encrypted Traffic}{16}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Attacker performance in each mode}}{17}{}\protected@file@percent }
+\newlabel{fig:final-inference}{{9}{17}{}{figure.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Performance of each mode in the final recordings}}{17}{}\protected@file@percent }
+\newlabel{tab:final-overhead}{{9}{17}{}{table.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Tradeoff between privacy and performance}}{17}{}\protected@file@percent }
+\newlabel{fig:final-tradeoff}{{10}{17}{}{figure.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Expected Effect of the Defenses}{18}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Cost of the Defenses}{18}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Limitations}{18}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{19}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}AI Usage disclaimer}{19}{}\protected@file@percent }
+\gdef \@abspage@last{20}

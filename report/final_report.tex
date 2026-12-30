@@ -151,7 +151,7 @@ Rubina }
     \end{itemize}
 
     % Insert architecture diagram here.
-    \includegraphics[width=\linewidth]{IoT Inference Attack Defense Architecture.png}
+    \includegraphics[width=\linewidth]{figures/IoT Inference Attack Defense Architecture.png}
 
 \end{itemize}
 
@@ -202,11 +202,11 @@ The messages are JSON objects including the sequence number, session identifier,
 
 \subsubsection{Encrypted Communication}
 
-We created a private certificate authority and issued a certificate for the broker. The Pico W stores only the public certificate of this authority. We tested the connection with a certificate from an untrusted authority and with a certificate for a different host. The device rejected both. We also captured a valid connection and searched it for the topic and the payload in plaintext. Neither appeared.
+We generated a private certificate authority and signed a broker certificate. The public certificate of this authority is stored only in the Pico W. We also tried connecting with a certificate from an untrusted authority and a certificate for a different host. Both were rejected by the device. We also had a good connection and verified the theme and plaintext payload. Neither was present.
 
-The broker accepts only authenticated clients on port 8883. All messages use one topic and QoS~0, whether they carry routine telemetry or an alarm. A separate alarm topic would have a different name length, and this difference could become visible in the size of the encrypted packets.
+The broker only accepts authenticated clients on port 8883. All messages share the same topic and use QoS 0 for telemetry or an alarm. Alarm topics would vary in length, and this difference could be observable in the size of the encrypted packets.
 
-If a publication fails, the device closes the connection and attempts to reconnect at the next publication. An optional watchdog restarts the board if the program stops responding.
+If a publication fails, disconnect from the current publication and reconnect to the next one on the device. An optional watchdog restarts the board if the program stops responding.
 
 \subsubsection{Data Collection on the PC}
 
