@@ -1,0 +1,15 @@
+{
+  "status": "not_performed",
+  "operator": null,
+  "independent_team_member": false,
+  "secrets_provisioned_locally": false,
+  "collection_performed": false,
+  "analysis_reproduced": false,
+  "run_manifest": null,
+  "collection_log": null,
+  "analysis_log": null,
+  "artifact_sha256": {},
+  "commands": [],
+  "statement": null,
+  "note": "Template only. Complete privately after actual independent peer work; never replace missing evidence with an assistant's own checks."
+}

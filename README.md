@@ -11,8 +11,13 @@ attribution. The [recorded-evidence presentation](results/m26/index.html) has
 eight slides, speaker notes, a [timed script](docs/M26-demo-script.md) and
 [recovery guidance](docs/M26-recovery.md). It uses accepted physical-system and
 controlled comparison evidence; no new video/live session is claimed.
-M27 peer reproduction/final review remains open; PDF compilation and page-layout
-review have not been performed in this environment.
+M27 remains pending independent peer reproduction. The
+[final reproduction runbook](docs/M27-reproduction.md) covers setup, local
+provisioning, a fresh physical run and its analysis, and saved-data rebuilding.
+[Final deliverable review](docs/M27-deliverables.md) maps source-plan section 14
+to evidence; the [final-gate audit](results/m27_summary.json) records remaining
+blockers without treating assistant checks as another member's reproduction.
+Latest PDF page review/publication also remains pending; see the audit status.
 
 [M15 D1 padding](docs/M15-pi.md) is available in the experiment console and runner.
 Select D1 for 320-byte MQTT payloads with baseline publication timing; B0 remains
@@ -178,7 +183,7 @@ if (-not (Test-Path broker/mosquitto.local.conf)) {
 New-Item -ItemType Directory -Force broker/local, pico/certs, data | Out-Null
 ```
 
-Edit only the local copies to set Wi-Fi credentials, broker identity, MQTT credentials, and local paths. These are configuration scaffolds for later components; M01 does not implement the publisher/subscriber or start a broker. Sensor pin assignments and the actual sensor/driver are confirmed in M02.
+Edit only the local copies to set Wi-Fi credentials, broker identity, MQTT credentials, and local paths. The tracked examples are scaffolds, not deployable secrets or verified device settings. Sensor pin assignments and the actual sensor/driver are recorded in M02; MQTT/TLS setup must follow M03-M05 before a run.
 
 In M03, create a private lab CA and a broker certificate whose SAN matches the hostname/IP used by both clients. Provision broker keys, certificates, and the password file under `broker/local/`. Update the local Mosquitto configuration with actual paths (absolute paths are preferable when running as a Windows service). Restrict the listener/firewall to the lab network before starting it. The [Mosquitto configuration reference](https://mosquitto.org/man/mosquitto-conf-5.html) describes the TLS and authentication directives in the example.
 
@@ -188,7 +193,7 @@ Keep raw data in `data/`, for example `data/pcaps/`, `data/events_private/`, and
 
 ## Firmware/build record
 
-The corrected M02 driver and ten-sample logger are in `pico/`; follow the [deployment and evidence procedure](docs/M02-pi.md). Live validation on 2026-11-29 verified a BMP280 (ID `0x58`) at `0x76`, SDA GPIO0 and SCL GPIO1 on I2C0, with host/device file hashes matching. The installed v1.26.1 firmware program hash matches the verified official UF2. See the [hardware record](docs/m02_hardware_record.md) and [firmware record](docs/toolchain.md). TLS feasibility remains M04/M05. Obtain firmware for **RPI_PICO_W** from the [official MicroPython page](https://micropython.org/download/RPI_PICO_W/).
+The corrected M02 driver and ten-sample logger are in `pico/`; follow the [deployment and evidence procedure](docs/M02-pi.md). Historical validation verified a BMP280 (ID `0x58`) at `0x76`, SDA GPIO0 and SCL GPIO1 on I2C0. M02 used stock v1.26.1 firmware; later accepted TLS recordings use the [pinned custom MicroPython v1.29.0 TLS 1.3 build](firmware/tls13/README.md), validated in [M05](docs/M05-pi.md). Do not substitute generic stock firmware for the tested TLS build. See the [hardware record](docs/m02_hardware_record.md) and [version record](docs/toolchain.md); keep flashed/deployed hashes with each run.
 
 To identify a connected board during M02, close Thonny's serial connection, list ports, replace `COM5` below with the Pico port, and query its build:
 
@@ -213,6 +218,9 @@ git rev-parse HEAD
 Save the Git revision with each later run manifest. Current observed versions, remaining hardware/tool checks, and M01 validation are recorded in [toolchain.md](docs/toolchain.md).
 
 ## Baseline telemetry (M07)
+
+For the complete current workflow, start with the [M27 runbook](docs/M27-reproduction.md).
+The milestone procedures below retain historical evidence and specific setup details.
 
 The M07 B0 publisher and PC receiver are documented in the [M07 device checklist](docs/M07-pi.md). The receiver is `pc/subscribe_telemetry.py`; it uses the local TLS/MQTT configuration and reports message sequence and event IDs.
 

@@ -254,3 +254,6 @@ metadata_only/
 *.cap
 *.keylog
 sslkeylog*
+
+# Local PDF rendering intermediates; final report is under output/pdf/.
+/tmp/pdfs/

@@ -1,5 +1,9 @@
 \documentclass{article}
 \usepackage{graphicx}
+\usepackage[margin=25mm]{geometry}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
 
 % Shows the image if the file exists. Otherwise it leaves a labelled empty box.
 % Usage: \figureorspace{file}{box height}{what belongs here}
@@ -652,7 +656,7 @@ The following attribution is based on reachable Git history and the milestone ev
 \begin{description}
     \item[Shane] Hardware identification/wiring and physical collection, integration and acceptance records; final M20 collection, M21--M24 result/documentation integration and the supplied real-sensor recordings. Sources include milestone ownership records and commits \texttt{93e2c47}, \texttt{8e74c93}, \texttt{b8bfdaf}, \texttt{decbd45}, \texttt{bd0868d}, \texttt{fdb7d2c}.
     \item[Pandula (Pandu)] M04 MQTT/TLS client implementation (\texttt{af7d1f4}), M08 reconnect/reconciliation work (\texttt{801d9b9}), M14 baseline controls/figures (\texttt{2a76d93}) and the existing LaTeX report/figure assembly (\texttt{7dab6b0}, \texttt{be50ec9}).
-    \item[Kopperumdevi Pugazhendhi] M06 sensor processing and LED alarms (\texttt{97bb6c9}), M07 baseline telemetry (\texttt{05a5908}) and initial M15 padding implementation/tests (\texttt{3b9e9e5}). The M15 commit explicitly records partial completion; later acceptance is attributed separately in the milestone record.
+    \item[Kopperumdevi] Pugazhendhi: M06 sensor processing and LED alarms (\texttt{97bb6c9}), M07 baseline telemetry (\texttt{05a5908}) and initial M15 padding implementation/tests (\texttt{3b9e9e5}). The M15 commit explicitly records partial completion; later acceptance is attributed separately in the milestone record.
     \item[Rajiv Ranjan Sah] M05 TLS security-gate checklist and wrong-SAN listener configuration (\texttt{b12d8b1}). This documents preparation of the security checks, not independent attribution of their physical execution.
     \item[Rubina] M16 deployment-test exclusion for private configuration (\texttt{c7ac24e}) and milestone progress documentation (\texttt{0aa7643}), under Git author \texttt{rubinasultana1315}.
 \end{description}

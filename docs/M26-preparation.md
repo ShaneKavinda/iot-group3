@@ -65,5 +65,6 @@ implemented command and options. To run focused tests:
 ```
 
 M26 is demonstration preparation, not peer reproduction or final publication.
-M27 and Gate 5 remain open; the report's PDF compilation/layout review also
-remains unverified until a LaTeX environment is available.
+M27 and Gate 5 remain open. The subsequent [M27 report review](M27-deliverables.md#report-build-and-review-status)
+compiled the source, but latest PDF review/publication remains pending after a
+declined action; it is separate from this prepared HTML demonstration.

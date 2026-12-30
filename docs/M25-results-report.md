@@ -94,8 +94,11 @@ metric rows, four feature-group rows and six cost rows are checked directly
 against the saved comparison JSON. Python syntax checks and whitespace checks
 also pass. These are source/evidence checks, not a TeX renderer.
 
-No `pdflatex`, `latexmk` or `tectonic` compiler was found in the current Windows
-environment, so no PDF compilation or page-layout validation is claimed. Open
+At M25 sign-off no `pdflatex`, `latexmk` or `tectonic` compiler was installed,
+so that sign-off claimed source checks only. The subsequent
+[M27 review](M27-deliverables.md#report-build-and-review-status) compiled the
+report locally and reviewed an earlier 21-page build; latest PDF review/copy
+remains unverified after the final permission request was declined. Open
 `report/final_report.tex` in the team's LaTeX environment with `report/` as the
 working directory; retain the adjacent addendum and relative `../results/`
 figure paths. PDF build/layout review remains a final-deliverable check, not

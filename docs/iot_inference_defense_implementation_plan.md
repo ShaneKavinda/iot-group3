@@ -511,15 +511,20 @@ certificate or hostname verification to regain connectivity.
 
 ## 14. Deliverable checklist
 
-- [ ] Firmware reads a real pressure/temperature sensor and controls the Pico W LED.
-- [ ] Pico W publishes MQTT data with **validated TLS server identity**.
-- [ ] Broker/subscriber run on the PC; encrypted network PCAP exists.
-- [ ] Passive attacker model and metadata-only feature extraction are documented.
-- [ ] Ground-truth events are independently logged and aligned.
-- [ ] Baseline event inference score and confusion matrix are documented.
-- [ ] Padding and constant-rate defenses work; combined mode if practical.
-- [ ] Per-defense knowledgeable attacker evaluation uses held-out sessions.
-- [ ] Bandwidth, latency, reliability and RAM measurements are reported.
-- [ ] Architecture, implementation, experiment settings, figures, limits and references are in the report.
+- [x] Firmware reads a real pressure/temperature sensor and controls the Pico W LED.
+- [x] Pico W publishes MQTT data with **validated TLS server identity**.
+- [x] Broker/subscriber run on the PC; encrypted network PCAP exists.
+- [x] Passive attacker model and metadata-only feature extraction are documented.
+- [x] Ground-truth events are independently logged and aligned.
+- [x] Baseline event inference score and confusion matrix are documented.
+- [x] Padding and constant-rate defenses work; combined mode if practical.
+- [x] Per-defense knowledgeable attacker evaluation uses held-out sessions.
+- [x] Bandwidth, latency, reliability and RAM measurements are reported.
+- [x] Architecture, implementation, experiment settings, figures, limits and references are in the report.
+
+Reviewed against delivered evidence on 2026-12-30; see the
+[M27 deliverable crosswalk](M27-deliverables.md). These artifact checks do not
+close M27's additional independent-peer requirement. No peer reproduction has
+been reported, so Gate 5 remains pending.
 
 **Study emphasis:** An academically credible outcome can be that some defenses **do not** work well or cost too much. The value comes from a correct threat model, realistic and controlled experiments, and clear discussion of limitations—not from forcing a perfect privacy score.

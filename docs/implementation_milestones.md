@@ -676,13 +676,23 @@ M27 peer reproduction/final review and Gate 5 remain open.
 ### M27 - Verify reproduction and final deliverables
 
 - [ ] **Milestone complete**
-- [ ] Finish README setup, provisioning, run, capture, analysis, and figure-generation instructions with pinned dependencies/examples.
+- [x] Finish README setup, provisioning, run, capture, analysis, and figure-generation instructions with pinned dependencies/examples.
 - [ ] Have another team member reproduce one run and its analysis using a manifest and locally provisioned secrets.
 - [ ] Review source-plan section 14 against delivered evidence and resolve remaining required gaps.
 
 **Depends on:** M25, M26.  
 **Done when:** A peer can reproduce the workflow without committed secrets and all required deliverables are accounted for. **Gate 5 passed.**  
-**Owner / evidence:** _Unassigned / pending._
+**Owner / evidence:** Codex (technical review), 2026-12-30:
+[unified runbook/peer handoff](M27-reproduction.md),
+[section 14 crosswalk and remaining gaps](M27-deliverables.md),
+[fail-closed audit](../pc/check_m27.py) and [current status](../results/m27_summary.json).
+Pinned environment, dependency consistency, report source, fresh M23 rebuild,
+M26 bundle hashes and tracked-private-artifact path checks pass. The user
+confirmed that hardware was with one member only and no independent peer
+reproduction was performed; assistant checks do not meet that requirement.
+The report compiles; an earlier 21-page build was visually reviewed, but the
+latest render/public-copy action was declined and is not claimed complete.
+M27 and Gate 5 remain pending; core completion remains 26/27.
 
 ## Optional extensions
 
@@ -699,6 +709,7 @@ Add entries as work progresses; do not mark blocked milestones complete.
 
 | Milestone | Blocker or decision | Owner | Next action / evidence |
 |---|---|---|---|
+| M27 | Independent peer reproduction has not occurred (user-confirmed); latest PDF render/public-copy request was declined. | Team / final reviewer | Use M27 handoff with another actual member, preserve run/analysis evidence, and resolve the final PDF review gap. Do not mark Gate 5 passed from assistant checks. |
 | M02 | Resolved 2026-11-29: corrected driver/logger deployed on COM8; round-trip hashes, ten live samples, three instrumented conversions and MicroPython reference compensation passed. Historical log attribution remains unverified and is not used for sign-off. | Shane Kavinda / Codex validation | Evidence: data/m02_validation_ecf5787c/ and hardware record; share private bundle separately and commit reviewed source/doc changes |
 | M02 | Resolved 2026-11-29: actual build output captured; official 1750016-byte v1.26.1 UF2 validated; its 875008 program bytes match the Pico's read-only flash hash. Invalid former artifact record withdrawn. | Shane Kavinda / Codex validation | Full checksums and source URL in toolchain.md; no reflash performed |
 | M02 | Non-blocking hardware documentation follow-up: SDO/SADR terminal is unconnected in the photo; address 0x76 is observed and functional, but breakout bias circuitry is not electrically verified. | Shane Kavinda | Confirm module schematic/pull resistor or establish a defined level with power disconnected; do not infer resistor topology from successful serial tests |

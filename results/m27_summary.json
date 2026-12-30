@@ -1,0 +1,26 @@
+{
+  "milestone": "M27",
+  "technical_checks_ok": false,
+  "milestone_complete": false,
+  "gate5_passed": false,
+  "blockers": [
+    "report_pdf_review",
+    "Independent human peer reproduction not performed"
+  ],
+  "checks": {
+    "pinned_environment": true,
+    "dependency_consistency": true,
+    "report_source": true,
+    "fresh_m23_rebuild": true,
+    "demo_bundle": true,
+    "no_tracked_private_artifact_paths": true,
+    "report_pdf_review": false,
+    "handoff_documents": true
+  },
+  "peer_reproduction": {
+    "ok": false,
+    "status": "not_performed",
+    "reason": "User confirmed hardware was available to only one member; no independent peer reproduction reported."
+  },
+  "scope": "Agent technical checks are not independent team-member reproduction."
+}
