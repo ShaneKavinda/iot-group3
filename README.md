@@ -62,6 +62,17 @@ D1 leaves the tested primary attack fully effective; D2/D3 reduce observed prima
 balanced accuracy to 0.5 while delaying alerts. See the results guide for scopes,
 clock uncertainty and limits on privacy and reliability claims.
 
+For a real sensor demonstration with five-second frozen-model predictions,
+open `.venv\Scripts\python.exe pc/live_alarm_demo.py`. The
+live launcher defaults to 90 seconds per mode (six minutes of capture for all
+four modes, plus setup and cleanup); use `--duration-s` to adjust it. The
+[live demo guide](docs/live-alarm-demo.md) explains B0-D3 runs, warming/cooling,
+provisional capture checks and the distinction between an onset prediction and
+the current alarm state. The [completed real-sensor report](docs/live-demo-results-20261230.md)
+contains the new results and figures: D3 predicts every window positive, and
+D2 also produces extra positives. All captures pass quality checks; exact live
+replay retains the documented SYN-anchor discrepancy for D1-D3.
+
 ## Repository layout
 
 | Folder | Responsibility |

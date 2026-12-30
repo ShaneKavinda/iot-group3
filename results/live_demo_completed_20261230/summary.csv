@@ -1,0 +1,5 @@
+mode,session_status,windows,primary,primary_positive_windows,fresh_capture_ok,provisional,feature_matching_windows,prediction_matching_windows,syn_anchor_difference_ns,ipv4_outbound_bytes,minimum_sampled_heap_bytes,alarm_receipts,returned_messages,delivered_unique_messages
+B0,captured,15,rule,2,True,False,15,15,0.0,7268,1056,2,20,20
+D1,captured,15,rule,2,True,True,15,15,100.0,9588,176,2,20,20
+D2,captured,15,logistic_combined,4,True,True,15,15,100.0,6428,55872,2,18,18
+D3,captured,15,rule,15,True,True,15,15,100.0,8460,55808,2,18,18

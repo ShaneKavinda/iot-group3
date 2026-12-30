@@ -1,0 +1,5 @@
+mode,session_status,windows,fresh_capture_ok,provisional,feature_matching_windows,prediction_matching_windows,syn_anchor_difference_ns,ipv4_outbound_bytes,minimum_sampled_heap_bytes,alarm_receipts,returned_messages,delivered_unique_messages
+B0,captured,15,True,False,15,15,0.0,7268,336,3,21,21
+D1,stopped,15,False,True,15,15,0.0,9024,1088,2,20,20
+D2,stopped,15,False,True,15,15,100.0,6492,55968,3,18,18
+D3,stopped,15,False,True,15,15,100.0,8460,55968,2,18,18

@@ -18,8 +18,12 @@ from capture_tools import CaptureConfig, CaptureError, list_interfaces
 
 
 class ExperimentApp:
-    def __init__(self, root):
+    def __init__(self, root, live_demo=False, model_run=None, duration_s=None):
         self.root = root
+        self.live_default = live_demo
+        self.startup_duration_s = duration_s
+        self.model_run = model_run or ROOT / 'data/m21_analysis_v1'
+        self.live_models = self.live_preview = None
         self.events = queue.Queue()
         self.controller = None
         self.worker = None
@@ -32,7 +36,8 @@ class ExperimentApp:
         self.root.after(200, self.poll)
 
     def build(self):
-        self.root.title('IoT Group 3 | Experiment console')
+        self.root.title('IoT Group 3 | Short live alarm demo' if self.live_default
+                        else 'IoT Group 3 | Experiment console')
         self.root.geometry('1050x940')
         self.root.minsize(850, 830)
         frame = ttk.Frame(self.root, padding=16)
@@ -48,7 +53,10 @@ class ExperimentApp:
         self.broker_exe = tk.StringVar(value=shutil.which('mosquitto') or defaults.broker_executable)
         self.broker_config = tk.StringVar(value=str(defaults.broker_config))
         self.client_config = tk.StringVar(value=str(defaults.client_config))
-        self.duration = tk.StringVar(value=str(defaults.duration_s))
+        initial_duration = self.startup_duration_s
+        if initial_duration is None:
+            initial_duration = 90 if self.live_default else defaults.duration_s
+        self.duration = tk.StringVar(value=str(initial_duration))
         self.on_c = tk.StringVar(value=str(defaults.on_c))
         self.off_c = tk.StringVar(value=str(defaults.off_c))
         self.manage_broker = tk.BooleanVar(value=True)
@@ -112,12 +120,18 @@ class ExperimentApp:
         ttk.Label(setup, text='Scheduled modes add 15 s warm-up and 5 s tail.\n'
                   'M16 stress: D2; M18 integration: B0/D1/D2/D3. Use 420 s, source upload, local broker, capture; replay empty.',
                   foreground='#555555').grid(row=10, column=0, columnspan=3, sticky='w')
-        self.capture_enabled = tk.BooleanVar(value=False)
+        self.capture_enabled = tk.BooleanVar(value=self.live_default)
         capture_checkbox = ttk.Checkbutton(setup, text='Capture Pico/broker packets (M11) — configure Capture setup tab',
                                            variable=self.capture_enabled,
                                            command=lambda: notebook.select(capture_tab) if self.capture_enabled.get() else None)
         capture_checkbox.grid(row=11, column=0, columnspan=3, sticky='w', pady=(6, 0))
         self.inputs.append(capture_checkbox)
+        self.live_enabled = tk.BooleanVar(value=self.live_default)
+        live_checkbox = ttk.Checkbutton(setup,
+            text='Live frozen-model predictions (real-demo + packet capture; 5 s windows)',
+            variable=self.live_enabled)
+        live_checkbox.grid(row=13, column=0, columnspan=3, sticky='w', pady=3)
+        self.inputs.append(live_checkbox)
         actions = ttk.Frame(frame, padding=(0, 10))
         actions.pack(fill='x')
         self.start_button = ttk.Button(actions, text='Start experiment', command=self.start)
@@ -137,7 +151,7 @@ class ExperimentApp:
         notebook = ttk.Notebook(frame)
         notebook.pack(fill='both', expand=True)
         self.panes = {}
-        for name in ('Activity', 'Device', 'Subscriber', 'Broker', 'Setup', 'Capture'):
+        for name in ('Activity', 'Live predictions', 'Device', 'Subscriber', 'Broker', 'Setup', 'Capture'):
             pane = ScrolledText(notebook, height=8, font=('Consolas', 9), state='disabled', wrap='word')
             notebook.add(pane, text=name)
             self.panes[name] = pane
@@ -250,10 +264,20 @@ class ExperimentApp:
             return
         try:
             settings = self.settings()
+            self.live_models = self.live_preview = None
+            if self.live_enabled.get():
+                if settings.workload_mode != 'real-demo' or settings.capture_config is None:
+                    raise ValueError('Live inference needs real-demo workload and packet capture enabled.')
+                if settings.padding_target_bytes != 320 and settings.defense_mode in ('D1', 'D3'):
+                    raise ValueError('The frozen padded models require 320-byte payloads.')
+                if settings.duration_s < 25:
+                    raise ValueError('Live inference needs at least 25 s for SYN, warmup and a completed window.')
+                from live_alarm_inference import FrozenAlarmModels
+                self.live_models = FrozenAlarmModels(self.model_run)
         except (ValueError, OSError, CaptureError) as error:
             messagebox.showerror('Check experiment setup', str(error), parent=self.root)
             return
-        self.controller = ExperimentController(settings, lambda kind, message: self.events.put((kind, message)))
+        self.controller = ExperimentController(settings, self.notify_experiment)
         self.offsets.clear()
         self.first_elapsed = None
         self.led_on.set(False)
@@ -271,12 +295,32 @@ class ExperimentApp:
         self.worker = threading.Thread(target=self.run_worker, name='experiment', daemon=False)
         self.worker.start()
 
+    def notify_experiment(self, kind, message):
+        self.events.put((kind, message))
+        if kind == 'capture' and self.live_models is not None and self.live_preview is None:
+            from live_alarm_capture import LiveAlarmPreview
+            settings = self.controller.settings
+            self.live_preview = LiveAlarmPreview(settings.capture_config, self.live_models,
+                settings.defense_mode, self.controller.output / 'live-demo',
+                lambda text: self.events.put(('live_prediction', text)), duration_s=settings.duration_s)
+            self.events.put(('live_prediction',
+                'REAL SENSOR DEMO: model predicts activation OR clearing onset, not current alarm state. '
+                'Training used simulated workloads; live accuracy is unmeasured. D3 primary always predicts positive.'))
+            self.live_preview.start()
+        if kind == 'cleanup' and self.live_preview is not None:
+            self.live_preview.stop()
+
     def run_worker(self):
         try:
             self.controller.run()
         except Exception as error:
             self.events.put(('failed', str(error)))
         finally:
+            if self.live_preview is not None:
+                try:
+                    self.live_preview.finish(self.controller.output)
+                except Exception as error:
+                    self.events.put(('live_prediction', 'Live replay check failed: ' + str(error)))
             self.events.put(('done', ''))
 
     def set_running(self, running):
@@ -337,6 +381,8 @@ class ExperimentApp:
             elif kind == 'output':
                 self.folder_text.set(message)
                 self.folder_button.configure(state='normal')
+            elif kind == 'live_prediction':
+                self.append(self.panes['Live predictions'], message + '\n')
             else:
                 self.status_text.set(message)
                 self.append(self.panes['Activity'], '[' + kind + '] ' + message + '\n')

@@ -646,6 +646,11 @@ recordings or model selection were performed.
 **Depends on:** M23, M24.  
 **Done when:** The demonstration covers the course requirements and the privacy/performance comparison.  
 **Owner / evidence:** _Unassigned / pending._
+Partial evidence: [completed real-sensor demo analysis](live-demo-results-20261230.md)
+and [figures/summary](../results/live_demo_completed_20261230/summary.json),
+2026-12-30. All four captures passed; 60 saved feature/prediction windows
+reproduced. D1-D3 retain strict replay failures from 100 ns SYN-anchor
+differences. M26 remains open; no calibrated onset-accuracy claim is made.
 
 ### M27 - Verify reproduction and final deliverables
 
