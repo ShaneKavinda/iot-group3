@@ -3,14 +3,15 @@
 
 Both independent held-out sessions are reported, rather than treating windows
 as independent trials. Each primary confusion matrix below is pooled in the
-order TN, FP, FN, TP. Session 1/2 denotes anonymous held-out session order.
+order TN, FP, FN, TP. Session 1/2 denotes the anonymous
+held-out session order.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Final primary confusion counts and both held-out session scores}
-\begin{tabular}{|l|rrrr|c|c|}
+\begin{tabular}{|l|c|c|c|c|c|c|}
 \hline
-Mode & TN & FP & FN & TP & F1 (1 / 2) & Bal. acc. (1 / 2) \\
+\textbf{Mode} & \textbf{TN} & \textbf{FP} & \textbf{FN} & \textbf{TP} & \textbf{F1 (1 / 2)} & \textbf{Bal. acc. (1 / 2)} \\
 \hline
 B0 & 180 & 0 & 0 & 60 & 1.0000 / 1.0000 & 1.0000 / 1.0000 \\
 D1 & 180 & 0 & 0 & 60 & 1.0000 / 1.0000 & 1.0000 / 1.0000 \\
@@ -44,18 +45,18 @@ unmeasured; message counts are not substituted for those measurements.
 
 \subsection{Additional controlled comparison figures}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{../results/m23/bytes_overhead.png}
-\includegraphics[width=\linewidth]{../results/m23/latency.png}
+\includegraphics[width=0.78\linewidth]{../results/m23/bytes_overhead.png}
+\includegraphics[width=0.78\linewidth]{../results/m23/latency.png}
 \caption{Observed IPv4 bytes/paired overhead and latency distributions. All-session
 and held-out scopes are labeled. Clock bounds are calibration uncertainty.}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{../results/m23/heap.png}
-\includegraphics[width=\linewidth]{../results/m23/reliability.png}
+\includegraphics[width=0.78\linewidth]{../results/m23/heap.png}
+\includegraphics[width=0.78\linewidth]{../results/m23/reliability.png}
 \caption{Sampled heap minima and send/delivery counts. Healthy accepted recordings
 do not estimate general deployment failure rates; allocation peaks are unmeasured.}
 \end{figure}
@@ -86,11 +87,12 @@ Whole-session delivery counts are 20/20 messages for B0/D1 and 18/18 for D2/D3.
 Their different manual workloads preclude interpreting byte differences as
 controlled defense overhead. Earlier stopped runs are not pooled with this set.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{../results/live_demo_completed_20261230/prediction_timeline.png}
+\includegraphics[width=0.85\linewidth]{../results/live_demo_completed_20261230/prediction_timeline.png}
 \caption{Separate real-sensor demo: frozen detectors and alarm receipts. Receipts
 are not onset labels; per-mode capture and strict replay statuses remain visible.}
+\label{fig:real-demo}
 \end{figure}
 
 \subsection{Evidence provenance}
@@ -98,7 +100,7 @@ are not onset labels; per-mode capture and strict replay statuses remain visible
 Final numerical tables use the saved M21/M22/M23 audits and
 \texttt{results/m23/comparison.json}; the figures use the same sealed comparison.
 The accepted dataset manifest SHA-256 is
-\path{dc294b8cb4b0e0a1888b7db950dc89de13b0ae230b56b5aeee9a4169a57cdce0}.
+\hexpath{dc294b8cb4b0e0a1888b7db950dc89de13b0ae230b56b5aeee9a4169a57cdce0}.
 The comparison revision is \texttt{m23-comparison-v1}. M23's independent check
 reproduced the comparison for all 32 sessions and all 15 public artifacts,
 including six PNG/SVG figure families. Raw captures, schedules, labels,
