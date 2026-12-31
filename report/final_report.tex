@@ -623,54 +623,67 @@ All 240 alarms were delivered in every mode, and no messages were lost. Figure~\
 
 \subsection{Leakage from Encrypted Traffic}
 
-The baseline results show that TLS did not conceal the alarms in our system. The attacker did not need machine learning. A single threshold on packet length was sufficient, because TLS preserves the difference in message length and our alarm messages contain two additional fields. A small decision in the message format thus became a privacy problem.
+The baseline results show that TLS did not hide the alarms in our system. TLS encrypts the content, but it does not hide the message length. Our alarm messages have two extra fields; therefore, they are longer than the telemetry messages. As a result, the attacker needed only a simple rule on packet length, without machine learning.
 
-The perfect score should be interpreted with care. The test covered two sessions, one device, and one network, and only one message type was longer than the others. The regular schedule also helps an attacker. Knowledge of the schedule alone gives an F1-score of 0.696, so this value, rather than random guessing, is the relevant lower reference for our workload. The packet length rule does not depend on the schedule. When we compared only windows at the same position in the 40-second cycle, it still made no errors.
+However, this perfect score is limited. Only two sessions with one device and network were tried. Attackers benefit from understanding the schedule, which has an F1-score of 0.696. Thus, we compare attackers to this value rather than to random guesswork. The timetable does not affect packet length. Even when we compared only windows at the same point in the 40-second cycle, it was accurate.
 
 \subsection{Observed Effect of the Defenses}
 
-The controlled final evaluation tests the mechanisms suggested by the verification recordings:
+The final evaluation shows how each defense changed what the attacker could learn:
 
 \begin{itemize}
-    \item \textbf{D1} equalizes application payload length but leaves the extra alarm publication. Its selected attacker retains F1 and balanced accuracy of 1.0, so no privacy gain was observed against that attacker despite positive byte overhead.
-    \item \textbf{D2} replaces telemetry with alarms in fixed slots. Although application sizes differ, its selected combined-logistic primary has balanced accuracy 0.5. The rule instead becomes always positive (F1 0.4); this is not successful event discrimination. The mechanism alone did not predict the final classifier outcome.
-    \item \textbf{D3} combines slots and padding. Its selected primary is always positive, with F1 0.4 and balanced accuracy 0.5. Count/timing and combined logistic models have F1 0.2946. These tested models are weak discriminators, but their failure does not establish absence of other traffic leakage.
+    \item \textbf{D1} makes all messages the same size, but the device still sends an extra message for each alarm. The attacker kept a perfect score, so padding alone gave no privacy gain.
+    \item \textbf{D2} sends one message in each slot, and an alarm replaces the telemetry message. The alarm messages are still longer, but the balanced accuracy of the attacker fell to 0.50, which is the level of guessing.
+    \item \textbf{D3} hides both the extra message and the size difference. The selected attacker marked every window as an event, and its balanced accuracy was also 0.50.
 \end{itemize}
 
-The final schedule-position reference retains F1 0.6747 and balanced accuracy 0.8278 in every mode. Workload position remains informative even when the tested traffic models discriminate poorly. Count/timing includes packet and burst counts; it is not strictly timing-only. The size group also includes traffic-volume totals. The historical M14 value 0.696 above belongs to the earlier baseline study, not this final control.
+D2 and D3 stopped the attackers we tested, but another attacker may still find a way. The regular schedule is also a weakness. In the final recordings, guessing from the schedule alone gave an F1-score of 0.67 in every mode, because the defenses do not change when events happen.
 
 \subsection{Cost of the Defenses}
 
-Padding increases bytes while retaining immediate-mode alarm attempts. D2/D3 have measured median onset latency near 3.05 s and p95 near 5.03 s in the accepted healthy collection; queueing and outages can increase delay beyond one slot. Suitability for an operational or safety-critical alarm was not assessed. A shorter slot is an untested alternative, not a measured improvement.
+Each defense has a different cost. D1 sent about 31\% more data than B0, but its alarms were not delayed. D2 sent about 19\% less data, because an alarm replaces a telemetry message instead of adding a new one. D3 sent about 5\% more, since padding adds data to these fewer messages. We did not measure power consumption, so the lower traffic in D2 does not prove a battery saving.
 
-Two effects were favorable. First, the queue that constant-rate publishing requires also protects alarms during a network failure. This benefit comes from the queue rather than from the constant rate, and the baseline could use a queue as well. Second, D2 and D3 kept more memory free than B0 and D1. The likely reason is that the firmware frees unused memory before each slot in these modes. It is not a property of the defenses themselves.
+The main cost of D2 and D3 is delay. The median was about 3~s, and 95\% of the alarms arrived within about 5~s. A connection failure can make this delay longer. We did not assess whether such a delay is acceptable for a safety-critical alarm. A shorter slot may reduce it, but we did not test this.
 
-All-session mean paired byte changes are D1 +30.99\%, D2 $-18.83$\%, and D3 +5.07\%. D2's negative overhead is retained: slot alarms replace telemetry rather than adding publications, and the complete-session counts are 124 messages versus B0's 154. This explanation is consistent with the implemented policy and observed counts; it is not a measured battery saving. D3 adds padding relative to D2 while retaining its delayed delivery policy. Sampled heap minima of 64/96 bytes for B0/D1 indicate very little observed margin; they do not establish transient peaks or long-term robustness.
+D2 and D3 also had two benefits. Their queue saved most alarms when the broker was stopped, and they kept more memory free. However, neither benefit comes from hiding the traffic. B0 could also use a queue, and the extra memory is most likely the result of clearing unused memory before each slot. In contrast, B0 and D1 had less than 100 bytes free at the lowest point, which leaves little room for larger messages.
 
 \subsection{Limitations}
 
+Our results have the following limits:
+
 \begin{itemize}
-    \item \textbf{Workload and generalization:} Main evaluation labels are actual transitions under simulated temperature input. The separate real-sensor demo has one completed run per mode and no calibrated onset clock; receipt-window correspondence is not onset accuracy.
-    \item \textbf{Scale:} We used one device, one network, and few test sessions. The results do not support general claims about other IoT systems.
-    \item \textbf{Observation point:} The capture was made on the broker PC and not on the wireless channel.
-    \item \textbf{Network timing:} In some early D2 recordings, individual messages arrived more than one second late, although the device had handed them to the network without delay. For the accepted D2 recordings, we disabled a power-saving function of the PC's Wi-Fi adapter. This does not prove that the function caused the delay. The delays do show that constant-rate traffic depends on the network as well as on the device.
-    \item \textbf{Memory:} The free memory in B0 and D1 was at times below 200 bytes. A larger message format could exceed the capacity of the device.
+    \item \textbf{Scale:} We used one device, one network and two test sessions per mode. Therefore, the results may not apply to other IoT systems.
+    \item \textbf{Simulated events:} The main evaluation used simulated temperature changes. The real-sensor demo had only one run per mode, and we could not measure the attacker's accuracy in it.
+    \item \textbf{Capture point:} We captured the traffic on the broker PC, not on the wireless channel.
+    \item \textbf{Network timing:} In some early D2 recordings, messages arrived more than one second late. For the accepted D2 recordings, we turned off a power-saving function of the PC's Wi-Fi adapter, but we did not prove that it caused the delay.
+    \item \textbf{Clock error:} The clocks of the Pico and the PC do not match perfectly. As a result, small delay differences between B0 and D1 have no meaning.
+    \item \textbf{Reliability:} The final recordings include only successful runs. Zero lost messages in these runs does not mean that messages are never lost in real use.
+    \item \textbf{Memory:} B0 and D1 had very little free memory. A larger message format could exceed the capacity of the device.
     \item \textbf{Energy:} We did not measure power consumption.
-    \item \textbf{Statistical scope:} There are only two independent held-out sessions per mode. Both are shown; no population confidence interval or event/window bootstrap is claimed.
-    \item \textbf{Timing uncertainty:} Calibration bounds are not statistical confidence intervals. Small latency differences between B0 and D1 are not established network-delay improvements.
-    \item \textbf{Reliability scope:} The final cost dataset deliberately retains healthy accepted runs. Zero losses there are not deployment failure probabilities. Distinct delivered sample IDs and explicit merge/independent crash counters remain unmeasured. Stress evidence is reported separately.
-    \item \textbf{Demo replay:} D1--D3 captures pass quality checks but retain strict live replay failures from 100 ns SYN-anchor differences. Relative features/predictions reproduce; the original failed flags were not overridden.
+    \item \textbf{Demo replay:} The strict replay check failed for D1, D2 and D3 because of a 100~ns difference in the start time. The predictions did not change, and we report the check as failed.
 \end{itemize}
 
 \section{Conclusion}
 
-We built an IoT monitoring system that sends sensor data over MQTT with TLS 1.3, and we showed that encryption alone does not hide when an alarm occurs. An observer who saw only packet metadata identified all event windows in our baseline test sessions. Packet size and packet timing both contributed to this leakage.
+We built an IoT monitoring system that sends sensor data over MQTT with TLS 1.3. We then tested whether an observer can detect alarms without reading the messages. The main findings are:
 
-We implemented padding, constant-rate publishing, and their combination on the Pico W. Every mode delivered all 240 recorded events in the accepted healthy final collection. This is an observed count, not a guarantee under all network conditions. Fixed-rate modes had onset-latency p95 near five seconds in that collection, and queueing/outages can delay delivery further.
+\begin{itemize}
+    \item \textbf{Encryption is not enough:} In the baseline test sessions, the attacker found all event windows using only packet metadata. Both packet size and packet timing leaked information.
+    \item \textbf{D1 (padding):} The F1-score fell by 0.00 percentage points, so there was no privacy gain. The data sent increased by 30.99\%.
+    \item \textbf{D2 (constant rate):} The F1-score fell by 67.05 points, and the balanced accuracy fell from 1.0 to 0.5. The data sent decreased by 18.83\%.
+    \item \textbf{D3 (combined):} The F1-score fell by 60.00 points, and the balanced accuracy also fell from 1.0 to 0.5. The data sent increased by 5.07\%. The attacker marked every window as an event, so its remaining F1-score of 0.40 does not show a successful attack.
+    \item \textbf{Cost of privacy:} In D2 and D3, 95\% of the alarms arrived within about 5~s, compared with about 0.1~s in B0 and D1.
+    \item \textbf{Delivery:} Every mode delivered all 240 alarms in the final recordings. However, a connection failure can delay or lose alarms.
+\end{itemize}
 
-In the final held-out evaluation, D1 reduced primary F1 by 0.00 percentage points, D2 by 67.05 points and D3 by 60.00 points. Across all eight accepted sessions per mode, their mean paired IPv4 overheads were +30.99\%, $-18.83$\% and +5.07\%, respectively. D2/D3 reduced the tested primary's balanced accuracy from 1.0 to 0.5, with roughly five-second p95 onset latency. D3's primary always predicts positive, so nonzero F1 does not establish discrimination. These findings support a privacy/delay tradeoff for this workload and these attackers; they do not demonstrate universal privacy or unmeasured battery savings.
+Therefore, D2 and D3 gave better privacy in our tests, but they made the alarms slower. These results apply to our workload and the attackers we tested, and they do not prove privacy in every case.
 
-Future work should test irregular event schedules, several devices, and an attacker on the wireless channel. Shorter publishing intervals and dummy traffic would also show whether the notification delay can be reduced without a loss of privacy.
+Future work should test:
+
+\begin{itemize}
+    \item irregular event schedules, several devices and an attacker on the wireless channel;
+    \item shorter slots and dummy traffic, to see whether the delay can be reduced without losing privacy.
+\end{itemize}
 
 \bigskip
 \noindent\textbf{Source code:} \texttt{https://github.com/ShaneKavinda/iot-group3}
