@@ -6,9 +6,12 @@ This course project evaluates how MQTT payload padding and constant-rate publica
 hardware/network flow, trusted endpoints, metadata-only attacker, private
 evaluation data, TLS assumptions and each defense's delivery/failure policy.
 M24-M26 are complete. The [results report and evidence index](docs/M25-results-report.md)
-links the updated LaTeX report, final metrics/figures and Git-based team
-attribution. The [recorded-evidence presentation](results/m26/index.html) has
-eight slides, speaker notes, a [timed script](docs/M26-demo-script.md) and
+links the LaTeX report, final metrics/figures and Git-based team
+attribution. The report source is [final_report.tex](report/final_report.tex)
+with its adjacent [results addendum](report/results_addendum.tex), figures and
+helper scripts under `report/`; the [Final report](#final-report) section
+covers rebuilding it. The [recorded-evidence presentation](results/m26/index.html)
+has eight slides, speaker notes, a [timed script](docs/M26-demo-script.md) and
 [recovery guidance](docs/M26-recovery.md). It uses accepted physical-system and
 controlled comparison evidence; no new video/live session is claimed.
 M27 remains pending independent peer reproduction. The
@@ -17,7 +20,8 @@ provisioning, a fresh physical run and its analysis, and saved-data rebuilding.
 [Final deliverable review](docs/M27-deliverables.md) maps source-plan section 14
 to evidence; the [final-gate audit](results/m27_summary.json) records remaining
 blockers without treating assistant checks as another member's reproduction.
-Latest PDF page review/publication also remains pending; see the audit status.
+Latest PDF page review and the public report copy at `output/pdf/final_report.pdf`
+also remain pending; see the audit status.
 
 [M15 D1 padding](docs/M15-pi.md) is available in the experiment console and runner.
 Select D1 for 320-byte MQTT payloads with baseline publication timing; B0 remains
@@ -96,11 +100,39 @@ replay retains the documented SYN-anchor discrepancy for D1-D3.
 |---|---|
 | `pico/` | MicroPython sensor, LED, MQTT/TLS, and defense firmware |
 | `pc/` | Host setup checks, M07 telemetry subscriber, capture, and analysis tools |
+| `firmware/` | Pinned custom MicroPython TLS 1.3 build configuration and record |
 | `broker/` | Mosquitto example configuration; ignored local TLS/authentication files |
 | `experiments/` | Experiment definitions; ignored local run artifacts |
+| `report/` | Final report LaTeX source, figures and report/submission helper scripts |
 | `docs/` | Plan, milestones, and toolchain/version record |
 | `results/` | Reviewed summary tables and figures suitable for version control |
+| `output/` | Generated submission PDFs, including the repository-link PDF |
+| `tests/` | Host-side unit test suite (`python -B -m unittest discover -s tests -v`) |
 | `data/` | Local captures, private labels, and raw logs; created when needed and ignored |
+
+## Final report
+
+The report source is [final_report.tex](report/final_report.tex), which includes
+the adjacent [results_addendum.tex](report/results_addendum.tex), figures under
+`report/figures/` and relative `../results/` images. The revised source adds the
+defense-cost overview figure (`report/figures/defense-costs.png`) and
+cross-references. Regenerate that figure from the saved M23 aggregates with:
+
+```powershell
+.\.venv\Scripts\python.exe report/plot_defense_costs.py
+```
+
+The script reads `results/m23/costs.csv` and rewrites
+`report/figures/defense-costs.png`. Compile `report/final_report.tex` with
+`report/` as the working directory using a local LaTeX installation; the
+[M27 deliverable review](docs/M27-deliverables.md#report-build-and-review-status)
+records the build command and review status. A local build is at the ignored
+`report/final_report.pdf`; the final-gate audit expects the reviewed public copy
+at `output/pdf/final_report.pdf` and records its current status.
+
+[report/create_repository_link.py](report/create_repository_link.py) writes the
+standalone repository-link PDF to `output/pdf/github_repository_group_3.pdf`; it
+requires `reportlab`, which is not part of the pinned experiment environment.
 
 ## Python environment (Windows PowerShell)
 
@@ -143,6 +175,16 @@ After changing dependencies, reinstall, run `pip check` and the environment chec
 ```
 
 Keep the direct pins in `requirements.txt` consistent with the lock. Record the reason and validated interpreter/tool versions in [toolchain.md](docs/toolchain.md).
+
+### Launch the experiment GUI
+
+With the environment ready, launch the experiment GUI from the repository root by double-clicking `run_experiments.cmd`, or from PowerShell:
+
+```powershell
+.\run_experiments.cmd
+```
+
+The launcher starts `pc/experiment_gui.py` with `.venv\Scripts\pythonw.exe` and prints a reminder if `.venv` is missing. Provision the board and local configuration as described below before a run; see the [experiment GUI guide](docs/experiment_gui.md) for first use and run steps.
 
 ## Other dependencies
 
