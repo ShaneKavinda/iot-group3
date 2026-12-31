@@ -1,18 +1,38 @@
-\documentclass{article}
+\documentclass[a4paper]{article}
 \usepackage{graphicx}
 \usepackage[margin=25mm]{geometry}
+\usepackage{float}     % [H]: keep figures and tables next to their text
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
 \usepackage{url}
-% Let \path break long hexadecimal checksums across lines.
-\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks
-  \do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9
-  \do\a\do\b\do\c\do\d\do\e\do\f}
+% \hexpath: like \path, but a long hexadecimal checksum may break anywhere.
+\newcommand{\hexpath}[1]{{%
+  \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks
+    \do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9%
+    \do\a\do\b\do\c\do\d\do\e\do\f}%
+  \path{#1}}}
 \emergencystretch=2em
+
+% Same compact spacing for every list.
+\makeatletter
+\renewcommand{\@listi}{\leftmargin\leftmargini
+  \topsep=5pt plus 2pt minus 2pt \parsep=0pt \itemsep=3pt plus 1pt minus 1pt}
+\let\@listI\@listi
+\@listi
+\renewcommand{\@listii}{\leftmargin\leftmarginii
+  \labelwidth\leftmarginii \advance\labelwidth-\labelsep
+  \topsep=2pt plus 1pt \parsep=0pt \itemsep=1pt plus 1pt}
+\makeatother
+
+% Avoid single lines at the top or bottom of a page.
+\clubpenalty=10000
+\widowpenalty=10000
 
 % Shows the image if the file exists. Otherwise it leaves a labelled empty box.
 % Usage: \figureorspace{file}{box height}{what belongs here}
 \newcommand{\figureorspace}[3]{%
   \IfFileExists{#1}%
-    {\includegraphics[width=\linewidth]{#1}}%
+    {\includegraphics[width=0.78\linewidth]{#1}}%
     {\fbox{\parbox[c][#2][c]{0.9\linewidth}{\centering\textit{[Space reserved: #3]}}}}}
 % Marks a value or passage that is still to be completed.
 \newcommand{\tbd}{\textbf{[TBD]}}
@@ -22,8 +42,8 @@ in Encrypted IoT Communication - Group 3}
 \author{Shane Dalumura Hettige, \\
 Pandula Mandawala Kankanamge, \\
 Kopperumdevi Pugazhendhi, \\
-Rajiv Ranjan Sah,
-Rubina }
+Rajiv Ranjan Sah, \\
+Rubina}
 \date{}
 
 \begin{document}
@@ -37,13 +57,13 @@ Rubina }
     %Privacy-preserving communication in resource-constrained
     %IoT systems, particularly environmental monitoring
     % and smart-home applications.
-    Measure the impact of inference attacks against IoT communication and methods to minimize risk of exposure. This concern is particularly valid for IoT data transfers containing confidential information such as in the healthcare. 
+    Measure the impact of inference attacks against IoT communication and methods to minimize risk of exposure. This concern is particularly valid for IoT data transfers containing confidential information such as in the healthcare.
 
     \item \textbf{Problem statement:}
     \begin{itemize}
         \item Nowadays IoT communication frequently makes use of wireless networks to transmit data over short/medium distances. Often these transmissions can contain private/confidential data which malicious actors can use for cyber-attacks or surveillance.
         \item Although TLS-encryption provides confidentiality of transmitted data, observable network traffic may still reveal sensitive information for an attacker snooping on the network.
-        \item Attackers can infer details such as device activities or event-driven system components by examining the network traffic without breaking encryption itself employing methods such as analyzing packet size, transmission intervals and communication frequency. 
+        \item Attackers can infer details such as device activities or event-driven system components by examining the network traffic without breaking encryption itself employing methods such as analyzing packet size, transmission intervals and communication frequency.
     \end{itemize}
 
     \item \textbf{Project objective:}
@@ -90,7 +110,7 @@ Rubina }
     \end{itemize}
 \end{itemize}
 
-
+\clearpage
 \section{Architecture}
 
 \begin{itemize}
@@ -157,10 +177,11 @@ Rubina }
         observed and analyzed by an attacker.
     \end{itemize}
 
-    % Insert architecture diagram here.
-    \includegraphics[width=\linewidth]{figures/IoT Inference Attack Defense Architecture.png}
-
 \end{itemize}
+
+\begin{center}
+    \includegraphics[width=0.88\linewidth]{figures/IoT Inference Attack Defense Architecture.png}
+\end{center}
 
 
 \section{Methods \& Tools}
@@ -179,7 +200,7 @@ Rubina }
 
 The sensor is connected to the I2C bus of the Pico W, with SDA on GPIO0 and SCL on GPIO1, and is powered from the 3.3~V rail. Figure~\ref{fig:wiring} shows the physical setup.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.45\linewidth]{figures/wiring.jpeg}
     \caption{Raspberry Pi Pico W connected to the BMP280 sensor module}
@@ -217,11 +238,11 @@ If a publication fails, disconnect from the current publication and reconnect to
 
 \subsubsection{Data Collection on the PC}
 
-A Python subscriber outputs the structure of every message, adds a timestamp for each message's arrival, and writes them to a private log. Console outputs from the device/subscriber and saves captures/settings per run. Ground-truth event logs are separate from packet metadata. Figure~\ref{fig:delivery} displays the measured final send/delivery counts. The PC broker/subscriber can read this plaintext, while the attacker can't access these payloads or receipt logs. The full observer/evaluator boundary is documented under docs/M24-architecture.md. 
+A Python subscriber outputs the structure of every message, adds a timestamp for each message's arrival, and writes them to a private log. Console outputs from the device/subscriber and saves captures/settings per run. Ground-truth event logs are separate from packet metadata. Figure~\ref{fig:delivery} displays the measured final send/delivery counts. The PC broker/subscriber can read this plaintext, while the attacker can't access these payloads or receipt logs. The full observer/evaluator boundary is documented under \path{docs/M24-architecture.md}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/message-delivery.png}
+    \includegraphics[width=0.85\linewidth]{figures/message-delivery.png}
     \caption{Observed final message delivery; this does not count distinct delivered sensor samples.}
     \label{fig:delivery}
 \end{figure}
@@ -230,7 +251,7 @@ A Python subscriber outputs the structure of every message, adds a timestamp for
 
 The firmware supports four modes, as listed in Table~\ref{tab:modes}. The sensor processing, logical message content, topic, and encryption are the same across all of them, which allows for a direct comparison.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Traffic obfuscation modes}
     \label{tab:modes}
@@ -352,7 +373,7 @@ The project plan proposed comparing different event and publication frequencies.
 
 Table~\ref{tab:settings} lists the settings that are held constant across all modes. Eight pilot recordings, two for each mode, confirmed that these settings were feasible. They are not part of the final evaluation.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Experimental settings}
     \label{tab:settings}
@@ -385,7 +406,7 @@ The monitoring system ran for ten minutes with alarms triggered by the real sens
 
 Table~\ref{tab:baseline} shows the results for the two test sessions, which contain 60 event windows and 180 event-free windows. Three attackers achieved a perfect score, including the simplest one. This rule predicts an event whenever a window contains a packet of at least 407 bytes. It identified every event window without a false alarm.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Event inference on unprotected traffic (B0), two test sessions}
     \label{tab:baseline}
@@ -412,21 +433,21 @@ The first attacker, who focused only on timing and packet counts, missed 13 of t
 
 We also applied the attack to one recording in which the real sensor triggered the alarms. For this test, a window was acceptable if the subscriber got an alarm during it. That rule, when selected only on simulated alarms, found all eight alarm windows and didn't go off in any of the other 112 windows (Figure~\ref{fig:physical}).
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \figureorspace{figures/packet-size-timeline.png}{6cm}{packet sizes over time in the two B0 test sessions}
     \caption{Packet sizes and logged alarm changes in the two test sessions (B0)}
     \label{fig:timeline}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \figureorspace{figures/event-centred.png}{6cm}{traffic around each alarm change}
     \caption{Traffic in the seconds around all 60 alarm changes in the test sessions (B0)}
     \label{fig:eventcentred}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \figureorspace{figures/physical-alarm-timeline.png}{5cm}{predictions for alarms triggered by the real sensor}
     \caption{Attacker predictions for alarms triggered by the real sensor (B0)}
@@ -443,7 +464,7 @@ B0 and D1 were recorded separately with the same schedule. Table~\ref{tab:paddin
 
 The payload volume increased by 67.8\%, whereas the outgoing network traffic increased by 30.8\%. The relative increase is smaller at the network level because the protocol overhead is present in both modes.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Baseline and payload padding with the same event schedule}
     \label{tab:padding}
@@ -461,7 +482,7 @@ The payload volume increased by 67.8\%, whereas the outgoing network traffic inc
 
 The packet lengths are shown in Figure~\ref{fig:padding}. It looks like telemetry and alarm messages are both 487-byte packets in D1. There are still a few 840-byte packets left. They show that TCP can still combine messages that are sent close to each other, even when padding is used.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \figureorspace{figures/padding-heap-and-wire.png}{7cm}{heap memory and packet lengths in B0 and D1}
     \caption{Free heap memory and outgoing packet lengths in B0 and D1}
@@ -472,14 +493,14 @@ The packet lengths are shown in Figure~\ref{fig:padding}. It looks like telemetr
 
 In D2, 131 messages from the device, including all 30 alarms, were sent in a total of 131 slots, with a measured maximum deviation per slot of 21~ms. Compared with previous measurements of this mode (Figures~\ref{fig:cadence} and~\ref{fig:delay}), this result shows a median delay to alarm notification of 2.56~s (max 5.03~s, waiting for a free slot) rather than the 2.58~s median observed earlier. The maximum slot deviation in the earlier recording was 129~ms. The size difference of the TCP payload between alarm slots (404 bytes per alarm slot) and telemetry slots (up to 340 bytes per telemetry slot) persisted. This size leakage is left when only publishing at a fixed rate.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \figureorspace{figures/slot-cadence.png}{6cm}{messages per slot in D2}
     \caption{Messages per slot and deviation from the slot time (D2, earlier recording). The label M16 is an internal milestone number.}
     \label{fig:cadence}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \figureorspace{figures/alarm-delivery.png}{6cm}{alarm notification delay in D2}
     \caption{Alarm notification delay (D2, earlier recording)}
@@ -494,7 +515,7 @@ In the combined defense, messages were published at a fixed rate with payload pa
 
 The broker was halted for approximately 3~min to test how each mode handles alarms during a failure. Table~\ref{tab:outage} shows the results for 22 state changes, and we used the same schedule for all four modes. B0 and D1 each lost nine alarms and did not resend unsuccessful alarms. However, in D2 and D3, alarms were held in a queue and sent when the connection was restored. In these modes, only two alarms were lost because the queue has size 8 and discards the oldest alarms if it is full.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Alarm delivery with a temporary broker outage}
     \label{tab:outage}
@@ -514,7 +535,7 @@ The broker was halted for approximately 3~min to test how each mode handles alar
 
 The Pico W has limited memory; therefore, the free heap memory was recorded while the device was running. Table~\ref{tab:heap} shows the lowest values observed in two pilot recordings for each mode. B0 and D1 came close to the limit, with only 128 to 352 bytes free at the lowest point. However, D2 and D3 always had more than 21,000 bytes free because, in these modes, the program clears unused memory before a message slot. No recording failed due to insufficient memory. Moreover, the memory was only checked at certain points, so shorter drops may have been missed.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Lowest sampled free heap memory in the pilot recordings (bytes)}
     \label{tab:heap}
@@ -538,7 +559,7 @@ In the final evaluation, a separate attacker was trained for each mode and teste
 B0 and D1 had no false alarms by the attacker in their event windows. Hence, the occurrences were not hidden due to padding. The accuracy of D2 and D3 was 0.50, which is the same as guessing. Thus, the F1-score of 0.40 in D3 cannot be considered a successful attack because the rule predicted an event label for all windows. Furthermore, as seen in Table 8, in D2 and D3, none of the feature groups has an F1-score above 0.40.
 
 However, an attacker who only knows the usual position of events in the schedule reached an F1-score of 0.67 without using any traffic. As a result, a predictable schedule can still reveal events, even in the presence of a defense. These results apply only to the attackers we tested and do not guarantee privacy in general.
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Event inference for each mode in the final test sessions}
     \label{tab:final-inference}
@@ -558,7 +579,7 @@ However, an attacker who only knows the usual position of events in the schedule
     \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{F1-score by feature group in the final test sessions}
     \label{tab:final-features}
@@ -574,9 +595,9 @@ However, an attacker who only knows the usual position of events in the schedule
     \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{../results/m23/inference.png}
+    \includegraphics[width=0.85\linewidth]{../results/m23/inference.png}
     \caption{Final held-out inference: pooled squares, both session ticks and reference controls. Random-draw variation is not session confidence.}
     \label{fig:final-inference}
 \end{figure}
@@ -590,7 +611,7 @@ D1 sent roughly 31\% more data than B0 (because of padding), yet the delay in th
 
 All 240 alarms were delivered in every mode, and no messages were lost. Figure~\ref{fig:final-tradeoff} compares the privacy gain with these costs using only the test sessions. It demonstrates that D2 and D3 reduce the attacker's performance but result in slower alarm triggering. In contrast, D1 increases data without any privacy gain for our attacker.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Performance of each mode in the final recordings}
     \label{tab:final-overhead}
@@ -610,9 +631,9 @@ All 240 alarms were delivered in every mode, and no messages were lost. Figure~\
     \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{../results/m23/tradeoffs.png}
+    \includegraphics[width=0.85\linewidth]{../results/m23/tradeoffs.png}
     \caption{Held-out tradeoffs using only the two test blocks per mode: primary balanced-accuracy reduction versus mean paired IPv4 overhead and latency p95. This population differs from the eight-session cost table.}
     \label{fig:final-tradeoff}
 \end{figure}
