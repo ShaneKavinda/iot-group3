@@ -331,9 +331,9 @@ We evaluate baselines for majority, random (according to the training), as well 
 
 \subsection{Scenario 1: Event Inference}
 
-For the baseline attack, we recorded ten sessions in mode B0, each with its own event schedule. Two were pilot sessions and were excluded from the evaluation. Four were used for training, two for validation, and two for testing. We split the data by session, because windows from the same recording resemble each other and would make the test too easy. All model choices were fixed before we opened the test labels.
+We recorded 10 sessions in mode B0, each with a unique event schedule for the baseline attack. Two pilot sessions were excluded, leaving four for training, two for validation, and two for testing. We split the sessions to avoid similarity in segments from the same recording. All model choices were finalized before accessing the test labels.
 
-The final comparison uses 32 new recordings, with eight sessions in each of the four modes. Each schedule is replayed in every mode, so the modes are compared under the same events. For each mode, four sessions are used for training, two for validation, and two for testing. The order of the modes is balanced to limit the influence of changing network conditions. A separate attacker is trained for each mode. This is a strict test, because it assumes that the attacker knows which defense is in use.
+The final analysis incorporates 32 new recordings, comprising eight sessions for each of the four modes. Every schedule is played back in all modes to facilitate a comparison of the modes under identical events. For each mode, four sessions are designated for training, two for validation, and two for testing. The sequence of modes is organized to mitigate the impact of varying network conditions. A distinct attacker is trained for each mode, maintaining a rigorous test that presumes the attacker is aware of the defense being employed.
 
 \subsection{Scenario 2: Communication Overhead}
 
