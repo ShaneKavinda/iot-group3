@@ -45,12 +45,18 @@ unmeasured; message counts are not substituted for those measurements.
 
 \subsection{Additional controlled comparison figures}
 
+Figure~\ref{fig:cost-distributions} separates all-session and held-out traffic
+and latency results, including the calibrated clock bounds.
+Figure~\ref{fig:heap-delivery} compares sampled heap minima and message delivery
+counts across the accepted recordings.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.78\linewidth]{../results/m23/bytes_overhead.png}
 \includegraphics[width=0.78\linewidth]{../results/m23/latency.png}
 \caption{Observed IPv4 bytes/paired overhead and latency distributions. All-session
 and held-out scopes are labeled. Clock bounds are calibration uncertainty.}
+\label{fig:cost-distributions}
 \end{figure}
 
 \begin{figure}[H]
@@ -59,9 +65,13 @@ and held-out scopes are labeled. Clock bounds are calibration uncertainty.}
 \includegraphics[width=0.78\linewidth]{../results/m23/reliability.png}
 \caption{Sampled heap minima and send/delivery counts. Healthy accepted recordings
 do not estimate general deployment failure rates; allocation peaks are unmeasured.}
+\label{fig:heap-delivery}
 \end{figure}
 
 \subsection{Separate completed real-sensor demo}
+
+Figure~\ref{fig:real-demo} places the frozen detector outputs alongside alarm
+receipts for the separate real-sensor runs described below.
 
 The second real-sensor collection completed one 90-second run in each mode,
 using ON 22.5 and OFF 22.0 degrees Celsius. Each has one logged activation,

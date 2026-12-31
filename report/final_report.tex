@@ -166,7 +166,7 @@ Rubina}
         the communication.
     \end{itemize}
 
-    \item \textbf{Architecture diagram:}
+    \item \textbf{Architecture diagram (Figure~\ref{fig:architecture}):}
     \begin{itemize}
         \item Sensor $\rightarrow$ Pico W $\rightarrow$
         Wi-Fi $\rightarrow$ MQTT Broker $\rightarrow$
@@ -177,9 +177,12 @@ Rubina}
 
 \end{itemize}
 
-\begin{center}
+\begin{figure}[H]
+    \centering
     \includegraphics[width=0.88\linewidth]{figures/IoT Inference Attack Defense Architecture.png}
-\end{center}
+    \caption{System architecture and the passive observer's view of encrypted IoT traffic.}
+    \label{fig:architecture}
+\end{figure}
 
 
 \section{Methods \& Tools}
@@ -438,6 +441,9 @@ We also applied the attack to one recording in which the real sensor triggered t
     \label{fig:timeline}
 \end{figure}
 
+Figure~\ref{fig:eventcentred} aligns traffic around all 60 alarm changes to
+show the event-related packet-size pattern across the two test sessions.
+
 \begin{figure}[H]
     \centering
     \figureorspace{figures/event-centred.png}{6cm}{traffic around each alarm change}
@@ -629,6 +635,23 @@ All 240 alarms were delivered in every mode, and no messages were lost. Figure~\
     \end{tabular}
 \end{table}
 
+Figure~\ref{fig:defense-costs} summarizes the traffic and delay costs for the
+same eight-session population as Table~\ref{tab:final-overhead}. Padding
+increases traffic, while fixed-rate sending reduces traffic but delays alarms.
+Combining the defenses retains the delay cost with a smaller traffic increase.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/defense-costs.png}
+    \caption{Defense costs across eight controlled sessions per mode. Left:
+    mean IPv4 overhead paired with B0 using the same schedule over each
+    600-second analysis period. Right: median and 95th-percentile
+    onset-to-receipt latency, pooled over 240 alarms per mode. The bars are
+    descriptive summaries, not confidence intervals; clock-calibration
+    uncertainty is discussed below.}
+    \label{fig:defense-costs}
+\end{figure}
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\linewidth]{../results/m23/tradeoffs.png}
@@ -648,7 +671,7 @@ However, this perfect score is limited. Only two sessions with one device and ne
 
 \subsection{Observed Effect of the Defenses}
 
-The final evaluation shows how each defense changed what the attacker could learn:
+The final evaluation in Figure~\ref{fig:final-inference} shows how each defense changed what the attacker could learn:
 
 \begin{itemize}
     \item \textbf{D1} makes all messages the same size, but the device still sends an extra message for each alarm. The attacker kept a perfect score, so padding alone gave no privacy gain.
@@ -659,6 +682,10 @@ The final evaluation shows how each defense changed what the attacker could lear
 D2 and D3 stopped the attackers we tested, but another attacker may still find a way. The regular schedule is also a weakness. In the final recordings, guessing from the schedule alone gave an F1-score of 0.67 in every mode, because the defenses do not change when events happen.
 
 \subsection{Cost of the Defenses}
+
+Figure~\ref{fig:defense-costs} compares the traffic and latency costs discussed
+here; Figure~\ref{fig:final-tradeoff} relates the held-out costs to the reduction
+in the tested attacker's balanced accuracy.
 
 Each defense has a different cost. D1 sent about 31\% more data than B0, but its alarms were not delayed. D2 sent about 19\% less data, because an alarm replaces a telemetry message instead of adding a new one. D3 sent about 5\% more, since padding adds data to these fewer messages. We did not measure power consumption, so the lower traffic in D2 does not prove a battery saving.
 

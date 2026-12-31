@@ -267,3 +267,4 @@ sslkeylog*
 
 # Local PDF rendering intermediates; final report is under output/pdf/.
 /tmp/pdfs/
+/tmp/
