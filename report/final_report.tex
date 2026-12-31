@@ -435,11 +435,13 @@ We also applied the attack to one recording in which the real sensor triggered t
 
 \subsection{Verification of the Defenses}
 
-Before the final comparison, we verified that each defense changes the traffic as intended. The values in this subsection come from individual recordings. They describe the behavior of the implementation and do not measure the success of an attacker.
+Before the final comparison, we verified that each defense changes the traffic as planned. The values in this subsection come from individual recordings. They describe the behavior of the implementation and do not measure the success of an attacker.
 
 \subsubsection{Payload Padding (D1)}
 
-We recorded B0 and D1 with the same event schedule. Table~\ref{tab:padding} compares the two recordings. Padding gave all messages the same payload size, and neither mode lost a message. The payload volume increased by 67.8\%, whereas the outgoing network traffic increased by 30.8\%. The relative increase is smaller at the network level because the protocol overhead is present in both modes.
+The events on B0 and D1 were recorded simultaneously. Table~\ref{tab:padding} shows how the two recordings compare. All messages had the same data size because of padding, and no messages were lost in either mode.
+
+The payload volume increased by 67.8\%, whereas the outgoing network traffic increased by 30.8\%. The relative increase is smaller at the network level because the protocol overhead is present in both modes.
 
 \begin{table}[htbp]
     \centering
@@ -457,7 +459,7 @@ We recorded B0 and D1 with the same event schedule. Table~\ref{tab:padding} comp
     \end{tabular}
 \end{table}
 
-Figure~\ref{fig:padding} shows the packet lengths. In D1, telemetry and alarm messages both appear as packets of 487 bytes. A few packets of 840 bytes remain. They show that TCP can still merge messages that are sent close together, and that padding does not hide this effect.
+The packet lengths are shown in Figure~\ref{fig:padding}. It looks like telemetry and alarm messages are both 487-byte packets in D1. There are still a few 840-byte packets left. They show that TCP can still combine messages that are sent close to each other, even when padding is used.
 
 \begin{figure}[htbp]
     \centering
@@ -468,9 +470,7 @@ Figure~\ref{fig:padding} shows the packet lengths. In D1, telemetry and alarm me
 
 \subsubsection{Constant-Rate Publishing (D2)}
 
-In D2, the device sent 131 messages in 131 slots, and all 30 alarms arrived. No message deviated from its slot by more than 21~ms, and the capture contained no data packets outside the slots. Alarms had to wait for a slot, which led to a median notification delay of 2.56 seconds and a maximum of 5.03 seconds.
-
-The message sizes still differed. The device sent 404 bytes of TCP payload in every alarm slot and at most 340 bytes in every telemetry slot. Constant-rate publishing alone therefore leaves the size leakage in place. Figures~\ref{fig:cadence} and~\ref{fig:delay} illustrate the slot behavior and the delay in an earlier recording of the same mode. In that recording, the largest deviation from a slot was 129~ms and the median delay was 2.58 seconds.
+In D2, 131 messages from the device, including all 30 alarms, were sent in a total of 131 slots, with a measured maximum deviation per slot of 21~ms. Compared with previous measurements of this mode (Figures~\ref{fig:cadence} and~\ref{fig:delay}), this result shows a median delay to alarm notification of 2.56~s (max 5.03~s, waiting for a free slot) rather than the 2.58~s median observed earlier. The maximum slot deviation in the earlier recording was 129~ms. The size difference of the TCP payload between alarm slots (404 bytes per alarm slot) and telemetry slots (up to 340 bytes per telemetry slot) persisted. This size leakage is left when only publishing at a fixed rate.
 
 \begin{figure}[htbp]
     \centering
@@ -488,11 +488,11 @@ The message sizes still differed. The device sent 404 bytes of TCP payload in ev
 
 \subsubsection{Combined Defense (D3)}
 
-In D3, the device sent 124 messages in 124 slots, including all 30 alarms. Every payload was 320 bytes long. Each slot contained two data packets with a total of 484 bytes of TCP payload, regardless of whether the message was an alarm. The median notification delay was 2.05 seconds and the maximum was 5.02 seconds.
+In the combined defense, messages were published at a fixed rate with payload padding. The device published 124 messages in 124 slots, including all 30 alarms. The payloads were all 320 bytes, and the total TCP payload per slot was 484 bytes for both alarm and telemetry messages. Thus, the size difference seen in D2 was not observed in this recording; however, the alarm had to wait for the next free slot, resulting in a median alarm delay of 2.05~s (max 5.02~s).
 
 \subsubsection{Behavior During a Broker Outage}
 
-The integration test used the same 22 state changes in every mode and stopped the broker for about three minutes. Table~\ref{tab:outage} shows the result. B0 and D1 send an alarm once and do not repeat it, so they lost the nine alarms that occurred while the broker was unavailable. D2 and D3 kept alarms in the queue and delivered them after the connection returned. They lost two alarms because the queue was full.
+The broker was halted for approximately 3~min to test how each mode handles alarms during a failure. Table~\ref{tab:outage} shows the results for 22 state changes, and we used the same schedule for all four modes. B0 and D1 each lost nine alarms and did not resend unsuccessful alarms. However, in D2 and D3, alarms were held in a queue and sent when the connection was restored. In these modes, only two alarms were lost because the queue has size 8 and discards the oldest alarms if it is full.
 
 \begin{table}[htbp]
     \centering
